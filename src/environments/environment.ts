@@ -6,5 +6,5 @@ export const environment = {
     api: {
         map: 'https://nominatim.openstreetmap.org/reverse'
     },
-    apiBaseUrl: 'https://api.thetaqwatracker.com'
+    apiBaseUrl: '/api'
 };

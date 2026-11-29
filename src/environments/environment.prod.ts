@@ -1,3 +1,8 @@
+const isOfficialDomain =
+    typeof window !== 'undefined' &&
+    (window.location.hostname === 'thetaqwatracker.com' ||
+        window.location.hostname.endsWith('.thetaqwatracker.com'));
+
 export const environment = {
     production: true,
     github: {
@@ -6,5 +11,5 @@ export const environment = {
     api: {
         map: 'https://nominatim.openstreetmap.org/reverse'
     },
-    apiBaseUrl: 'https://api.thetaqwatracker.com'
+    apiBaseUrl: isOfficialDomain ? 'https://api.thetaqwatracker.com' : '/api'
 };

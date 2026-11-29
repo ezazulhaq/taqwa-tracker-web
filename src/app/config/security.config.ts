@@ -25,7 +25,7 @@ export const SECURITY_CONFIG = {
     'style-src': ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com", "https://fonts.gstatic.com"],
     'font-src': ["'self'", "https://fonts.gstatic.com", "data:"],
     'img-src': ["'self'", "data:", "https:", "blob:"],
-    'connect-src': ["'self'", "https://*.supabase.co", "https://*.openstreetmap.org", "https://raw.githubusercontent.com", "https://cdn.jsdelivr.net", `${environment.apiBaseUrl}`],
+    'connect-src': ["'self'", "https://*.supabase.co", "https://*.openstreetmap.org", "https://raw.githubusercontent.com", "https://cdn.jsdelivr.net", ...(environment.apiBaseUrl.startsWith('http') ? [environment.apiBaseUrl] : [])],
     'worker-src': ["'self'", "blob:", "https://cdn.jsdelivr.net"],
     'child-src': ["'self'", "blob:", "https://cdn.jsdelivr.net"],
     'frame-src': ["'none'"],

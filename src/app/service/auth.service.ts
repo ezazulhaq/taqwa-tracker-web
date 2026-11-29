@@ -106,8 +106,13 @@ export class AuthService {
     }
 
     // Handle HTTP error responses
-    if (error.error?.detail) {
-      return throwError(() => new Error(error.error.detail));
+    const detail = error.error?.detail;
+    if (typeof detail === 'string') {
+      return throwError(() => new Error(detail));
+    }
+    if (Array.isArray(detail) && detail.length > 0) {
+      const msg = detail.map((d: any) => d?.msg || String(d)).join(', ');
+      return throwError(() => new Error(msg));
     }
 
     return throwError(() => new Error(error.message || 'An unexpected error occurred'));
@@ -119,7 +124,12 @@ export class AuthService {
     }
 
     // Store tokens
-    this.authTokenService.setTokens(tokenResponse.access_token, tokenResponse.refresh_token, tokenResponse.session_id);
+    this.authTokenService.setTokens(
+      tokenResponse.access_token,
+      tokenResponse.refresh_token,
+      tokenResponse.session_id,
+      tokenResponse.expires_in
+    );
 
     return {
       user: this.currentUser(),
