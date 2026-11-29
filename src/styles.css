@@ -17,7 +17,7 @@ body {
 }
 
 .app-bg {
-  @apply bg-white dark:bg-slate-800 w-full md:max-w-4xl min-h-screen text-center text-slate-900 dark:text-gray-300 rounded-none md:rounded-lg shadow-lg pb-16;
+  @apply block bg-white dark:bg-slate-800 w-full md:max-w-4xl min-h-screen text-center text-slate-900 dark:text-gray-300 rounded-none md:rounded-lg shadow-lg pb-24 md:pb-16;
 }
 
 .app-chat-viewport {

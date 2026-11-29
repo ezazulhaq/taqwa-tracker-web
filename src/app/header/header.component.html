@@ -15,12 +15,12 @@
         </div>
 
         <!-- Navigation Links Container -->
-        <div class="flex md:flex-col items-center md:items-stretch justify-around md:justify-start w-full md:space-y-2">
+        <div class="grid grid-cols-5 md:flex md:flex-col items-center md:items-stretch justify-items-center md:justify-start w-full md:space-y-2">
 
             <!-- Home Button -->
             <!-- Mobile: Elevated Circle | Desktop: Standard Row -->
             <button
-                class="order-3 md:order-1 relative md:static md:-mt-0 -mt-8 flex md:flex-row flex-col items-center justify-center md:justify-start w-14 h-14 md:w-full md:h-auto md:py-3 md:px-4 md:rounded-xl rounded-full bg-emerald-600 hover:bg-emerald-700 md:bg-transparent md:hover:bg-slate-100 md:dark:hover:bg-slate-800 shadow-lg md:shadow-none transition-all group"
+                class="order-3 md:order-1 justify-self-center relative md:static md:-mt-0 -mt-8 flex md:flex-row flex-col items-center justify-center md:justify-start w-14 h-14 md:w-full md:h-auto md:py-3 md:px-4 md:rounded-xl rounded-full bg-emerald-600 hover:bg-emerald-700 md:bg-transparent md:hover:bg-slate-100 md:dark:hover:bg-slate-800 shadow-lg md:shadow-none transition-all group"
                 routerLink="/home" routerLinkActive="md:bg-emerald-50 md:dark:bg-emerald-900/20"
                 #rlaHome="routerLinkActive">
                 <svg class="w-7 h-7 md:w-6 md:h-6 fill-white md:fill-slate-600 md:group-hover:fill-emerald-600 md:dark:fill-slate-400 transition-colors"
@@ -35,7 +35,7 @@
 
             <!-- Quran Button -->
             <button
-                class="order-2 md:order-2 flex md:flex-row flex-col items-center justify-center md:justify-start p-2 md:py-3 md:px-4 md:w-full rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-all group"
+                class="order-2 md:order-2 flex md:flex-row flex-col items-center justify-center md:justify-start w-full min-h-[44px] p-2 md:py-3 md:px-4 md:w-full rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-all group"
                 routerLink="/quran" routerLinkActive="text-emerald-600 dark:text-emerald-400 font-bold md:bg-emerald-50 md:dark:bg-emerald-900/20"
                 #rlaQuran="routerLinkActive">
                 <svg class="w-6 h-6 md:w-6 md:h-6 fill-slate-600 dark:fill-slate-400 group-hover:fill-emerald-600 transition-colors"
@@ -52,7 +52,7 @@
             @if(isAuthenticated()) {
             <!-- Chatbot Button -->
             <button
-                class="order-4 md:order-3 flex md:flex-row flex-col items-center justify-center md:justify-start p-2 md:py-3 md:px-4 md:w-full rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-all group"
+                class="order-4 md:order-3 flex md:flex-row flex-col items-center justify-center md:justify-start w-full min-h-[44px] p-2 md:py-3 md:px-4 md:w-full rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-all group"
                 routerLink="/chatbot" routerLinkActive="text-emerald-600 dark:text-emerald-400 font-bold md:bg-emerald-50 md:dark:bg-emerald-900/20"
                 #rlaChatbot="routerLinkActive">
                 <svg class="w-6 h-6 md:w-6 md:h-6 fill-slate-600 dark:fill-slate-400 group-hover:fill-emerald-600 transition-colors"
@@ -76,7 +76,7 @@
 
             <!-- Settings -->
             <button
-                class="order-5 md:order-5 flex md:flex-row flex-col items-center justify-center md:justify-start p-2 md:py-3 md:px-4 md:w-full rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-all group"
+                class="order-5 md:order-5 flex md:flex-row flex-col items-center justify-center md:justify-start w-full min-h-[44px] p-2 md:py-3 md:px-4 md:w-full rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-all group"
                 (click)="toggleSettings()">
                 <svg class="w-6 h-6 md:w-6 md:h-6 fill-slate-600 dark:fill-slate-400 group-hover:fill-emerald-600 transition-colors"
                     xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
@@ -89,7 +89,7 @@
 
             <!-- Menu Button -->
             <button
-                class="order-1 md:order-6 flex md:flex-row flex-col items-center justify-center md:justify-start p-2 md:py-3 md:px-4 md:w-full rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-all group"
+                class="order-1 md:order-6 flex md:flex-row flex-col items-center justify-center md:justify-start w-full min-h-[44px] p-2 md:py-3 md:px-4 md:w-full rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-all group"
                 (click)="toggleMenu()">
                 <svg class="w-6 h-6 md:w-6 md:h-6 fill-slate-600 dark:fill-slate-400 group-hover:fill-emerald-600 transition-colors"
                     xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512">
@@ -103,7 +103,7 @@
             @if(!isAuthenticated()){
             <!-- Login Button -->
             <button
-                class="order-6 md:order-7 flex md:flex-row flex-col items-center justify-center md:justify-start p-2 md:py-3 md:px-4 md:w-full rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-all group"
+                class="order-6 md:order-7 flex md:flex-row flex-col items-center justify-center md:justify-start w-full min-h-[44px] p-2 md:py-3 md:px-4 md:w-full rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-all group"
                 routerLink="/auth/login" routerLinkActive="text-emerald-600 dark:text-emerald-400 font-bold md:bg-emerald-50 md:dark:bg-emerald-900/20"
                 #rlaLogin="routerLinkActive">
                 <svg class="w-6 h-6 md:w-6 md:h-6 fill-slate-600 dark:fill-slate-400 group-hover:fill-emerald-600 transition-colors"

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal, effect, viewChild, ElementRef, DestroyRef } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { SalahAppService } from '../../service/salah-app.service';
@@ -20,6 +21,7 @@ export class PrayerTimesWidgetComponent {
 
   // Writable signal for prayer times
   times = signal<NamazTimes | null>(null);
+  locationError = toSignal(this.salahService.error$, { initialValue: null });
 
   // Signal for current time (updates every minute for live countdown)
   currentTime = signal(new Date());

@@ -1,8 +1,8 @@
-<div class="mb-6 h-full flex flex-col justify-center">
-    <div class="grid grid-cols-4 gap-3 p-4 glass-panel h-full content-center">
+<div class="h-full flex flex-col justify-center">
+    <div class="grid grid-cols-4 md:grid-cols-4 lg:grid-cols-2 gap-2 sm:gap-3 p-3 sm:p-4 glass-panel h-full content-center items-stretch">
         @for (app of recommendedApps; track app.title) {
         <app-icon [title]="app.title" [link]="app.link" [path]="app.path" [viewBox]="app.viewBox"
-            class="aspect-[4/3]" />
+            class="block w-full h-full min-w-0" />
         }
     </div>
 </div>
