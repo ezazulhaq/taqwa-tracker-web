@@ -1,16 +1,17 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal, ViewChild } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal, viewChild } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { ZakatService } from '../../../../service/zakat.service';
 import { TitleComponent } from '../../../../shared/title/title.component';
 import { PopupComponent } from '../../../../shared/popup/popup.component';
+import { ToastService } from '../../../../shared/toast/toast.service';
 import { ContributionCreate } from '../calculator.model';
 
 @Component({
     selector: 'app-contribution-tracker',
     imports: [
-        CommonModule,
         ReactiveFormsModule,
+        RouterLink,
         TitleComponent,
         PopupComponent
     ],
@@ -22,24 +23,24 @@ import { ContributionCreate } from '../calculator.model';
     }
 })
 export class ContributionTrackerComponent implements OnInit {
-    private fb = inject(FormBuilder);
-    zakatService = inject(ZakatService);
+    private readonly fb = inject(FormBuilder);
+    private readonly toastService = inject(ToastService);
+    readonly zakatService = inject(ZakatService);
 
     contributionForm!: FormGroup;
-    isSubmitting = signal(false);
-    submitSuccess = signal(false);
-    reversingId = signal<string | null>(null);
-    currentPage = signal(1);
-    pageSize = 20;
+    readonly isSubmitting = signal(false);
+    readonly submitSuccess = signal(false);
+    readonly reversingId = signal<string | null>(null);
+    readonly currentPage = signal(1);
+    readonly pageSize = 20;
 
-    @ViewChild('confirmPopup') confirmPopup!: PopupComponent;
-    @ViewChild('addPopup') addPopup!: PopupComponent;
-    @ViewChild('resetPopup') resetPopup!: PopupComponent;
-    pendingReversal = signal<{ id: string, amount: number, date: Date } | null>(null);
-    isResetting = signal(false);
+    readonly confirmPopup = viewChild<PopupComponent>('confirmPopup');
+    readonly addPopup = viewChild<PopupComponent>('addPopup');
+    readonly resetPopup = viewChild<PopupComponent>('resetPopup');
+    readonly pendingReversal = signal<{ id: string; amount: number; date: Date } | null>(null);
+    readonly isResetting = signal(false);
 
-    // Expose Math to template
-    Math = Math;
+    readonly Math = Math;
 
     ngOnInit(): void {
         this.initForm();
@@ -48,7 +49,7 @@ export class ContributionTrackerComponent implements OnInit {
 
     private initForm(): void {
         this.contributionForm = this.fb.group({
-            amount: [0, [Validators.required, Validators.min(0.01)]],
+            amount: [null, [Validators.required, Validators.min(0.01)]],
             contribution_date: [new Date().toISOString().split('T')[0], Validators.required],
             notes: ['', Validators.maxLength(500)]
         });
@@ -61,12 +62,12 @@ export class ContributionTrackerComponent implements OnInit {
 
     openAddPopup(): void {
         this.contributionForm.reset({
-            amount: 0,
+            amount: null,
             contribution_date: new Date().toISOString().split('T')[0],
             notes: ''
         });
         this.submitSuccess.set(false);
-        this.addPopup.show();
+        this.addPopup()?.show();
     }
 
     onSubmit(): void {
@@ -87,16 +88,20 @@ export class ContributionTrackerComponent implements OnInit {
                     if (success) {
                         this.submitSuccess.set(true);
                         this.contributionForm.reset({
-                            amount: 0,
+                            amount: null,
                             contribution_date: new Date().toISOString().split('T')[0],
                             notes: ''
                         });
-                        this.addPopup.close();
+                        this.addPopup()?.close();
+                        this.toastService.show('Contribution recorded successfully!');
                         setTimeout(() => this.submitSuccess.set(false), 3000);
+                    } else {
+                        this.toastService.show('Failed to record contribution.', 'error');
                     }
                 },
                 error: () => {
                     this.isSubmitting.set(false);
+                    this.toastService.show('An error occurred while recording contribution.', 'error');
                 }
             });
         }
@@ -135,7 +140,7 @@ export class ContributionTrackerComponent implements OnInit {
 
     reverseContribution(contributionId: string, amount: number, date: Date): void {
         this.pendingReversal.set({ id: contributionId, amount, date });
-        this.confirmPopup.show();
+        this.confirmPopup()?.show();
     }
 
     confirmReverse(): void {
@@ -143,25 +148,27 @@ export class ContributionTrackerComponent implements OnInit {
         if (!reversal) return;
 
         this.reversingId.set(reversal.id);
-        this.confirmPopup.close();
+        this.confirmPopup()?.close();
 
         this.zakatService.reverseContribution(reversal.id).subscribe({
             next: (success) => {
                 this.reversingId.set(null);
-                if (!success) {
-                    alert('Failed to reverse contribution. Please try again.');
+                if (success) {
+                    this.toastService.show('Contribution reversed.');
+                } else {
+                    this.toastService.show('Failed to reverse contribution. Please try again.', 'error');
                 }
             },
             error: () => {
                 this.reversingId.set(null);
-                alert('An error occurred while reversing the contribution.');
+                this.toastService.show('An error occurred while reversing the contribution.', 'error');
             }
         });
     }
 
     cancelReverse(): void {
         this.pendingReversal.set(null);
-        this.confirmPopup.close();
+        this.confirmPopup()?.close();
     }
 
     isReversing(contributionId: string): boolean {
@@ -169,27 +176,29 @@ export class ContributionTrackerComponent implements OnInit {
     }
 
     openResetPopup(): void {
-        this.resetPopup.show();
+        this.resetPopup()?.show();
     }
 
     cancelReset(): void {
-        this.resetPopup.close();
+        this.resetPopup()?.close();
     }
 
     confirmReset(): void {
         this.isResetting.set(true);
-        this.resetPopup.close();
+        this.resetPopup()?.close();
 
         this.zakatService.resetContributions().subscribe({
             next: (success) => {
                 this.isResetting.set(false);
-                if (!success) {
-                    alert('Failed to reset contribution history. Please try again.');
+                if (success) {
+                    this.toastService.show('Contribution history reset successfully.');
+                } else {
+                    this.toastService.show('Failed to reset contribution history. Please try again.', 'error');
                 }
             },
             error: () => {
                 this.isResetting.set(false);
-                alert('An error occurred while resetting the contribution history.');
+                this.toastService.show('An error occurred while resetting the contribution history.', 'error');
             }
         });
     }

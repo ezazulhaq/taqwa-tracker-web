@@ -1,65 +1,103 @@
-import { Directive, ElementRef, HostListener, forwardRef, inject, input } from '@angular/core';
+import { Directive, ElementRef, effect, forwardRef, inject, input, output } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 @Directive({
     selector: '[appAmountFormat]',
-    standalone: true,
     providers: [
         {
             provide: NG_VALUE_ACCESSOR,
             useExisting: forwardRef(() => AmountFormatDirective),
             multi: true
         }
-    ]
+    ],
+    host: {
+        '(input)': 'onInput($event)',
+        '(blur)': 'onBlur()',
+        '(focus)': 'onFocus()'
+    }
 })
 export class AmountFormatDirective implements ControlValueAccessor {
-    public currencyCode = input<string>('USD', { alias: 'appAmountFormat' });
-    private el = inject(ElementRef);
-    private onChange: (value: number) => void = () => { };
-    private onTouched: () => void = () => { };
-    private innerValue: number = 0;
+    readonly currencyCode = input<string>('USD', { alias: 'appAmountFormat' });
+    readonly amountValue = input<number | undefined>(undefined);
+    readonly amountChange = output<number>();
 
-    @HostListener('input', ['$event.target'])
-    onInput(target: any) {
-        if (!target || !(target instanceof HTMLInputElement)) return;
-        const value = target.value;
-        // Remove all non-numeric characters except the decimal point
-        const numericValue = value.replace(/[^0-9.]/g, '');
-        const number = parseFloat(numericValue) || 0;
-        this.innerValue = number;
-        this.onChange(number);
+    private readonly el = inject<ElementRef<HTMLInputElement>>(ElementRef);
+    private onChange: (value: number) => void = () => {};
+    private onTouched: () => void = () => {};
+    private innerValue = 0;
+    private isFocused = false;
+
+    constructor() {
+        effect(() => {
+            const code = this.currencyCode();
+            const boundValue = this.amountValue();
+            if (boundValue !== undefined) {
+                const previousValue = this.innerValue;
+                this.innerValue = boundValue || 0;
+                if (!this.isFocused && code) {
+                    this.formatValue();
+                } else if (this.innerValue === 0 && previousValue !== 0) {
+                    this.formatValue();
+                }
+            } else if (!this.isFocused && code) {
+                this.formatValue();
+            }
+        });
     }
 
-    @HostListener('blur')
-    onBlur() {
+    onInput(event: Event): void {
+        const target = event.target;
+        if (!(target instanceof HTMLInputElement)) return;
+
+        // Allow digits and at most one decimal point
+        const cleaned = target.value.replace(/[^0-9.]/g, '');
+        const parts = cleaned.split('.');
+        const normalized = parts.length > 1
+            ? `${parts[0]}.${parts.slice(1).join('').slice(0, 2)}`
+            : cleaned;
+
+        if (target.value !== normalized) {
+            target.value = normalized;
+        }
+
+        const parsed = parseFloat(normalized);
+        const numericValue = Number.isFinite(parsed) ? parsed : 0;
+        this.innerValue = numericValue;
+        this.onChange(numericValue);
+        this.amountChange.emit(numericValue);
+    }
+
+    onBlur(): void {
+        this.isFocused = false;
         this.onTouched();
         this.formatValue();
     }
 
-    @HostListener('focus')
-    onFocus() {
-        // Show raw number on focus for easier editing
+    onFocus(): void {
+        this.isFocused = true;
         this.el.nativeElement.value = this.innerValue === 0 ? '' : this.innerValue.toString();
     }
 
     writeValue(value: number): void {
         this.innerValue = value || 0;
-        this.formatValue();
+        if (!this.isFocused) {
+            this.formatValue();
+        }
     }
 
-    registerOnChange(fn: any): void {
+    registerOnChange(fn: (value: number) => void): void {
         this.onChange = fn;
     }
 
-    registerOnTouched(fn: any): void {
+    registerOnTouched(fn: () => void): void {
         this.onTouched = fn;
     }
 
-    setDisabledState?(isDisabled: boolean): void {
+    setDisabledState(isDisabled: boolean): void {
         this.el.nativeElement.disabled = isDisabled;
     }
 
-    private formatValue() {
+    private formatValue(): void {
         if (this.innerValue === 0) {
             this.el.nativeElement.value = '';
         } else {

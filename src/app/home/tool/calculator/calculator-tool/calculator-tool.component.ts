@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, signal, computed } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ToastService } from '../../../../shared/toast/toast.service';
 
 @Component({
     selector: 'app-calculator-tool',
@@ -6,30 +7,41 @@ import { ChangeDetectionStrategy, Component, signal, computed } from '@angular/c
     templateUrl: './calculator-tool.component.html',
     styleUrl: './calculator-tool.component.css',
     changeDetection: ChangeDetectionStrategy.OnPush,
+    host: {
+        '(document:keydown.escape)': 'closeIfOpen()'
+    }
 })
 export class CalculatorToolComponent {
-    public isOpen = signal(false);
-    public display = signal('0');
+    private readonly toastService = inject(ToastService);
 
-    public firstOperand = signal<number | null>(null);
-    public operator = signal<string | null>(null);
-    private waitForSecondOperand = signal(false);
+    readonly isOpen = signal(false);
+    readonly display = signal('0');
+    readonly firstOperand = signal<number | null>(null);
+    readonly operator = signal<string | null>(null);
+    private readonly waitForSecondOperand = signal(false);
 
-    toggle() {
+    toggle(): void {
         this.isOpen.update(val => !val);
     }
 
-    appendDigit(digit: string) {
+    closeIfOpen(): void {
+        if (this.isOpen()) {
+            this.isOpen.set(false);
+        }
+    }
+
+    appendDigit(digit: string): void {
         if (this.waitForSecondOperand()) {
             this.display.set(digit);
             this.waitForSecondOperand.set(false);
         } else {
             const current = this.display();
+            if (current.length >= 14) return;
             this.display.set(current === '0' ? digit : current + digit);
         }
     }
 
-    appendDecimal() {
+    appendDecimal(): void {
         if (this.waitForSecondOperand()) {
             this.display.set('0.');
             this.waitForSecondOperand.set(false);
@@ -40,14 +52,24 @@ export class CalculatorToolComponent {
         }
     }
 
-    clear() {
+    backspace(): void {
+        if (this.waitForSecondOperand()) return;
+        const current = this.display();
+        if (current.length <= 1 || (current.length === 2 && current.startsWith('-'))) {
+            this.display.set('0');
+        } else {
+            this.display.set(current.slice(0, -1));
+        }
+    }
+
+    clear(): void {
         this.display.set('0');
         this.firstOperand.set(null);
         this.operator.set(null);
         this.waitForSecondOperand.set(false);
     }
 
-    setOperator(op: string) {
+    setOperator(op: string): void {
         const inputValue = parseFloat(this.display());
 
         if (this.operator() && this.waitForSecondOperand()) {
@@ -59,7 +81,7 @@ export class CalculatorToolComponent {
             this.firstOperand.set(inputValue);
         } else if (this.operator()) {
             const result = this.calculateOperation(this.firstOperand()!, inputValue, this.operator()!);
-            this.display.set(String(result));
+            this.display.set(this.formatResult(result));
             this.firstOperand.set(result);
         }
 
@@ -67,18 +89,44 @@ export class CalculatorToolComponent {
         this.operator.set(op);
     }
 
-    calculate() {
+    calculate(): void {
         const inputValue = parseFloat(this.display());
         const op = this.operator();
         const first = this.firstOperand();
 
         if (op && first !== null) {
             const result = this.calculateOperation(first, inputValue, op);
-            this.display.set(String(result));
+            this.display.set(this.formatResult(result));
             this.firstOperand.set(null);
             this.operator.set(null);
             this.waitForSecondOperand.set(false);
         }
+    }
+
+    copyResult(): void {
+        const value = this.display();
+        if (navigator.clipboard?.writeText) {
+            navigator.clipboard.writeText(value).then(() => {
+                this.toastService.show(`Copied ${value} to clipboard`);
+            }).catch(() => {
+                this.toastService.show('Could not copy value', 'error');
+            });
+        }
+    }
+
+    getOperatorSymbol(op: string | null): string {
+        switch (op) {
+            case '/': return '÷';
+            case '*': return '×';
+            case '-': return '−';
+            case '+': return '+';
+            default: return '';
+        }
+    }
+
+    private formatResult(value: number): string {
+        if (!Number.isFinite(value)) return '0';
+        return String(Number(value.toFixed(6)));
     }
 
     private calculateOperation(first: number, second: number, op: string): number {
