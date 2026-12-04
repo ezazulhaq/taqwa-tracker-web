@@ -54,11 +54,17 @@ export class PdfViewerComponent implements OnInit {
   readonly jumpPageInput = viewChild<ElementRef<HTMLInputElement>>('jumpPageInput');
 
   readonly page = signal<number>(1);
+  readonly viewerPage = signal<number>(1);
   readonly totalPages = signal<number>(0);
   readonly isLoaded = signal<boolean>(false);
+  readonly isPagesReady = signal<boolean>(false);
   readonly hasError = signal<boolean>(false);
   readonly errorMessage = signal<string>('');
   readonly downloadPercent = signal<number>(0);
+
+  private pendingRestorePage: number | null = null;
+  private restoreTimerId: ReturnType<typeof setTimeout> | null = null;
+  private lastTrackedSrc: string | null = null;
 
   readonly zoom = signal<number>(1);
   readonly zoomScale = signal<'page-width' | 'page-fit'>('page-width');
@@ -88,16 +94,37 @@ export class PdfViewerComponent implements OnInit {
 
   constructor() {
     effect(() => {
+      const currentSrc = this.pdfSrc();
+      if (this.lastTrackedSrc !== null && this.lastTrackedSrc !== currentSrc) {
+        this.clearRestoreTimer();
+        this.isLoaded.set(false);
+        this.isPagesReady.set(false);
+        this.hasError.set(false);
+        this.errorMessage.set('');
+        this.downloadPercent.set(0);
+        const desired = this.resolveDesiredPage();
+        this.pendingRestorePage = desired;
+        this.page.set(desired);
+        this.viewerPage.set(desired);
+      }
+      this.lastTrackedSrc = currentSrc;
+    });
+
+    effect(() => {
       const currentPage = this.page();
       this.pageInputDraft.set(String(currentPage));
-      this.updateIslamicLibraryStorage();
+      if (this.isLoaded()) {
+        this.updateIslamicLibraryStorage();
+      }
       this.pageChange.emit(currentPage);
     });
 
     effect(() => {
       const currentZoom = this.zoom();
       const currentScale = this.zoomScale();
-      this.updateIslamicLibraryStorage(currentZoom, currentScale);
+      if (this.isLoaded()) {
+        this.updateIslamicLibraryStorage(currentZoom, currentScale);
+      }
     });
 
     effect(() => {
@@ -109,6 +136,7 @@ export class PdfViewerComponent implements OnInit {
     });
 
     this.destroyRef.onDestroy(() => {
+      this.clearRestoreTimer();
       if (isPlatformBrowser(this.platformId) && document.fullscreenElement) {
         document.exitFullscreen?.().catch(() => {});
       }
@@ -118,15 +146,12 @@ export class PdfViewerComponent implements OnInit {
   ngOnInit(): void {
     if (!isPlatformBrowser(this.platformId)) return;
 
-    const overridePage = this.initialPage();
+    const desiredPage = this.resolveDesiredPage();
+    this.pendingRestorePage = desiredPage;
+    this.page.set(desiredPage);
+    this.viewerPage.set(desiredPage);
+
     const saved = this.getBookStorageEntry();
-
-    if (overridePage && overridePage > 0) {
-      this.page.set(overridePage);
-    } else if (saved?.page && saved.page > 0) {
-      this.page.set(saved.page);
-    }
-
     if (saved?.zoom && saved.zoom >= 0.5 && saved.zoom <= 2.5) {
       this.zoom.set(saved.zoom);
     }
@@ -136,34 +161,32 @@ export class PdfViewerComponent implements OnInit {
   nextPage(): void {
     const total = this.totalPages();
     if (total > 0 && this.page() < total) {
-      this.page.update(v => v + 1);
+      this.navigateToPage(this.page() + 1);
     }
   }
 
   prevPage(): void {
     if (this.page() > 1) {
-      this.page.update(v => v - 1);
+      this.navigateToPage(this.page() - 1);
     }
   }
 
   jumpBy(delta: number): void {
-    const total = this.totalPages();
-    if (total <= 0) return;
-    const next = Math.max(1, Math.min(total, this.page() + delta));
-    this.page.set(next);
+    this.navigateToPage(this.page() + delta);
   }
 
   goToPage(target: number): void {
-    const total = this.totalPages();
-    if (total <= 0) return;
-    const clamped = Math.max(1, Math.min(total, Math.round(target)));
-    this.page.set(clamped);
+    this.navigateToPage(target);
     this.activePanel.set(null);
   }
 
   onPdfPageChange(nextPage: number): void {
+    if (!this.isPagesReady()) return;
     if (typeof nextPage === 'number' && !Number.isNaN(nextPage) && nextPage >= 1) {
-      this.page.set(nextPage);
+      const total = this.totalPages();
+      const clamped = total > 0 ? Math.min(total, nextPage) : nextPage;
+      this.page.set(clamped);
+      this.viewerPage.set(clamped);
     }
   }
 
@@ -174,7 +197,7 @@ export class PdfViewerComponent implements OnInit {
   onPageSliderInput(event: Event): void {
     const val = Number((event.target as HTMLInputElement).value);
     if (!Number.isNaN(val) && val >= 1) {
-      this.page.set(val);
+      this.navigateToPage(val);
     }
   }
 
@@ -191,8 +214,12 @@ export class PdfViewerComponent implements OnInit {
   // ── Layout & Display Controls ────────────────────────────────
   setLayout(layout: PdfReaderLayout): void {
     if (this.readingLayout() === layout) return;
+    this.clearRestoreTimer();
+    const current = this.page();
+    this.pendingRestorePage = current;
+    this.isPagesReady.set(false);
+    this.viewerPage.set(current);
     this.readingLayout.set(layout);
-    setTimeout(() => this.pdfViewerRef()?.updateSize(), 80);
   }
 
   setTheme(theme: PdfReaderTheme): void {
@@ -212,19 +239,19 @@ export class PdfViewerComponent implements OnInit {
   applyZoomPreset(preset: number): void {
     this.zoomScale.set('page-width');
     this.zoom.set(preset);
-    setTimeout(() => this.pdfViewerRef()?.updateSize(), 50);
+    setTimeout(() => this.safeUpdateSize(), 50);
   }
 
   fitToWidth(): void {
     this.zoomScale.set('page-width');
     this.zoom.set(1);
-    setTimeout(() => this.pdfViewerRef()?.updateSize(), 50);
+    setTimeout(() => this.safeUpdateSize(), 50);
   }
 
   fitToPage(): void {
     this.zoomScale.set('page-fit');
     this.zoom.set(1);
-    setTimeout(() => this.pdfViewerRef()?.updateSize(), 50);
+    setTimeout(() => this.safeUpdateSize(), 50);
   }
 
   toggleFullscreen(): void {
@@ -243,14 +270,14 @@ export class PdfViewerComponent implements OnInit {
       }
     }
 
-    setTimeout(() => this.pdfViewerRef()?.updateSize(), 100);
+    setTimeout(() => this.safeUpdateSize(), 100);
   }
 
   onNativeFullscreenChange(): void {
     if (!isPlatformBrowser(this.platformId)) return;
     if (!document.fullscreenElement && this.isFullscreen()) {
       this.isFullscreen.set(false);
-      setTimeout(() => this.pdfViewerRef()?.updateSize(), 100);
+      setTimeout(() => this.safeUpdateSize(), 100);
     }
   }
 
@@ -326,8 +353,10 @@ export class PdfViewerComponent implements OnInit {
 
   // ── PDF Lifecycle Handlers ───────────────────────────────────
   afterLoadComplete(pdfData: PDFDocumentProxy): void {
+    this.clearRestoreTimer();
     this.hasError.set(false);
     this.errorMessage.set('');
+    this.isPagesReady.set(false);
     this.totalPages.set(pdfData.numPages);
 
     const saved = this.getBookStorageEntry();
@@ -335,12 +364,49 @@ export class PdfViewerComponent implements OnInit {
     const desired = (overridePage && overridePage > 0) ? overridePage : (saved?.page ?? 1);
     const clampedPage = Math.max(1, Math.min(pdfData.numPages, desired));
 
+    this.pendingRestorePage = clampedPage;
     this.page.set(clampedPage);
+
+    const viewer = this.pdfViewerRef()?.pdfViewer as { _currentPageNumber?: number } | undefined;
+    if (viewer) {
+      viewer._currentPageNumber = clampedPage;
+    }
+
     if (saved?.zoom && saved.zoom >= 0.5 && saved.zoom <= 2.5) {
       this.zoom.set(saved.zoom);
     }
     this.isLoaded.set(true);
     this.updateIslamicLibraryStorage();
+  }
+
+  onPagesInitialized(): void {
+    this.clearRestoreTimer();
+    const total = this.totalPages();
+    const desired = this.pendingRestorePage ?? this.page();
+    const targetPage = total > 0 ? Math.max(1, Math.min(total, desired)) : desired;
+
+    const viewer = this.pdfViewerRef()?.pdfViewer as
+      | {
+          _pages?: unknown[];
+          currentPageNumber?: number;
+          scrollPageIntoView?: (opts: { pageNumber: number; ignoreDestinationZoom?: boolean }) => void;
+        }
+      | undefined;
+
+    if (viewer?._pages?.length && targetPage >= 1 && targetPage <= viewer._pages.length) {
+      if (viewer.currentPageNumber !== targetPage && viewer.scrollPageIntoView) {
+        viewer.scrollPageIntoView({ pageNumber: targetPage, ignoreDestinationZoom: true });
+      }
+      this.viewerPage.set(targetPage);
+    }
+
+    // Allow ng2-pdf-viewer's updateSize() and 100ms pagechanging debounce to settle
+    // before unlocking scroll-driven pageChange emissions.
+    this.restoreTimerId = setTimeout(() => {
+      this.pendingRestorePage = null;
+      this.isPagesReady.set(true);
+      this.restoreTimerId = null;
+    }, 150);
   }
 
   onProgress(progressData: PDFProgressData): void {
@@ -352,26 +418,62 @@ export class PdfViewerComponent implements OnInit {
 
   onError(event: unknown): void {
     console.error('Error loading PDF', event);
+    this.clearRestoreTimer();
     this.hasError.set(true);
     this.isLoaded.set(false);
+    this.isPagesReady.set(false);
     this.errorMessage.set('Unable to load this PDF document right now. Please check your connection and try again.');
   }
 
   retryLoad(): void {
+    this.clearRestoreTimer();
     this.hasError.set(false);
     this.errorMessage.set('');
     this.isLoaded.set(false);
+    this.isPagesReady.set(false);
     this.downloadPercent.set(0);
-    // Force pdf-viewer reload via brief microtask toggle of source binding
-    const current = this.pdfViewerRef();
-    if (current) {
-      current.clear();
-    }
-    // Re-trigger change detection cleanly
-    this.zoom.update(z => z);
+    const desired = this.resolveDesiredPage();
+    this.pendingRestorePage = desired;
+    this.page.set(desired);
+    this.viewerPage.set(desired);
   }
 
-  // ── Storage Helpers ──────────────────────────────────────────
+  // ── Internal Navigation & Storage Helpers ────────────────────
+  private navigateToPage(target: number): void {
+    const total = this.totalPages();
+    if (!this.isLoaded() || total <= 0) return;
+    const clamped = Math.max(1, Math.min(total, Math.round(target)));
+    this.clearRestoreTimer();
+    this.pendingRestorePage = null;
+    this.isPagesReady.set(true);
+    this.page.set(clamped);
+    this.viewerPage.set(clamped);
+  }
+
+  private safeUpdateSize(): void {
+    if (!this.isLoaded() || !this.isPagesReady()) return;
+    const cmp = this.pdfViewerRef() as unknown as
+      | { _pdf?: unknown; pdfViewer?: { _pages?: unknown[] }; updateSize?: () => void }
+      | undefined;
+    if (cmp?._pdf && cmp.pdfViewer?._pages?.length && cmp.updateSize) {
+      cmp.updateSize();
+    }
+  }
+
+  private clearRestoreTimer(): void {
+    if (this.restoreTimerId !== null) {
+      clearTimeout(this.restoreTimerId);
+      this.restoreTimerId = null;
+    }
+  }
+
+  private resolveDesiredPage(): number {
+    const overridePage = this.initialPage();
+    if (overridePage && overridePage > 0) return overridePage;
+    const saved = this.getBookStorageEntry();
+    return saved?.page && saved.page > 0 ? saved.page : 1;
+  }
+
   private getIslamicLibraryFromLocalStorage(): IslamicLibrary[] | null {
     try {
       if (!isPlatformBrowser(this.platformId)) return null;

@@ -358,14 +358,15 @@
             [original-size]="false"
             [autoresize]="true"
             [show-all]="isContinuousScroll()"
-            [stick-to-page]="true"
+            [stick-to-page]="false"
             [render-text]="true"
             [zoom-scale]="zoomScale()"
             [zoom]="zoom()"
-            [page]="page()"
+            [page]="viewerPage()"
             [class]="isFullscreen() ? 'pdf-viewer pdf-viewer--fullscreen' : 'pdf-viewer pdf-viewer--embedded'"
             (pageChange)="onPdfPageChange($event)"
             (after-load-complete)="afterLoadComplete($event)"
+            (pages-initialized)="onPagesInitialized()"
             (error)="onError($event)"
             (on-progress)="onProgress($event)">
         </pdf-viewer>
