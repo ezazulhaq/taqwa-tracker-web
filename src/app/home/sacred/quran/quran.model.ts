@@ -38,3 +38,14 @@ export interface BookMarkedSurah {
     type?: 'surah' | 'juz'; // Context where the bookmark was made
     juz_id?: number; // Juz ID if type is 'juz'
 }
+
+export type ReaderMode = 'read' | 'translation';
+
+export interface ReadingProgressEntry {
+    surahNo: number;
+    ayahNo: number;
+    percent: number;
+    updatedAt: string;
+}
+
+export type QuranReaderProgressMap = Record<string, ReadingProgressEntry>;

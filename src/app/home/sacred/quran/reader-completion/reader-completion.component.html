@@ -1,0 +1,82 @@
+<section aria-label="Section completion and next navigation"
+    class="mt-8 mb-4 px-3 sm:px-4">
+    <div
+        class="rounded-2xl bg-gradient-to-br from-emerald-50/90 via-white to-teal-50/70 dark:from-emerald-950/40 dark:via-slate-800 dark:to-slate-800/90 border border-emerald-200/80 dark:border-emerald-800/60 shadow-lg shadow-emerald-900/5 dark:shadow-slate-950/50 p-6 sm:p-8 text-center">
+
+        <!-- Restraint Icon Badge -->
+        <div
+            class="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-700/60 flex items-center justify-center mx-auto mb-4">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"
+                aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+        </div>
+
+        @if (currentLabelAr()) {
+        <p class="font-indopak text-2xl sm:text-3xl text-emerald-800 dark:text-emerald-300 mb-1">
+            {{ currentLabelAr() }}
+        </p>
+        }
+
+        <h2 class="text-lg sm:text-xl font-semibold text-stone-900 dark:text-stone-100">
+            End of {{ currentLabel() }}
+        </h2>
+
+        <p class="mt-2 text-sm text-stone-600 dark:text-slate-300 tabular-nums">
+            {{ totalAyahs() }} Ayahs
+            @if (currentStreak() > 0) {
+            <span> · {{ currentStreak() }}d Streak</span>
+            }
+            @if (itemsToday() > 0) {
+            <span> · {{ itemsToday() }} read today</span>
+            }
+        </p>
+
+        <!-- Primary & Secondary Navigation Actions -->
+        <div class="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
+            @if (prevTarget()) {
+            <button type="button" (click)="goPrev.emit()"
+                class="min-h-[48px] px-4 py-2.5 rounded-xl border border-stone-200 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-stone-50 dark:hover:bg-slate-700 text-stone-700 dark:text-stone-200 text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2"
+                    viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                </svg>
+                <span class="truncate">{{ prevTarget()!.title }}</span>
+            </button>
+            }
+
+            @if (nextTarget()) {
+            <button type="button" (click)="goNext.emit()"
+                class="min-h-[48px] px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white text-sm font-semibold shadow-md shadow-emerald-600/20 inline-flex items-center justify-center gap-2 transition-colors">
+                <span>Continue to {{ nextTarget()!.title }}</span>
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2"
+                    viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+            </button>
+            } @else {
+            <button type="button" (click)="restartFirst.emit()"
+                class="min-h-[48px] px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white text-sm font-semibold shadow-md shadow-emerald-600/20 inline-flex items-center justify-center gap-2 transition-colors">
+                <span>Restart from {{ kind() === 'surah' ? 'Al-Fatihah' : 'Juz 1' }}</span>
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2"
+                    viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+            </button>
+            }
+
+            <a [routerLink]="indexRoute()"
+                class="min-h-[48px] px-4 py-2.5 rounded-xl border border-stone-200 dark:border-slate-600 bg-white/70 dark:bg-slate-800/70 hover:bg-stone-50 dark:hover:bg-slate-700 text-stone-600 dark:text-slate-300 text-sm font-medium inline-flex items-center justify-center transition-colors">
+                All {{ kind() === 'surah' ? 'Surahs' : 'Juz' }}
+            </a>
+        </div>
+
+        <!-- Subtle Desktop Keyboard Shortcut Hint -->
+        <p class="hidden md:flex items-center justify-center gap-1.5 mt-5 text-xs text-stone-400 dark:text-slate-500">
+            <span>Tip: Use</span>
+            <kbd class="px-1.5 py-0.5 rounded bg-stone-100 dark:bg-slate-700 border border-stone-200 dark:border-slate-600 font-mono text-[11px] text-stone-600 dark:text-stone-300">←</kbd>
+            <kbd class="px-1.5 py-0.5 rounded bg-stone-100 dark:bg-slate-700 border border-stone-200 dark:border-slate-600 font-mono text-[11px] text-stone-600 dark:text-stone-300">→</kbd>
+            <span>keys to switch {{ kind() === 'surah' ? 'Surahs' : 'Juz' }}</span>
+        </p>
+    </div>
+</section>

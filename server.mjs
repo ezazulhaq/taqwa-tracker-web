@@ -80,6 +80,11 @@ function serveStaticFile(req, res) {
 
   fs.stat(filePath, (err, stats) => {
     if (err || !stats.isFile()) {
+      if (path.extname(reqPath)) {
+        res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end('Not Found');
+        return;
+      }
       filePath = path.join(distDir, 'index.html');
     }
 

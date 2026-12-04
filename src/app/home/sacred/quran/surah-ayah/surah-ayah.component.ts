@@ -1,45 +1,67 @@
-import { Component, computed, effect, ElementRef, HostListener, inject, signal, ViewChild, NgZone } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
-import { FormsModule } from '@angular/forms';
+import {
+    ChangeDetectionStrategy,
+    Component,
+    computed,
+    DestroyRef,
+    effect,
+    ElementRef,
+    inject,
+    NgZone,
+    signal,
+    untracked,
+    viewChild
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { BookmarkService } from '../../../../service/bookmark.service';
 import { TitleComponent } from '../../../../shared/title/title.component';
-import { AuthService } from '../../../../service/auth.service';
 import { ReadStreakService } from '../../../../service/read-streak.service';
 import { ReadItem } from '../../../streak-dashboard/streak-dashboard.model';
-import { Ayah, BookMarkedSurah } from '../quran.model';
+import { Ayah, BookMarkedSurah, ReadingProgressEntry, Surah } from '../quran.model';
 import { QuranService } from '../quran.service';
 import { AyahSkeletonComponent } from '../../../../shared/skeleton/ayah-skeleton/ayah-skeleton.component';
 import { AyahCardComponent } from '../ayah/ayah-card/ayah-card.component';
-import { ChangeDetectionStrategy } from '@angular/core';
+import { ReaderToolbarComponent } from '../reader-toolbar/reader-toolbar.component';
+import { CompletionTarget, ReaderCompletionComponent } from '../reader-completion/reader-completion.component';
 
 @Component({
     selector: 'app-surah-ayah',
     imports: [
-        FormsModule,
         TitleComponent,
         AyahSkeletonComponent,
-        AyahCardComponent
+        AyahCardComponent,
+        ReaderToolbarComponent,
+        ReaderCompletionComponent
     ],
     templateUrl: './surah-ayah.component.html',
     styleUrl: './surah-ayah.component.css',
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
         class: 'app-bg',
+        '(document:keydown)': 'onDocumentKeyDown($event)'
     }
 })
 export class SurahAyahComponent {
-
-    private readonly authService = inject(AuthService);
     private readonly readStreakService = inject(ReadStreakService);
     protected readonly quranService = inject(QuranService);
+    private readonly bookmarkService = inject(BookmarkService);
+    private readonly route = inject(ActivatedRoute);
+    private readonly router = inject(Router);
+    private readonly ngZone = inject(NgZone);
+    private readonly destroyRef = inject(DestroyRef);
 
-    @ViewChild('stickyCheckbox') stickyCheckbox!: ElementRef;
-    private originalOffset: number = 0;
+    readonly ayahContainer = viewChild<ElementRef<HTMLElement>>('ayahContainer');
 
-    @ViewChild('ayahContainer') ayahContainer!: ElementRef;
+    private readingObserver: IntersectionObserver | null = null;
+    private observerTimer: ReturnType<typeof setTimeout> | null = null;
+    private ayahsSub: Subscription | null = null;
+    private longPressTimer: ReturnType<typeof setTimeout> | null = null;
+    private singleClickTimer: ReturnType<typeof setTimeout> | null = null;
+    private clickCount = 0;
 
     private ayahIdToScrollTo = signal<number | null>(null);
-    private readAyahsSet = new Set<string>(); // Track read ayahs in current session
+    private readAyahsSet = new Set<string>();
     private lastReadAyahNo = signal<number | null>(null);
 
     surahNumber = signal<string>('');
@@ -49,207 +71,283 @@ export class SurahAyahComponent {
 
     ayahs = signal<Ayah[]>([]);
     isLoading = signal<boolean>(false);
+    isToolbarOverlayOpen = signal<boolean>(false);
 
-    isTranslationVisible = signal<boolean>(true);
+    // Preserve Surah reading/translation mode across Surah switches
+    readonly isTranslationVisible = this.quranService.surahTranslationVisible;
 
     // ── Translation Popup state ────────────────────────────────
     selectedPopupAyah = signal<Ayah | null>(null);
     isPopupVisible = signal<boolean>(false);
-    private longPressTimer: ReturnType<typeof setTimeout> | null = null;
 
-    // ── Custom Jump-to-Ayah dropdown state ────────────────────────
-    @ViewChild('dropdownRef') dropdownRef!: ElementRef;
-    isDropdownOpen = signal<boolean>(false);
-    dropdownSearch = signal<string>('');
+    // ── Quick Jumper & Auto-Resume state ───────────────────────
     selectedAyahLabel = signal<string>('');
-    selectedAyahNumber = signal<string>(''); // kept for scroll logic compatibility
+    selectedAyahKey = signal<string>('');
+    progressPercent = signal<number>(0);
+    resumePrompt = signal<ReadingProgressEntry | null>(null);
 
-    filteredAyahs = computed(() => {
-        const q = this.dropdownSearch().toLowerCase().trim();
-        if (!q) return this.ayahs();
-        return this.ayahs().filter(a => String(a.ayah_no).includes(q));
+    readonly surahs = this.quranService.surahs;
+    readonly translators = this.quranService.translators;
+    readonly translator = computed(() => this.quranService.quranTranslator());
+    readonly currentSurahId = computed(() => Number(this.surahNumber()) || 0);
+
+    readonly currentSurahMeta = computed(() => {
+        const id = this.currentSurahId();
+        return this.surahs().find(s => s.surah_id === id) ?? null;
     });
 
-    translator = computed(() => this.quranService.quranTranslator());
+    readonly displaySurahName = computed(() => {
+        const fromMeta = this.currentSurahMeta()?.name_transliteration;
+        return this.surahName() || fromMeta || (this.currentSurahId() ? `Surah ${this.currentSurahId()}` : '');
+    });
 
-    isAuthenticated = computed(() => this.authService.isAuthenticated());
+    readonly displaySurahNameAr = computed(() => {
+        return this.surahName_ar() || this.currentSurahMeta()?.name || '';
+    });
 
-    private readonly ngZone = inject(NgZone);
+    readonly prevSurah = computed<Surah | null>(() => {
+        const id = this.currentSurahId();
+        if (id <= 1) return null;
+        return this.surahs().find(s => s.surah_id === id - 1) ?? {
+            surah_id: id - 1,
+            name: '',
+            name_transliteration: `Surah ${id - 1}`,
+            name_en: '',
+            total_ayas: 0,
+            type: '',
+            order_revealed: 0,
+            rukus: 0
+        };
+    });
 
-    constructor(
-        private readonly bookmarkService: BookmarkService,
-        private readonly route: ActivatedRoute) {
-        this.route.queryParams.subscribe(params => {
-            this.surahNumber.set(params['surahNumber'] || '');
+    readonly nextSurah = computed<Surah | null>(() => {
+        const id = this.currentSurahId();
+        if (id < 1 || id >= 114) return null;
+        return this.surahs().find(s => s.surah_id === id + 1) ?? {
+            surah_id: id + 1,
+            name: '',
+            name_transliteration: `Surah ${id + 1}`,
+            name_en: '',
+            total_ayas: 0,
+            type: '',
+            order_revealed: 0,
+            rukus: 0
+        };
+    });
+
+    readonly prevCompletionTarget = computed<CompletionTarget | null>(() => {
+        const prev = this.prevSurah();
+        return prev ? { title: prev.name_transliteration, subtitle: prev.name_en } : null;
+    });
+
+    readonly nextCompletionTarget = computed<CompletionTarget | null>(() => {
+        const next = this.nextSurah();
+        return next ? { title: next.name_transliteration, subtitle: next.name_en } : null;
+    });
+
+    readonly currentStreak = computed(() => this.readStreakService.streakStats().currentStreak);
+
+    readonly itemsToday = computed(() => {
+        const stats = this.readStreakService.streakStats();
+        const now = new Date();
+        const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        return stats.readingHistory.find(h => h.date === today)?.itemsRead ?? 0;
+    });
+
+    private previousSurahId = 0;
+
+    constructor() {
+        this.quranService.ensureSurahsLoaded().pipe(takeUntilDestroyed()).subscribe({
+            error: () => {}
+        });
+        this.quranService.ensureTranslatorsLoaded().pipe(takeUntilDestroyed()).subscribe({
+            error: () => {}
+        });
+
+        this.route.queryParams.pipe(takeUntilDestroyed()).subscribe(params => {
+            const nextNumber = params['surahNumber'] || '';
+            const nextId = Number(nextNumber) || 0;
+            const changedSection = nextId !== this.previousSurahId;
+            this.previousSurahId = nextId;
+
+            this.surahNumber.set(nextNumber);
             this.surahName.set(params['surahName'] || '');
             this.surahName_ar.set(params['surahName_ar'] || '');
             this.ayahNoParam.set(params['ayahNo'] || '');
 
-            if (this.ayahNoParam()) {
-                this.ayahIdToScrollTo.set(+this.ayahNoParam());
+            if (changedSection) {
+                this.readAyahsSet.clear();
+                this.lastReadAyahNo.set(null);
+                this.selectedAyahLabel.set('');
+                this.selectedAyahKey.set('');
+                this.progressPercent.set(0);
+                this.resumePrompt.set(null);
+                this.selectedPopupAyah.set(null);
+                this.isPopupVisible.set(false);
+                if (!params['ayahNo'] && typeof window !== 'undefined') {
+                    window.scrollTo({ top: 0, behavior: 'auto' });
+                }
+            }
+
+            if (params['ayahNo']) {
+                this.ayahIdToScrollTo.set(+params['ayahNo']);
+            } else {
+                this.ayahIdToScrollTo.set(null);
             }
         });
 
         effect(() => {
-            if (this.surahNumber()) {
-                this.getTranslatedAayahs();
+            const surahNo = this.currentSurahId();
+            const activeTranslator = this.translator();
+            if (surahNo > 0) {
+                untracked(() => this.loadSurahAyahs(surahNo, activeTranslator));
+            }
+        });
+
+        this.destroyRef.onDestroy(() => {
+            this.clearObservers();
+            this.ayahsSub?.unsubscribe();
+            if (this.longPressTimer) clearTimeout(this.longPressTimer);
+            if (this.singleClickTimer) clearTimeout(this.singleClickTimer);
+        });
+    }
+
+    onDocumentKeyDown(event: KeyboardEvent): void {
+        if (event.key === 'Escape' && this.isPopupVisible()) {
+            this.closePopup();
+            return;
+        }
+
+        if (
+            event.ctrlKey ||
+            event.metaKey ||
+            event.altKey ||
+            event.shiftKey ||
+            this.isToolbarOverlayOpen() ||
+            this.isPopupVisible()
+        ) {
+            return;
+        }
+
+        const target = event.target as HTMLElement | null;
+        if (
+            target &&
+            (target.tagName === 'INPUT' ||
+                target.tagName === 'TEXTAREA' ||
+                target.tagName === 'SELECT' ||
+                target.isContentEditable)
+        ) {
+            return;
+        }
+
+        if (event.key === 'ArrowLeft') {
+            if (this.prevSurah()) {
+                event.preventDefault();
+                this.goToPrevSurah();
+            }
+        } else if (event.key === 'ArrowRight') {
+            if (this.nextSurah()) {
+                event.preventDefault();
+                this.goToNextSurah();
+            }
+        }
+    }
+
+    onModeChange(translationVisible: boolean): void {
+        const anchorAyah = this.lastReadAyahNo();
+        this.quranService.surahTranslationVisible.set(translationVisible);
+        this.scheduleObservers(anchorAyah ? 200 : 80);
+        if (anchorAyah) {
+            setTimeout(() => this.scrollToAyah(this.currentSurahId(), anchorAyah), 90);
+        }
+    }
+
+    onTranslatorChange(translatorName: string): void {
+        const anchor = this.lastReadAyahNo();
+        if (anchor && !this.ayahIdToScrollTo()) {
+            this.ayahIdToScrollTo.set(anchor);
+        }
+        this.quranService.quranTranslator.set(translatorName);
+    }
+
+    onSelectSurah(surah: Surah): void {
+        if (surah.surah_id === this.currentSurahId()) return;
+        this.navigateToSurah(surah);
+    }
+
+    goToPrevSurah(): void {
+        const prev = this.prevSurah();
+        if (prev) {
+            this.navigateToSurah(prev);
+        }
+    }
+
+    goToNextSurah(): void {
+        const next = this.nextSurah();
+        if (next) {
+            this.navigateToSurah(next);
+        }
+    }
+
+    restartFromFirstSurah(): void {
+        const first = this.surahs().find(s => s.surah_id === 1) ?? {
+            surah_id: 1,
+            name: 'الفاتحة',
+            name_transliteration: 'Al-Fatihah',
+            name_en: 'The Opening',
+            total_ayas: 7,
+            type: 'Meccan',
+            order_revealed: 5,
+            rukus: 1
+        };
+        this.navigateToSurah(first);
+    }
+
+    private navigateToSurah(surah: Surah): void {
+        this.router.navigate(['/quran/surah-ayah'], {
+            queryParams: {
+                surahNumber: surah.surah_id,
+                surahName: surah.name_transliteration || undefined,
+                surahName_ar: surah.name || undefined
             }
         });
     }
 
-    ngAfterViewInit() {
-        this.originalOffset = this.stickyCheckbox.nativeElement.offsetTop;
-        this.trackReading();
-    }
-
-    private handleScrollAfterDataLoad() {
-        if (this.ayahIdToScrollTo() !== null && this.ayahs().length > 0) {
-            setTimeout(() => {
-                const targetAyahNo = this.ayahIdToScrollTo();
-                const targetAyah = this.ayahs().find(a => a.ayah_no === targetAyahNo);
-
-                if (targetAyah) {
-                    this.scrollToAyah(targetAyah.surah_no, targetAyah.ayah_no);
-                    this.selectedAyahNumber.set(`${targetAyah.surah_no}:${targetAyah.ayah_no}`);
-                    this.selectedAyahLabel.set(`Ayah ${targetAyah.ayah_no}`);
-                }
-            }, 100);
-        }
-        this.setupReadingTracker();
-    }
-
-    /**
-     * Setup Intersection Observer to track when ayahs are read
-     */
-    private setupReadingTracker(): void {
-        if (!this.isAuthenticated() || this.ayahs().length === 0) return;
-
-        const delay = this.ayahIdToScrollTo() !== null ? 500 : 100;
-
-        setTimeout(() => {
-            const options = {
-                root: null,
-                rootMargin: '0px',
-                threshold: 0.8
-            };
-
-            const observer = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        const ayahElement = entry.target as HTMLElement;
-                        // Expected ID format: "ayah-{surah_no}-{ayah_no}"
-                        const idParts = ayahElement.id.split('-');
-                        if (idParts.length >= 3) {
-                            const surahNumber = parseInt(idParts[1]);
-                            const ayahNumber = parseInt(idParts[2]);
-                            const compositeId = `${surahNumber}-${ayahNumber}`;
-
-                            if (!this.readAyahsSet.has(compositeId)) {
-                                this.readAyahsSet.add(compositeId);
-                                this.lastReadAyahNo.set(ayahNumber);
-                                this.trackReading();
-                            }
-                        }
-                    }
-                });
-            }, options);
-
-            const ayahElements = this.ayahContainer.nativeElement.querySelectorAll('[id^="ayah-"]');
-            ayahElements.forEach((element: Element) => observer.observe(element));
-        }, delay);
-    }
-
-    /**
-     * Track reading in the streak service
-     */
-    private trackReading(): void {
-        let link = `/quran/surah-ayah?surahNumber=${this.surahNumber()}&surahName=${encodeURIComponent(this.surahName())}&surahName_ar=${encodeURIComponent(this.surahName_ar())}`;
-        let title = `${this.surahName()}`;
-        let subtitle = `Surah ${this.surahNumber()}`;
-
-        if (this.lastReadAyahNo()) {
-            link += `&ayahNo=${this.lastReadAyahNo()}`;
-        }
-
-        const readItem: ReadItem = {
-            type: 'quran',
-            title: title,
-            subtitle: subtitle,
-            link: link,
-            timestamp: new Date().toISOString()
-        };
-        this.readStreakService.trackRead(1, readItem);
-    }
-
-    @HostListener('window:scroll')
-    handleCheckBoxScroll() {
-        const element = this.stickyCheckbox.nativeElement;
-        if (window.scrollY >= this.originalOffset) {
-            element.classList.add('checkbox-fixed');
-        } else {
-            element.classList.remove('checkbox-fixed');
-        }
-    }
-
-    /**
-     * Toggle the custom dropdown open/closed.
-     */
-    toggleDropdown(): void {
-        this.isDropdownOpen.update(v => !v);
-        if (this.isDropdownOpen()) {
-            this.dropdownSearch.set('');
-        }
-    }
-
-    @HostListener('document:keydown.escape')
-    closeDropdownOnEscape(): void {
-        this.isDropdownOpen.set(false);
-    }
-
-    @HostListener('document:click', ['$event'])
-    onDocumentClick(event: Event): void {
-        if (this.dropdownRef && !this.dropdownRef.nativeElement.contains(event.target)) {
-            this.isDropdownOpen.set(false);
-        }
-    }
-
     selectAyah(ayah: Ayah): void {
-        const value = `${ayah.surah_no}:${ayah.ayah_no}`;
-        this.selectedAyahNumber.set(value);
+        this.selectedAyahKey.set(`${ayah.surah_no}:${ayah.ayah_no}`);
         this.selectedAyahLabel.set(`Ayah ${ayah.ayah_no}`);
-        this.isDropdownOpen.set(false);
-        this.dropdownSearch.set('');
+        this.lastReadAyahNo.set(ayah.ayah_no);
+        this.resumePrompt.set(null);
+        this.updateReadingProgress(ayah.surah_no, ayah.ayah_no);
         this.scrollToAyah(ayah.surah_no, ayah.ayah_no);
     }
 
-    /** @deprecated kept for compat */
-    onAyahSelect(value: string): void {
-        if (value && value !== '') {
-            const [surahNo, ayahNo] = value.split(':').map(Number);
-            this.scrollToAyah(surahNo, ayahNo);
-        }
+    resumeSavedAyah(): void {
+        const saved = this.resumePrompt();
+        if (!saved) return;
+        this.resumePrompt.set(null);
+        this.selectedAyahKey.set(`${saved.surahNo}:${saved.ayahNo}`);
+        this.selectedAyahLabel.set(`Ayah ${saved.ayahNo}`);
+        this.lastReadAyahNo.set(saved.ayahNo);
+        this.progressPercent.set(saved.percent);
+        this.scrollToAyah(saved.surahNo, saved.ayahNo);
+    }
+
+    dismissResumePrompt(): void {
+        this.resumePrompt.set(null);
     }
 
     // ── Translation Popup handlers ─────────────────────────────
-
-    private singleClickTimer: ReturnType<typeof setTimeout> | null = null;
-    private clickCount = 0;
-
-    /**
-     * Handle single and double clicks properly to prevent single click 
-     * navigation from overriding double click popup behavior.
-     */
     onAyahClick(ayah: Ayah, event: Event): void {
         event.preventDefault();
         event.stopPropagation();
-        
+
         this.clickCount++;
-        
         if (this.clickCount === 1) {
             this.singleClickTimer = setTimeout(() => {
                 this.clickCount = 0;
                 this.navigateToTranslation(ayah);
-            }, 250); // 250ms window to wait for a second click
+            }, 250);
         } else if (this.clickCount === 2) {
             if (this.singleClickTimer) {
                 clearTimeout(this.singleClickTimer);
@@ -260,10 +358,6 @@ export class SurahAyahComponent {
         }
     }
 
-    /**
-     * Show the translation popup for a specific ayah.
-     * Called on double-click or long-press in reader mode.
-     */
     showTranslationPopup(ayah: Ayah, event: Event): void {
         event.preventDefault();
         event.stopPropagation();
@@ -273,7 +367,6 @@ export class SurahAyahComponent {
 
     closePopup(): void {
         this.isPopupVisible.set(false);
-        // Delay clearing so exit animation can play
         setTimeout(() => this.selectedPopupAyah.set(null), 300);
     }
 
@@ -283,14 +376,12 @@ export class SurahAyahComponent {
         }
     }
 
-    /** Long-press: start timer on touchstart */
     onAyahTouchStart(ayah: Ayah, event: TouchEvent): void {
         this.longPressTimer = setTimeout(() => {
             this.ngZone.run(() => this.showTranslationPopup(ayah, event));
         }, 600);
     }
 
-    /** Long-press: cancel timer if touch ends early */
     onAyahTouchEnd(): void {
         if (this.longPressTimer) {
             clearTimeout(this.longPressTimer);
@@ -298,73 +389,171 @@ export class SurahAyahComponent {
         }
     }
 
-    /**
-     * Navigate to reading mode and scroll to specific ayah
-     */
     navigateToReading(ayah: Ayah): void {
-        this.isTranslationVisible.set(false);
+        this.quranService.surahTranslationVisible.set(false);
         this.lastReadAyahNo.set(ayah.ayah_no);
+        this.scheduleObservers(200);
         setTimeout(() => {
             this.scrollToAyah(ayah.surah_no, ayah.ayah_no);
         }, 100);
     }
 
-    /**
-     * Navigate to translation mode and scroll to specific ayah
-     */
     navigateToTranslation(ayah: Ayah): void {
-        this.isTranslationVisible.set(true);
+        this.quranService.surahTranslationVisible.set(true);
+        this.lastReadAyahNo.set(ayah.ayah_no);
+        this.scheduleObservers(200);
         setTimeout(() => {
             this.scrollToAyah(ayah.surah_no, ayah.ayah_no);
         }, 100);
     }
 
-    toggleBookmark(bookMarkedSurah: BookMarkedSurah) {
+    toggleBookmark(bookMarkedSurah: BookMarkedSurah): void {
         this.bookmarkService.toggleBookmarkAyah(bookMarkedSurah);
     }
 
-    /**
-     * Scroll to specific ayah by surah and ayah number
-     * Uses composite ID: ayah-{surah_no}-{ayah_no}
-     */
-    private scrollToAyah(surahNo: number, ayahNo: number | null): void {
-        if (!ayahNo) return;
+    private loadSurahAyahs(surahNo: number, translator: string): void {
+        this.ayahsSub?.unsubscribe();
+        this.clearObservers();
+        this.isLoading.set(true);
 
-        // Construct ID using composite key
-        const elementId = `ayah-${surahNo}-${ayahNo}`;
+        this.ayahsSub = this.quranService.getAllAyahs(surahNo, translator).subscribe({
+            next: (data) => {
+                this.ayahs.set(data);
+                this.isLoading.set(false);
+                this.handleAfterDataLoad(surahNo, data);
+            },
+            error: (error) => {
+                console.error('Error loading surah ayahs:', error);
+                this.isLoading.set(false);
+            }
+        });
+    }
 
-        // Find the Ayah element
-        const ayahElement = this.ayahContainer.nativeElement.querySelector(`#${elementId}`);
+    private handleAfterDataLoad(surahNo: number, data: Ayah[]): void {
+        const targetAyahNo = this.ayahIdToScrollTo();
+        if (targetAyahNo !== null && data.length > 0) {
+            const targetAyah = data.find(a => a.ayah_no === targetAyahNo);
+            if (targetAyah) {
+                this.selectedAyahKey.set(`${targetAyah.surah_no}:${targetAyah.ayah_no}`);
+                this.selectedAyahLabel.set(`Ayah ${targetAyah.ayah_no}`);
+                this.lastReadAyahNo.set(targetAyah.ayah_no);
+                this.updateReadingProgress(targetAyah.surah_no, targetAyah.ayah_no, false);
+                setTimeout(() => this.scrollToAyah(targetAyah.surah_no, targetAyah.ayah_no), 100);
+            }
+            this.ayahIdToScrollTo.set(null);
+        } else if (data.length > 0) {
+            const saved = this.quranService.getProgress(`surah:${surahNo}`);
+            if (saved && saved.ayahNo > 1 && saved.ayahNo < data.length) {
+                this.resumePrompt.set(saved);
+            }
+        }
 
-        if (ayahElement) {
-            const elementPosition = ayahElement.getBoundingClientRect().top + window.pageYOffset;
+        this.scheduleObservers(targetAyahNo !== null ? 450 : 120);
+    }
 
-            window.scrollTo({
-                top: elementPosition - 200,
-                behavior: 'smooth'
+    private scheduleObservers(delayMs: number): void {
+        this.clearObservers();
+        this.observerTimer = setTimeout(() => {
+            this.setupReadingTracker();
+        }, delayMs);
+    }
+
+    private clearObservers(): void {
+        if (this.observerTimer) {
+            clearTimeout(this.observerTimer);
+            this.observerTimer = null;
+        }
+        this.readingObserver?.disconnect();
+        this.readingObserver = null;
+    }
+
+    private setupReadingTracker(): void {
+        const container = this.ayahContainer()?.nativeElement;
+        if (!container || this.ayahs().length === 0) return;
+
+        this.readingObserver?.disconnect();
+        this.readingObserver = new IntersectionObserver(
+            (entries) => {
+                for (const entry of entries) {
+                    if (!entry.isIntersecting) continue;
+                    const el = entry.target as HTMLElement;
+                    const key = el.dataset['ayahKey'];
+                    if (!key) continue;
+
+                    const [surahStr, ayahStr] = key.split(':');
+                    const surahNum = Number(surahStr);
+                    const ayahNum = Number(ayahStr);
+                    if (!surahNum || !ayahNum) continue;
+
+                    this.lastReadAyahNo.set(ayahNum);
+                    this.selectedAyahKey.set(key);
+                    this.selectedAyahLabel.set(`Ayah ${ayahNum}`);
+                    this.updateReadingProgress(surahNum, ayahNum);
+
+                    if (!this.readAyahsSet.has(key)) {
+                        this.readAyahsSet.add(key);
+                        this.trackReading(ayahNum);
+                    }
+                }
+            },
+            {
+                root: null,
+                rootMargin: '-72px 0px -15% 0px',
+                threshold: 0.5
+            }
+        );
+
+        const ayahElements = container.querySelectorAll<HTMLElement>('[data-ayah-key]');
+        ayahElements.forEach(element => this.readingObserver!.observe(element));
+    }
+
+    private updateReadingProgress(surahNo: number, ayahNo: number, persist: boolean = true): void {
+        const list = this.ayahs();
+        if (list.length === 0) return;
+        const index = list.findIndex(a => a.surah_no === surahNo && a.ayah_no === ayahNo);
+        if (index < 0) return;
+
+        const percent = Math.round(((index + 1) / list.length) * 100);
+        this.progressPercent.set(percent);
+
+        if (persist) {
+            this.quranService.saveProgress(`surah:${this.currentSurahId()}`, {
+                surahNo,
+                ayahNo,
+                percent,
+                updatedAt: new Date().toISOString()
             });
-        } else {
-            console.warn(`Ayah with ID ${elementId} not found.`);
         }
     }
 
-    private getTranslatedAayahs() {
-        this.isLoading.set(true);
+    private trackReading(ayahNo: number): void {
+        const name = this.displaySurahName();
+        const nameAr = this.displaySurahNameAr();
+        const link = `/quran/surah-ayah?surahNumber=${this.surahNumber()}&surahName=${encodeURIComponent(name)}&surahName_ar=${encodeURIComponent(nameAr)}&ayahNo=${ayahNo}`;
 
-        this.quranService.getAllAyahs(+this.surahNumber(), this.translator()).subscribe(
-            {
-                next: (data: any) => {
-                    this.ayahs.set(data);
-                    this.handleScrollAfterDataLoad();
-                    this.isLoading.set(false);
-                },
-                error: (error: any) => {
-                    console.log(error.error);
-                    this.isLoading.set(false);
-                },
-                complete: () => console.log(`Aayahs set this translator: ${this.translator()}`)
-            }
-        );
+        const readItem: ReadItem = {
+            type: 'quran',
+            title: name,
+            subtitle: `Surah ${this.surahNumber()} · Ayah ${ayahNo}`,
+            link,
+            timestamp: new Date().toISOString()
+        };
+        this.readStreakService.trackRead(1, readItem);
     }
 
+    private scrollToAyah(surahNo: number, ayahNo: number | null): void {
+        if (!ayahNo) return;
+        const container = this.ayahContainer()?.nativeElement;
+        if (!container) return;
+
+        const elementId = `ayah-${surahNo}-${ayahNo}`;
+        const ayahElement = container.querySelector(`#${elementId}`);
+        if (ayahElement) {
+            const elementPosition = ayahElement.getBoundingClientRect().top + window.scrollY;
+            window.scrollTo({
+                top: Math.max(0, elementPosition - 130),
+                behavior: 'smooth'
+            });
+        }
+    }
 }

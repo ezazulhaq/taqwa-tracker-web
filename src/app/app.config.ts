@@ -1,26 +1,21 @@
-import { ApplicationConfig, provideZoneChangeDetection, isDevMode, importProvidersFrom } from '@angular/core';
-import { provideRouter, withComponentInputBinding, withViewTransitions } from '@angular/router';
+import { ApplicationConfig, ErrorHandler, provideZoneChangeDetection, isDevMode } from '@angular/core';
+import { provideRouter, withComponentInputBinding, withNavigationErrorHandler } from '@angular/router';
 
 import { routes } from './app.routes';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideServiceWorker } from '@angular/service-worker';
 import { authInterceptor } from './interceptor/auth.interceptor';
-
-// Define the marked options factory
-const markedOptionsFactory = () => {
-  return {
-    gfm: true,
-    breaks: true,
-    pedantic: false,
-    smartLists: true,
-    smartypants: false,
-  };
-}
+import { GlobalErrorHandler, handleRouterNavigationError } from './service/global-error.handler';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideZoneChangeDetection({ eventCoalescing: true }),
-    provideRouter(routes, withComponentInputBinding(), withViewTransitions()),
+    { provide: ErrorHandler, useClass: GlobalErrorHandler },
+    provideRouter(
+      routes,
+      withComponentInputBinding(),
+      withNavigationErrorHandler(handleRouterNavigationError)
+    ),
     provideHttpClient(withInterceptors([authInterceptor])),
     provideServiceWorker(
       'ngsw-worker.js',

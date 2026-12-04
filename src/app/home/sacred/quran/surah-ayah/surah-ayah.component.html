@@ -1,138 +1,125 @@
-<app-title [title]="surahName()" [subTitle]="surahName_ar()" [routerLink]="'/quran/surah'"></app-title>
+<app-title [title]="displaySurahName()" [subTitle]="displaySurahNameAr()" [routerLink]="'/quran/surah'"></app-title>
 
+<app-reader-toolbar
+    modeContext="surah"
+    [currentId]="currentSurahId()"
+    [currentTitle]="displaySurahName()"
+    [currentSubtitle]="displaySurahNameAr()"
+    [surahs]="surahs()"
+    [ayahs]="ayahs()"
+    [isTranslationVisible]="isTranslationVisible()"
+    [selectedAyahLabel]="selectedAyahLabel()"
+    [selectedAyahKey]="selectedAyahKey()"
+    [progressPercent]="progressPercent()"
+    [translators]="translators()"
+    [selectedTranslator]="translator()"
+    [fontSize]="quranService.ayahFontSize()"
+    [canGoPrev]="!!prevSurah()"
+    [canGoNext]="!!nextSurah()"
+    (modeChange)="onModeChange($event)"
+    (selectSurah)="onSelectSurah($event)"
+    (selectAyah)="selectAyah($event)"
+    (prevSection)="goToPrevSurah()"
+    (nextSection)="goToNextSurah()"
+    (translatorChange)="onTranslatorChange($event)"
+    (fontIncrease)="quranService.increaseFontSize()"
+    (fontDecrease)="quranService.decreaseFontSize()"
+    (overlayStateChange)="isToolbarOverlayOpen.set($event)">
+</app-reader-toolbar>
 
-<div #stickyCheckbox class="w-full mb-6 px-4">
-    <div class="toolbar-card">
-        <div class="flex justify-between items-center gap-3">
-
-            <!-- ── Segmented pill toggle ──────────────────────────── -->
-            <label class="mode-toggle" for="surah-mode-toggle">
-                <input id="surah-mode-toggle" type="checkbox" [(ngModel)]="isTranslationVisible" class="sr-only" />
-
-                <!-- Reading pill -->
-                <span class="mode-pill" [class.mode-pill--active]="!isTranslationVisible()">
-                    <!-- book icon -->
-                    <svg class="mode-pill__icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
-                        aria-hidden="true">
-                        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
-                        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
-                    </svg>
-                </span>
-
-                <!-- Translation pill -->
-                <span class="mode-pill" [class.mode-pill--active]="isTranslationVisible()">
-                    <!-- globe icon -->
-                    <svg class="mode-pill__icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
-                        aria-hidden="true">
-                        <circle cx="12" cy="12" r="10" />
-                        <line x1="2" y1="12" x2="22" y2="12" />
-                        <path
-                            d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-                    </svg>
-                </span>
-            </label>
-
-            <!-- ── Custom Jump-to-Ayah dropdown ───────────────────── -->
-            <div #dropdownRef class="cdd-wrapper" [class.cdd-wrapper--open]="isDropdownOpen()">
-
-                <!-- Trigger -->
-                <button type="button" class="cdd-trigger" (click)="toggleDropdown()"
-                    [attr.aria-expanded]="isDropdownOpen()" aria-haspopup="listbox" aria-label="Jump to ayah">
-                    <!-- search icon -->
-                    <svg class="cdd-trigger__icon" fill="none" stroke="currentColor" stroke-width="2"
-                        viewBox="0 0 24 24" aria-hidden="true">
-                        <circle cx="11" cy="11" r="8" />
-                        <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                    </svg>
-                    <span class="cdd-trigger__label">
-                        {{ selectedAyahLabel() || 'Jump to Ayah' }}
-                    </span>
-                    <!-- chevron -->
-                    <svg class="cdd-trigger__chevron" [class.cdd-trigger__chevron--open]="isDropdownOpen()" fill="none"
-                        stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                    </svg>
-                </button>
-
-                <!-- Panel -->
-                @if (isDropdownOpen()) {
-                <div class="cdd-panel" role="listbox" aria-label="Select an ayah">
-                    <!-- Search input -->
-                    <div class="cdd-search-wrap">
-                        <input class="cdd-search" type="text" placeholder="Search ayah…" [value]="dropdownSearch()"
-                            (input)="dropdownSearch.set($any($event.target).value)" aria-label="Search ayah"
-                            autofocus />
-                    </div>
-
-                    <!-- Options list -->
-                    <ul class="cdd-options">
-                        @if (filteredAyahs().length === 0) {
-                        <li class="cdd-empty">No ayahs found</li>
-                        }
-                        @for (ayah of filteredAyahs(); track ayah.surah_no + '-' + ayah.ayah_no) {
-                        <li class="cdd-option"
-                            [class.cdd-option--selected]="selectedAyahNumber() === ayah.surah_no + ':' + ayah.ayah_no"
-                            role="option"
-                            [attr.aria-selected]="selectedAyahNumber() === ayah.surah_no + ':' + ayah.ayah_no"
-                            (click)="selectAyah(ayah)">
-
-                            <!-- Ayah label -->
-                            <span class="cdd-option__surah-en">Ayah {{ ayah.ayah_no }}</span>
-
-                            <!-- Badge -->
-                            <span class="cdd-option__badge">{{ ayah.ayah_no }}</span>
-                        </li>
-                        }
-                    </ul>
-                </div>
-                }
-            </div>
-
+@if (resumePrompt(); as saved) {
+<div class="px-3 sm:px-4 mb-4">
+    <div
+        class="flex items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-emerald-50/90 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-left">
+        <div class="min-w-0">
+            <p class="text-xs font-semibold text-emerald-800 dark:text-emerald-200 truncate tabular-nums">
+                Continue from Ayah {{ saved.ayahNo }} · {{ saved.percent }}%
+            </p>
+        </div>
+        <div class="flex items-center gap-1.5 flex-shrink-0">
+            <button type="button" (click)="resumeSavedAyah()"
+                class="min-h-[44px] px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors">
+                Resume
+            </button>
+            <button type="button" (click)="dismissResumePrompt()" aria-label="Dismiss resume prompt"
+                class="min-h-[44px] min-w-[44px] rounded-xl text-stone-500 dark:text-slate-400 hover:bg-emerald-100/70 dark:hover:bg-emerald-900/40 inline-flex items-center justify-center transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
         </div>
     </div>
 </div>
+}
 
-@if (+surahNumber() !== 9) {
+@if (currentSurahId() !== 9) {
 <div class="flex justify-center items-center px-2 py-4 font-indopak text-2xl md:text-4xl">
     بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
 </div>
 }
+
 @if (isLoading()) {
 <app-ayah-skeleton [isTranslationVisible]="isTranslationVisible()"></app-ayah-skeleton>
 } @else {
-@if (!isTranslationVisible()) {
-<!-- Reader Mode: Arabic Only -->
-<div #ayahContainer class="pb-6 px-4">
-    <div
-        class="w-full bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-stone-200 dark:border-slate-600 p-8">
-        <div dir="rtl" [style.fontSize.px]="quranService.ayahFontSize()"
-            class="text-right font-indopak leading-[60px] md:leading-[70px] text-stone-800 dark:text-stone-200">
-            @for (ayah of ayahs(); track $index) {
-            <span class="cursor-pointer ayah-readable select-none" [id]="'ayah-' + ayah.surah_no + '-' + ayah.ayah_no"
-                (click)="onAyahClick(ayah, $event)" (touchstart)="onAyahTouchStart(ayah, $event)"
-                (touchend)="onAyahTouchEnd()" (touchmove)="onAyahTouchEnd()">
-                {{ayah.arabic_text}}
-            </span>
-            <span
-                class="inline-flex items-center justify-center w-8 h-8 mx-2 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 rounded-full border border-emerald-200 dark:border-emerald-800 text-sm font-bold hover:bg-emerald-200 dark:hover:bg-emerald-800/50 transition-colors select-none">
-                {{ayah.ayah_no}}
-            </span>
-            }
+    @if (!isTranslationVisible()) {
+    <!-- Reader Mode: Arabic Only -->
+    <div #ayahContainer class="pb-6 px-3 sm:px-4">
+        <div
+            class="w-full bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-stone-200 dark:border-slate-600 p-5 sm:p-8">
+            <div dir="rtl" [style.fontSize.px]="quranService.ayahFontSize()"
+                class="text-right font-indopak leading-[60px] md:leading-[70px] text-stone-800 dark:text-stone-200">
+                @for (ayah of ayahs(); track ayah.surah_no + '-' + ayah.ayah_no) {
+                <span class="cursor-pointer ayah-readable select-none"
+                    [id]="'ayah-' + ayah.surah_no + '-' + ayah.ayah_no"
+                    [attr.data-ayah-key]="ayah.surah_no + ':' + ayah.ayah_no"
+                    (click)="onAyahClick(ayah, $event)" (touchstart)="onAyahTouchStart(ayah, $event)"
+                    (touchend)="onAyahTouchEnd()" (touchmove)="onAyahTouchEnd()">
+                    {{ ayah.arabic_text }}
+                </span>
+                <span
+                    class="inline-flex items-center justify-center w-8 h-8 mx-2 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 rounded-full border border-emerald-200 dark:border-emerald-800 text-sm font-bold hover:bg-emerald-200 dark:hover:bg-emerald-800/50 transition-colors select-none tabular-nums">
+                    {{ ayah.ayah_no }}
+                </span>
+                }
+            </div>
         </div>
     </div>
-</div>
-} @else {
-<!-- Card Mode: Full Layout -->
-<div #ayahContainer class="flex flex-col space-y-6 justify-center items-center pb-6 px-4">
-    @for (ayah of ayahs(); track $index) {
-    <app-ayah-card [id]="'ayah-' + ayah.surah_no + '-' + ayah.ayah_no" class="w-full" [ayah]="ayah"
-        [surahNumber]="surahNumber()" [surahName]="surahName()" [surahName_ar]="surahName_ar()"
-        [isTranslationVisible]="isTranslationVisible()" [bookmarkContext]="'surah'"
-        (onReadClick)="navigateToReading(ayah)">
-    </app-ayah-card>
+    } @else {
+    <!-- Card Mode: Full Layout -->
+    <div #ayahContainer class="flex flex-col space-y-6 justify-center items-center pb-6 px-3 sm:px-4">
+        @for (ayah of ayahs(); track ayah.surah_no + '-' + ayah.ayah_no) {
+        <app-ayah-card
+            [id]="'ayah-' + ayah.surah_no + '-' + ayah.ayah_no"
+            [attr.data-ayah-key]="ayah.surah_no + ':' + ayah.ayah_no"
+            class="w-full"
+            [ayah]="ayah"
+            [surahNumber]="surahNumber()"
+            [surahName]="displaySurahName()"
+            [surahName_ar]="displaySurahNameAr()"
+            [isTranslationVisible]="isTranslationVisible()"
+            [bookmarkContext]="'surah'"
+            (onReadClick)="navigateToReading(ayah)">
+        </app-ayah-card>
+        }
+    </div>
     }
-</div>
-}
+
+    @if (ayahs().length > 0) {
+    <app-reader-completion
+        kind="surah"
+        [currentLabel]="displaySurahName()"
+        [currentLabelAr]="displaySurahNameAr()"
+        [totalAyahs]="ayahs().length"
+        [prevTarget]="prevCompletionTarget()"
+        [nextTarget]="nextCompletionTarget()"
+        [currentStreak]="currentStreak()"
+        [itemsToday]="itemsToday()"
+        indexRoute="/quran/surah"
+        (goPrev)="goToPrevSurah()"
+        (goNext)="goToNextSurah()"
+        (restartFirst)="restartFromFirstSurah()">
+    </app-reader-completion>
+    }
 }
 
 <!-- ── Translation Popup / Bottom Sheet ──────────────────────────── -->
@@ -148,10 +135,9 @@
         <div class="popup-header">
             <div class="popup-ayah-badge">
                 <span class="popup-surah-name font-indopak">{{ selectedPopupAyah()!.surah_name_ar }}</span>
-                <span class="popup-ayah-ref">{{ selectedPopupAyah()!.surah_name }} · Ayah {{
-                    selectedPopupAyah()!.ayah_no }}</span>
+                <span class="popup-ayah-ref">{{ selectedPopupAyah()!.surah_name }} · Ayah {{ selectedPopupAyah()!.ayah_no }}</span>
             </div>
-            <button class="popup-close-btn" (click)="closePopup()" aria-label="Close translation">
+            <button type="button" class="popup-close-btn" (click)="closePopup()" aria-label="Close translation">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
                     stroke-linejoin="round">
                     <line x1="18" y1="6" x2="6" y2="18" />
@@ -176,17 +162,16 @@
 
         <!-- Footer actions -->
         <div class="popup-actions">
-            <button class="popup-action-btn popup-action-btn--secondary" (click)="closePopup()">
+            <button type="button" class="popup-action-btn popup-action-btn--secondary" (click)="closePopup()">
                 Close
             </button>
-            <button class="popup-action-btn popup-action-btn--primary"
+            <button type="button" class="popup-action-btn popup-action-btn--primary"
                 (click)="navigateToTranslation(selectedPopupAyah()!); closePopup()">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                     stroke-linejoin="round">
                     <circle cx="12" cy="12" r="10" />
                     <line x1="2" y1="12" x2="22" y2="12" />
-                    <path
-                        d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
                 </svg>
                 Full Translation Mode
             </button>

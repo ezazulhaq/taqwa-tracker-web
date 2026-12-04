@@ -1,185 +1,3 @@
-/* ─── Legacy helpers ─────────────────────────────────────── */
-.ayah-numbers {
-    @apply inline-flex justify-center items-center size-7 rounded-full text-gray-300 dark:text-slate-900 bg-slate-800 dark:bg-white;
-}
-
-/* ─── Sticky behaviour ───────────────────────────────────── */
-.checkbox-fixed {
-    @apply fixed top-0 z-50 w-full md:max-w-2xl py-2 px-4 bg-white dark:bg-slate-800 shadow-md shadow-gray-400 dark:shadow-slate-600;
-}
-
-.checkbox-fixed+* {
-    margin-top: 4rem;
-}
-
-/* ─── Surah Sticky Sub-header ──────────────────────────────── */
-.surah-sticky-bar {
-    @apply flex items-center justify-center gap-2 mt-2 px-4 py-2 rounded-xl
-           bg-gradient-to-r from-emerald-50 via-teal-50 to-emerald-50
-           dark:from-emerald-900/30 dark:via-teal-900/20 dark:to-emerald-900/30
-           border border-emerald-200/60 dark:border-emerald-800/50
-           shadow-sm shadow-emerald-100/40 dark:shadow-emerald-900/30;
-    animation: surah-bar-in 0.25s ease-out forwards;
-}
-
-.surah-sticky-bar__ar {
-    @apply text-lg md:text-xl text-emerald-800 dark:text-emerald-300 leading-snug;
-}
-
-.surah-sticky-bar__sep {
-    @apply text-emerald-400 dark:text-emerald-600 text-xs;
-}
-
-.surah-sticky-bar__en {
-    @apply text-xs font-semibold tracking-widest uppercase text-emerald-600 dark:text-emerald-400;
-}
-
-@keyframes surah-bar-in {
-    from {
-        opacity: 0;
-        transform: translateY(-8px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-/* ════════════════════════════════════════════════════════════
-   TOOLBAR CARD
-════════════════════════════════════════════════════════════ */
-.toolbar-card {
-    @apply bg-white dark:bg-slate-800 rounded-2xl shadow-lg shadow-stone-200/60 dark:shadow-slate-900/60 border border-stone-200 dark:border-slate-700 px-4 py-3;
-}
-
-/* ════════════════════════════════════════════════════════════
-   MODE TOGGLE  – segmented pill
-════════════════════════════════════════════════════════════ */
-.mode-toggle {
-    @apply inline-flex items-center p-1 gap-0.5 cursor-pointer bg-stone-100 dark:bg-slate-700 rounded-xl border border-stone-200 dark:border-slate-600 select-none;
-}
-
-.mode-pill {
-    @apply flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold tracking-wide text-stone-500 dark:text-slate-400 transition-all duration-200 ease-in-out;
-}
-
-.mode-pill__icon {
-    @apply w-3.5 h-3.5 flex-shrink-0;
-}
-
-/* Active pill gets the emerald highlight */
-.mode-pill--active {
-    @apply bg-white dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 shadow-md shadow-emerald-100/60 dark:shadow-emerald-900/40 border border-emerald-200 dark:border-emerald-700/60 scale-[1.03];
-}
-
-/* ════════════════════════════════════════════════════════════
-   CUSTOM DROPDOWN  (cdd-*)
-════════════════════════════════════════════════════════════ */
-
-/* Wrapper — anchor for the absolute panel */
-.cdd-wrapper {
-    @apply relative;
-}
-
-/* ── Trigger button ───────────────────────────────────────── */
-.cdd-trigger {
-    @apply flex items-center gap-2 px-3 py-2 rounded-xl cursor-pointer bg-stone-100 dark:bg-slate-700 border border-stone-200 dark:border-slate-600 text-stone-600 dark:text-stone-300 transition-all duration-200 hover:border-emerald-400 dark:hover:border-emerald-600 hover:bg-stone-50 dark:hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/30;
-}
-
-.cdd-wrapper--open .cdd-trigger {
-    @apply border-emerald-500 dark:border-emerald-500 ring-2 ring-emerald-500/20 bg-white dark:bg-slate-800;
-}
-
-.cdd-trigger__icon {
-    @apply w-3.5 h-3.5 flex-shrink-0 text-emerald-500 dark:text-emerald-400;
-}
-
-.cdd-trigger__label {
-    @apply text-xs font-semibold whitespace-nowrap max-w-[7rem] truncate;
-}
-
-.cdd-trigger__chevron {
-    @apply w-3.5 h-3.5 text-stone-400 dark:text-slate-400 transition-transform duration-200 flex-shrink-0;
-}
-
-.cdd-trigger__chevron--open {
-    @apply rotate-180 text-emerald-500;
-}
-
-/* ── Floating panel ───────────────────────────────────────── */
-.cdd-panel {
-    @apply absolute right-0 top-[calc(100%+6px)] z-50 w-72 rounded-2xl overflow-hidden bg-white dark:bg-slate-800 border border-stone-200 dark:border-slate-700 shadow-xl shadow-stone-300/40 dark:shadow-slate-900/60 animate-in;
-}
-
-/* ── Search row ───────────────────────────────────────────── */
-.cdd-search-wrap {
-    @apply relative flex items-center gap-2 px-3 py-2.5 border-b border-stone-100 dark:border-slate-700;
-}
-
-.cdd-search-icon {
-    @apply w-3.5 h-3.5 flex-shrink-0 text-stone-400 dark:text-slate-500;
-}
-
-.cdd-search {
-    @apply flex-1 bg-transparent text-sm text-stone-800 dark:text-stone-100 placeholder:text-stone-400 dark:placeholder:text-slate-500 border-none outline-none;
-}
-
-/* ── Options list ─────────────────────────────────────────── */
-.cdd-list {
-    @apply max-h-64 overflow-y-auto list-none m-0 p-1.5 flex flex-col gap-0.5;
-    scrollbar-width: thin;
-    scrollbar-color: theme('colors.emerald.300') transparent;
-}
-
-.cdd-option {
-    @apply flex items-center justify-between gap-2 px-3 py-2 rounded-lg cursor-pointer text-sm text-stone-700 dark:text-stone-200 transition-colors duration-100 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 hover:text-emerald-700 dark:hover:text-emerald-300;
-}
-
-.cdd-option--selected {
-    @apply bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 font-semibold;
-}
-
-.cdd-option__names {
-    @apply flex-1 flex flex-col items-end gap-0.5 overflow-hidden;
-}
-
-.cdd-option__surah-ar {
-    @apply text-base leading-snug text-stone-800 dark:text-stone-100 truncate;
-}
-
-.cdd-option__surah-en {
-    @apply text-[10px] font-medium tracking-wide text-stone-400 dark:text-slate-400 truncate;
-}
-
-.cdd-option__badge {
-    @apply flex-shrink-0 inline-flex items-center justify-center min-w-[1.5rem] h-6 px-1.5 rounded-full text-xs font-bold bg-stone-100 dark:bg-slate-700 text-stone-500 dark:text-slate-300;
-}
-
-.cdd-option--selected .cdd-option__badge {
-    @apply bg-emerald-200 dark:bg-emerald-800 text-emerald-700 dark:text-emerald-300;
-}
-
-.cdd-empty {
-    @apply px-4 py-6 text-center text-sm text-stone-400 dark:text-slate-500 italic;
-}
-
-/* panel open animation */
-@keyframes animate-in {
-    from {
-        opacity: 0;
-        transform: translateY(-6px) scale(0.97);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
-}
-
-.animate-in {
-    animation: animate-in 0.15s ease-out forwards;
-}
-
 /* ─── Surah Section Header ─────────────────────────────────────────── */
 .surah-header {
     @apply relative flex items-center justify-center;
@@ -217,7 +35,7 @@
 
 /* ════════════════════════════════════════════════════════════
    AYAH READABLE — subtle hover hint in read mode
-════════════════════════════════════════════════════════════ */
+   ════════════════════════════════════════════════════════════ */
 .ayah-readable {
     transition: background-color 0.15s ease, border-radius 0.15s ease;
     border-radius: 4px;
@@ -234,9 +52,7 @@
 
 /* ════════════════════════════════════════════════════════════
    TRANSLATION POPUP — backdrop + bottom sheet
-════════════════════════════════════════════════════════════ */
-
-/* Backdrop */
+   ════════════════════════════════════════════════════════════ */
 .popup-backdrop {
     @apply fixed inset-0 z-[100] flex items-end justify-center;
     background: rgba(0, 0, 0, 0);
@@ -250,7 +66,6 @@
     backdrop-filter: blur(2px);
 }
 
-/* Bottom sheet */
 .popup-sheet {
     @apply w-full md:max-w-2xl bg-white dark:bg-slate-900 rounded-t-3xl md:rounded-3xl shadow-2xl
            border border-transparent dark:border-slate-700/60;
@@ -272,12 +87,10 @@
     transform: translateY(0);
 }
 
-/* Handle bar */
 .popup-handle {
     @apply w-10 h-1 rounded-full bg-stone-300 dark:bg-slate-600 mx-auto mt-3 mb-1;
 }
 
-/* Header */
 .popup-header {
     @apply flex items-start justify-between gap-3 px-5 pt-4 pb-3;
 }
@@ -295,14 +108,13 @@
 }
 
 .popup-close-btn {
-    @apply flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-full bg-stone-100 dark:bg-slate-700 text-stone-500 dark:text-slate-400 hover:bg-stone-200 dark:hover:bg-slate-600 transition-colors;
+    @apply flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-full bg-stone-100 dark:bg-slate-700 text-stone-500 dark:text-slate-400 hover:bg-stone-200 dark:hover:bg-slate-600 transition-colors;
 }
 
 .popup-close-btn svg {
     @apply w-4 h-4;
 }
 
-/* Arabic preview */
 .popup-arabic {
     @apply px-5 py-4 text-right text-stone-800 dark:text-stone-100;
     @apply bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-900/30 dark:to-teal-900/20;
@@ -319,12 +131,10 @@
            text-sm font-bold;
 }
 
-/* Divider */
 .popup-divider {
     @apply h-px bg-gradient-to-r from-transparent via-stone-200 to-transparent dark:via-slate-700 mx-5;
 }
 
-/* Translation body */
 .popup-translation {
     @apply px-5 py-5 flex flex-col gap-3;
 }
@@ -333,17 +143,12 @@
     @apply text-base text-stone-700 dark:text-stone-300 leading-relaxed;
 }
 
-.popup-translator {
-    @apply text-xs text-stone-400 dark:text-slate-400 italic;
-}
-
-/* Footer actions */
 .popup-actions {
     @apply flex items-center justify-end gap-3 px-5 pb-6 pt-2;
 }
 
 .popup-action-btn {
-    @apply flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/30;
+    @apply flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/30;
 }
 
 .popup-action-btn--secondary {
@@ -358,4 +163,11 @@
 
 .popup-action-btn--primary svg {
     @apply w-4 h-4 flex-shrink-0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .popup-sheet,
+    .popup-backdrop {
+        transition: none;
+    }
 }

@@ -1,0 +1,388 @@
+<div #toolbarRoot
+    class="relative bg-white/95 dark:bg-slate-800/95 backdrop-blur-md rounded-2xl shadow-md shadow-stone-200/60 dark:shadow-slate-900/60 border border-stone-200 dark:border-slate-700">
+
+    <!-- Main Single-Row Toolbar -->
+    <div class="flex items-center justify-between gap-1.5 sm:gap-2 px-2 sm:px-3 py-1.5">
+
+        <!-- 1. Mode Segmented Control -->
+        <div role="group" aria-label="Reading mode"
+            class="inline-flex items-center p-0.5 gap-0.5 bg-stone-100 dark:bg-slate-700 rounded-xl border border-stone-200 dark:border-slate-600 flex-shrink-0">
+            <button type="button" (click)="onSetMode(false)" [attr.aria-pressed]="!isTranslationVisible()"
+                title="Arabic reading mode"
+                class="min-h-[40px] px-2.5 sm:px-3 rounded-[10px] inline-flex items-center justify-center gap-1.5 text-xs font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+                [class.bg-white]="!isTranslationVisible()"
+                [class.dark:bg-slate-800]="!isTranslationVisible()"
+                [class.text-emerald-600]="!isTranslationVisible()"
+                [class.dark:text-emerald-400]="!isTranslationVisible()"
+                [class.shadow-sm]="!isTranslationVisible()"
+                [class.text-stone-500]="isTranslationVisible()"
+                [class.dark:text-slate-400]="isTranslationVisible()">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2"
+                    viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+                </svg>
+                <span class="hidden md:inline">Read</span>
+            </button>
+
+            <button type="button" (click)="onSetMode(true)" [attr.aria-pressed]="isTranslationVisible()"
+                title="Translation mode"
+                class="min-h-[40px] px-2.5 sm:px-3 rounded-[10px] inline-flex items-center justify-center gap-1.5 text-xs font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+                [class.bg-white]="isTranslationVisible()"
+                [class.dark:bg-slate-800]="isTranslationVisible()"
+                [class.text-emerald-600]="isTranslationVisible()"
+                [class.dark:text-emerald-400]="isTranslationVisible()"
+                [class.shadow-sm]="isTranslationVisible()"
+                [class.text-stone-500]="!isTranslationVisible()"
+                [class.dark:text-slate-400]="!isTranslationVisible()">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2"
+                    viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="2" y1="12" x2="22" y2="12" />
+                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                </svg>
+                <span class="hidden md:inline">Translate</span>
+            </button>
+        </div>
+
+        <!-- 2. Quick Surah / Juz Switcher (+ desktop Prev/Next steppers) -->
+        <div class="flex items-center gap-1 flex-1 min-w-0 justify-center">
+            <button type="button" (click)="onPrevClick()" [disabled]="!canGoPrev()"
+                [attr.aria-label]="modeContext() === 'surah' ? 'Previous Surah' : 'Previous Juz'"
+                [title]="modeContext() === 'surah' ? 'Previous Surah (Left Arrow)' : 'Previous Juz (Left Arrow)'"
+                class="hidden sm:inline-flex items-center justify-center min-w-[40px] min-h-[44px] rounded-xl bg-stone-100/90 dark:bg-slate-700/80 border border-stone-200 dark:border-slate-600 text-stone-600 dark:text-stone-300 hover:border-emerald-400 dark:hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 disabled:opacity-35 disabled:pointer-events-none transition-colors flex-shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                </svg>
+            </button>
+
+            <button type="button" (click)="togglePanel('switcher')"
+                [attr.aria-expanded]="isSwitcherOpen()" aria-haspopup="listbox"
+                [attr.aria-label]="modeContext() === 'surah' ? 'Switch Surah' : 'Switch Juz'"
+                class="flex-1 min-w-0 max-w-xs min-h-[44px] px-2.5 sm:px-3 rounded-xl inline-flex items-center justify-between gap-1.5 bg-stone-100/90 dark:bg-slate-700/80 border border-stone-200 dark:border-slate-600 hover:border-emerald-400 dark:hover:border-emerald-500 text-stone-800 dark:text-stone-100 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
+                [class.border-emerald-500]="isSwitcherOpen()"
+                [class.ring-2]="isSwitcherOpen()"
+                [class.ring-emerald-500/20]="isSwitcherOpen()">
+                <span class="truncate text-xs sm:text-sm font-semibold">
+                    {{ switcherDisplayTitle() }}
+                </span>
+                <span class="inline-flex items-center gap-1 flex-shrink-0">
+                    @if (clampedProgress() > 0) {
+                    <span class="hidden sm:inline text-[11px] font-medium tabular-nums text-emerald-600 dark:text-emerald-400">
+                        {{ clampedProgress() }}%
+                    </span>
+                    }
+                    <svg class="w-3.5 h-3.5 text-stone-400 dark:text-slate-400 transition-transform duration-200"
+                        [class.rotate-180]="isSwitcherOpen()" [class.text-emerald-500]="isSwitcherOpen()"
+                        fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                </span>
+            </button>
+
+            <button type="button" (click)="onNextClick()" [disabled]="!canGoNext()"
+                [attr.aria-label]="modeContext() === 'surah' ? 'Next Surah' : 'Next Juz'"
+                [title]="modeContext() === 'surah' ? 'Next Surah (Right Arrow)' : 'Next Juz (Right Arrow)'"
+                class="hidden sm:inline-flex items-center justify-center min-w-[40px] min-h-[44px] rounded-xl bg-stone-100/90 dark:bg-slate-700/80 border border-stone-200 dark:border-slate-600 text-stone-600 dark:text-stone-300 hover:border-emerald-400 dark:hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 disabled:opacity-35 disabled:pointer-events-none transition-colors flex-shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+            </button>
+        </div>
+
+        <!-- 3. Right Controls: Ayah Jumper & Aa Settings -->
+        <div class="flex items-center gap-1.5 flex-shrink-0">
+            <button type="button" (click)="togglePanel('ayah')"
+                [attr.aria-expanded]="isAyahMenuOpen()" aria-haspopup="listbox" aria-label="Jump to ayah"
+                class="min-h-[44px] px-2.5 sm:px-3 rounded-xl inline-flex items-center gap-1.5 bg-stone-100/90 dark:bg-slate-700/80 border border-stone-200 dark:border-slate-600 hover:border-emerald-400 dark:hover:border-emerald-500 text-stone-700 dark:text-stone-200 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
+                [class.border-emerald-500]="isAyahMenuOpen()"
+                [class.ring-2]="isAyahMenuOpen()"
+                [class.ring-emerald-500/20]="isAyahMenuOpen()">
+                <svg class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 flex-shrink-0" fill="none"
+                    stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                <span class="max-w-[5.25rem] truncate tabular-nums">{{ ayahTriggerLabel() }}</span>
+            </button>
+
+            <button type="button" (click)="togglePanel('settings')"
+                [attr.aria-expanded]="isSettingsOpen()" aria-haspopup="dialog"
+                aria-label="Text size and translation settings" title="Text size & translator"
+                class="min-h-[44px] min-w-[44px] px-2.5 rounded-xl inline-flex items-center justify-center bg-stone-100/90 dark:bg-slate-700/80 border border-stone-200 dark:border-slate-600 hover:border-emerald-400 dark:hover:border-emerald-500 text-stone-700 dark:text-stone-200 text-xs font-bold tracking-tight transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
+                [class.border-emerald-500]="isSettingsOpen()"
+                [class.ring-2]="isSettingsOpen()"
+                [class.ring-emerald-500/20]="isSettingsOpen()">
+                Aa
+            </button>
+        </div>
+    </div>
+
+    <!-- Active Surah Sub-strip for Juz Reader -->
+    @if (activeSurahLabel()) {
+    <div
+        class="flex items-center justify-between gap-2 px-3 py-1.5 border-t border-stone-100 dark:border-slate-700/80 bg-emerald-50/60 dark:bg-emerald-950/30 text-xs">
+        <div class="flex items-center gap-2 min-w-0">
+            <span class="font-indopak text-base leading-none text-emerald-700 dark:text-emerald-300 flex-shrink-0">
+                {{ activeSurahLabel()!.ar }}
+            </span>
+            <span class="text-emerald-400 dark:text-emerald-600" aria-hidden="true">·</span>
+            <span class="font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 truncate">
+                {{ activeSurahLabel()!.en }}
+            </span>
+        </div>
+        @if (clampedProgress() > 0) {
+        <span class="text-[11px] font-semibold tabular-nums text-emerald-700 dark:text-emerald-400 flex-shrink-0">
+            {{ clampedProgress() }}%
+        </span>
+        }
+    </div>
+    }
+
+    <!-- Live Reading Progress Bar -->
+    <div class="h-[3px] w-full bg-stone-100 dark:bg-slate-700/80 rounded-b-2xl overflow-hidden"
+        role="progressbar" [attr.aria-valuenow]="clampedProgress()" aria-valuemin="0" aria-valuemax="100"
+        aria-label="Reading progress">
+        <div class="h-full bg-emerald-500 dark:bg-emerald-400 transition-[width] duration-300 ease-out"
+            [style.width.%]="clampedProgress()"></div>
+    </div>
+
+    <!-- ═══ PANEL 1: QUICK SURAH / JUZ SWITCHER ═══ -->
+    @if (isSwitcherOpen()) {
+    <div class="absolute left-0 right-0 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-96 top-[calc(100%+6px)] z-50 rounded-2xl bg-white dark:bg-slate-800 border border-stone-200 dark:border-slate-700 shadow-xl shadow-stone-300/40 dark:shadow-slate-950/70 overflow-hidden text-left"
+        role="listbox" [attr.aria-label]="modeContext() === 'surah' ? 'Switch Surah' : 'Switch Juz'">
+
+        <!-- Quick Prev / Next Header -->
+        <div class="flex items-center justify-between gap-2 px-3 py-2 bg-stone-50 dark:bg-slate-900/50 border-b border-stone-100 dark:border-slate-700">
+            <button type="button" (click)="onPrevClick()" [disabled]="!canGoPrev()"
+                class="min-h-[40px] px-3 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 text-stone-700 dark:text-stone-200 hover:bg-stone-200/70 dark:hover:bg-slate-700 disabled:opacity-35 disabled:pointer-events-none transition-colors">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                </svg>
+                Prev {{ modeContext() === 'surah' ? 'Surah' : 'Juz' }}
+            </button>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-stone-400 dark:text-slate-400 tabular-nums">
+                {{ modeContext() === 'surah' ? '114 Surahs' : '30 Juz' }}
+            </span>
+            <button type="button" (click)="onNextClick()" [disabled]="!canGoNext()"
+                class="min-h-[40px] px-3 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 text-stone-700 dark:text-stone-200 hover:bg-stone-200/70 dark:hover:bg-slate-700 disabled:opacity-35 disabled:pointer-events-none transition-colors">
+                Next {{ modeContext() === 'surah' ? 'Surah' : 'Juz' }}
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+            </button>
+        </div>
+
+        <!-- Search Input -->
+        <div class="flex items-center gap-2 px-3 py-2.5 border-b border-stone-100 dark:border-slate-700">
+            <svg class="w-4 h-4 text-stone-400 dark:text-slate-500 flex-shrink-0" fill="none" stroke="currentColor"
+                stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input #switcherInput type="text"
+                [placeholder]="modeContext() === 'surah' ? 'Search surah name or number…' : 'Search juz name or number…'"
+                [value]="switcherQuery()"
+                (input)="switcherQuery.set($any($event.target).value)"
+                class="w-full bg-transparent text-sm text-stone-800 dark:text-stone-100 placeholder:text-stone-400 dark:placeholder:text-slate-500 border-none outline-none"
+                [attr.aria-label]="modeContext() === 'surah' ? 'Search surah' : 'Search juz'" />
+        </div>
+
+        <!-- Catalog List -->
+        <ul class="max-h-72 overflow-y-auto p-1.5 space-y-0.5">
+            @if (modeContext() === 'surah') {
+                @if (filteredSurahs().length === 0) {
+                <li class="px-4 py-6 text-center text-sm text-stone-400 dark:text-slate-500">No matching Surahs found</li>
+                }
+                @for (surah of filteredSurahs(); track surah.surah_id) {
+                <li>
+                    <button type="button" (click)="onPickSurah(surah)"
+                        role="option" [attr.aria-selected]="surah.surah_id === currentId()"
+                        class="w-full min-h-[46px] flex items-center justify-between gap-3 px-3 py-2 rounded-xl text-left transition-colors"
+                        [class.bg-emerald-50]="surah.surah_id === currentId()"
+                        [class.dark:bg-emerald-900/40]="surah.surah_id === currentId()"
+                        [class.hover:bg-stone-50]="surah.surah_id !== currentId()"
+                        [class.dark:hover:bg-slate-700/60]="surah.surah_id !== currentId()">
+                        <span class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold tabular-nums flex-shrink-0"
+                                [class.bg-emerald-600]="surah.surah_id === currentId()"
+                                [class.text-white]="surah.surah_id === currentId()"
+                                [class.bg-stone-100]="surah.surah_id !== currentId()"
+                                [class.dark:bg-slate-700]="surah.surah_id !== currentId()"
+                                [class.text-stone-600]="surah.surah_id !== currentId()"
+                                [class.dark:text-stone-300]="surah.surah_id !== currentId()">
+                                {{ surah.surah_id }}
+                            </span>
+                            <span class="min-w-0">
+                                <span class="block text-sm font-semibold text-stone-800 dark:text-stone-100 truncate">
+                                    {{ surah.name_transliteration }}
+                                </span>
+                                <span class="block text-[11px] text-stone-500 dark:text-slate-400 truncate tabular-nums">
+                                    {{ surah.name_en }} · {{ surah.total_ayas }} Ayahs
+                                </span>
+                            </span>
+                        </span>
+                        <span class="font-indopak text-lg text-emerald-700 dark:text-emerald-300 flex-shrink-0">
+                            {{ surah.name }}
+                        </span>
+                    </button>
+                </li>
+                }
+            } @else {
+                @if (filteredJuzList().length === 0) {
+                <li class="px-4 py-6 text-center text-sm text-stone-400 dark:text-slate-500">No matching Juz found</li>
+                }
+                @for (juz of filteredJuzList(); track juz.juz_id) {
+                <li>
+                    <button type="button" (click)="onPickJuz(juz)"
+                        role="option" [attr.aria-selected]="juz.juz_id === currentId()"
+                        class="w-full min-h-[46px] flex items-center justify-between gap-3 px-3 py-2 rounded-xl text-left transition-colors"
+                        [class.bg-emerald-50]="juz.juz_id === currentId()"
+                        [class.dark:bg-emerald-900/40]="juz.juz_id === currentId()"
+                        [class.hover:bg-stone-50]="juz.juz_id !== currentId()"
+                        [class.dark:hover:bg-slate-700/60]="juz.juz_id !== currentId()">
+                        <span class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold tabular-nums flex-shrink-0"
+                                [class.bg-emerald-600]="juz.juz_id === currentId()"
+                                [class.text-white]="juz.juz_id === currentId()"
+                                [class.bg-stone-100]="juz.juz_id !== currentId()"
+                                [class.dark:bg-slate-700]="juz.juz_id !== currentId()"
+                                [class.text-stone-600]="juz.juz_id !== currentId()"
+                                [class.dark:text-stone-300]="juz.juz_id !== currentId()">
+                                {{ juz.juz_id }}
+                            </span>
+                            <span class="min-w-0">
+                                <span class="block text-sm font-semibold text-stone-800 dark:text-stone-100 truncate">
+                                    {{ juz.name_en }}
+                                </span>
+                                <span class="block text-[11px] text-stone-500 dark:text-slate-400 truncate">
+                                    Juz {{ juz.juz_id }}
+                                </span>
+                            </span>
+                        </span>
+                        <span class="font-indopak text-lg text-emerald-700 dark:text-emerald-300 flex-shrink-0">
+                            {{ juz.name }}
+                        </span>
+                    </button>
+                </li>
+                }
+            }
+        </ul>
+    </div>
+    }
+
+    <!-- ═══ PANEL 2: JUMP TO AYAH ═══ -->
+    @if (isAyahMenuOpen()) {
+    <div class="absolute left-0 right-0 sm:left-auto sm:right-12 sm:w-72 top-[calc(100%+6px)] z-50 rounded-2xl bg-white dark:bg-slate-800 border border-stone-200 dark:border-slate-700 shadow-xl shadow-stone-300/40 dark:shadow-slate-950/70 overflow-hidden text-left"
+        role="listbox" aria-label="Jump to ayah">
+
+        <div class="flex items-center gap-2 px-3 py-2.5 border-b border-stone-100 dark:border-slate-700">
+            <svg class="w-4 h-4 text-stone-400 dark:text-slate-500 flex-shrink-0" fill="none" stroke="currentColor"
+                stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input #ayahSearchInput type="text"
+                [placeholder]="modeContext() === 'juz' ? 'Surah name or ayah…' : 'Search ayah number…'"
+                [value]="ayahQuery()"
+                (input)="ayahQuery.set($any($event.target).value)"
+                class="w-full bg-transparent text-sm text-stone-800 dark:text-stone-100 placeholder:text-stone-400 dark:placeholder:text-slate-500 border-none outline-none"
+                aria-label="Filter ayahs" />
+        </div>
+
+        <ul class="max-h-64 overflow-y-auto p-1.5 space-y-0.5">
+            @if (filteredAyahs().length === 0) {
+            <li class="px-4 py-6 text-center text-sm text-stone-400 dark:text-slate-500">No ayahs found</li>
+            }
+            @for (ayah of filteredAyahs(); track ayah.surah_no + '-' + ayah.ayah_no) {
+            @let ayahKey = ayah.surah_no + ':' + ayah.ayah_no;
+            <li>
+                <button type="button" (click)="onPickAyah(ayah)"
+                    role="option" [attr.aria-selected]="selectedAyahKey() === ayahKey"
+                    class="w-full min-h-[44px] flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left transition-colors"
+                    [class.bg-emerald-50]="selectedAyahKey() === ayahKey"
+                    [class.dark:bg-emerald-900/40]="selectedAyahKey() === ayahKey"
+                    [class.hover:bg-stone-50]="selectedAyahKey() !== ayahKey"
+                    [class.dark:hover:bg-slate-700/60]="selectedAyahKey() !== ayahKey">
+                    @if (modeContext() === 'juz') {
+                    <span class="flex flex-col min-w-0">
+                        <span class="font-indopak text-base text-stone-800 dark:text-stone-100 truncate">
+                            {{ ayah.surah_name_ar }}
+                        </span>
+                        <span class="text-[11px] font-medium text-stone-500 dark:text-slate-400 truncate">
+                            {{ ayah.surah_name }}
+                        </span>
+                    </span>
+                    } @else {
+                    <span class="text-sm font-medium text-stone-700 dark:text-stone-200 tabular-nums">
+                        Ayah {{ ayah.ayah_no }}
+                    </span>
+                    }
+                    <span class="inline-flex items-center justify-center min-w-[1.75rem] h-6 px-2 rounded-full text-xs font-bold tabular-nums bg-stone-100 dark:bg-slate-700 text-stone-600 dark:text-stone-300 flex-shrink-0"
+                        [class.bg-emerald-200]="selectedAyahKey() === ayahKey"
+                        [class.dark:bg-emerald-800]="selectedAyahKey() === ayahKey"
+                        [class.text-emerald-800]="selectedAyahKey() === ayahKey"
+                        [class.dark:text-emerald-200]="selectedAyahKey() === ayahKey">
+                        {{ ayah.ayah_no }}
+                    </span>
+                </button>
+            </li>
+            }
+        </ul>
+    </div>
+    }
+
+    <!-- ═══ PANEL 3: AA TEXT SIZE & TRANSLATOR QUICK SETTINGS ═══ -->
+    @if (isSettingsOpen()) {
+    <div class="absolute left-0 right-0 sm:left-auto sm:right-0 sm:w-80 top-[calc(100%+6px)] z-50 rounded-2xl bg-white dark:bg-slate-800 border border-stone-200 dark:border-slate-700 shadow-xl shadow-stone-300/40 dark:shadow-slate-950/70 p-4 space-y-4 text-left"
+        role="dialog" aria-label="Reader display settings">
+
+        <!-- Arabic Font Size Control -->
+        <div>
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-slate-400">
+                    Arabic Size
+                </span>
+                <span class="text-xs font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
+                    {{ fontSize() }}px
+                </span>
+            </div>
+            <div class="flex items-center justify-between gap-2 bg-stone-100 dark:bg-slate-700/70 p-1.5 rounded-xl border border-stone-200 dark:border-slate-600">
+                <button type="button" (click)="fontDecrease.emit()" [disabled]="fontSize() <= 16"
+                    aria-label="Decrease Arabic font size"
+                    class="min-h-[44px] min-w-[48px] rounded-lg bg-white dark:bg-slate-800 border border-stone-200 dark:border-slate-600 text-base font-bold text-stone-700 dark:text-stone-200 hover:border-emerald-400 disabled:opacity-35 disabled:pointer-events-none transition-colors">
+                    A-
+                </button>
+                <span dir="rtl" class="font-indopak text-xl text-stone-800 dark:text-stone-100 truncate px-2">
+                    بِسْمِ ٱللَّهِ
+                </span>
+                <button type="button" (click)="fontIncrease.emit()" [disabled]="fontSize() >= 64"
+                    aria-label="Increase Arabic font size"
+                    class="min-h-[44px] min-w-[48px] rounded-lg bg-white dark:bg-slate-800 border border-stone-200 dark:border-slate-600 text-base font-bold text-stone-700 dark:text-stone-200 hover:border-emerald-400 disabled:opacity-35 disabled:pointer-events-none transition-colors">
+                    A+
+                </button>
+            </div>
+        </div>
+
+        <!-- Translator Picker -->
+        <div>
+            <label for="reader-translator-select"
+                class="block text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-slate-400 mb-2">
+                Translation Edition
+            </label>
+            <select id="reader-translator-select" [value]="selectedTranslator()"
+                (change)="onTranslatorSelect($event)"
+                class="w-full min-h-[44px] px-3 py-2 rounded-xl bg-stone-100 dark:bg-slate-700 border border-stone-200 dark:border-slate-600 text-sm font-medium text-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+                @for (translator of translators(); track translator.name) {
+                <option [value]="translator.name" [selected]="translator.name === selectedTranslator()">
+                    {{ translator.full_name }}
+                </option>
+                }
+                @if (translators().length === 0) {
+                <option [value]="selectedTranslator()">{{ selectedTranslator() }}</option>
+                }
+            </select>
+        </div>
+    </div>
+    }
+</div>
