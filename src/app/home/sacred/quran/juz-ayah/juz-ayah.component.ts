@@ -627,7 +627,9 @@ export class JuzAyahComponent {
         const readItem: ReadItem = {
             type: 'quran',
             title,
-            subtitle: `Juz ${this.juzNumber()} · Ayah ${surahNo}:${ayahNo}`,
+            subtitle: `Juz ${this.juzNumber()}`,
+            positionLabel: `Surah ${surahNo} · Ayah ${ayahNo}`,
+            progressPercent: this.progressPercent(),
             link,
             timestamp: new Date().toISOString()
         };

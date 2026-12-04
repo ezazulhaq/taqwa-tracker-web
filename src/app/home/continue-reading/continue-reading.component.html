@@ -1,0 +1,293 @@
+<section aria-label="Continue Reading" class="w-full glass-panel p-4 sm:p-6">
+    <!-- Section Header -->
+    <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100 text-left">
+            Continue Reading
+        </h2>
+        @if (featuredItem() && lastReadLabel()) {
+        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 tabular-nums">
+            Last active {{ lastReadLabel() }}
+        </p>
+        }
+    </div>
+
+    @if (featuredItem(); as featured) {
+    <div class="mt-4"
+        [class.grid]="recentItems().length > 0"
+        [class.grid-cols-1]="recentItems().length > 0"
+        [class.lg:grid-cols-12]="recentItems().length > 0"
+        [class.gap-4]="recentItems().length > 0"
+        [class.items-stretch]="recentItems().length > 0">
+
+        <!-- ═══ FEATURED LATEST RESUME CARD ═══ -->
+        <div [class.lg:col-span-7]="recentItems().length > 0"
+            class="rounded-2xl bg-gradient-to-br from-emerald-50/90 via-white to-teal-50/60 dark:from-emerald-950/45 dark:via-slate-800/90 dark:to-slate-900/75 border border-emerald-200/80 dark:border-emerald-800/50 p-4 sm:p-5 flex flex-col justify-between gap-4 text-left">
+
+            <div class="flex items-start justify-between gap-3">
+                <div class="flex items-start gap-3.5 min-w-0">
+                    <!-- Distinct Source Icon Badge -->
+                    <div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 border"
+                        [class.bg-emerald-100]="featured.type === 'quran'"
+                        [class.dark:bg-emerald-900/50]="featured.type === 'quran'"
+                        [class.text-emerald-700]="featured.type === 'quran'"
+                        [class.dark:text-emerald-300]="featured.type === 'quran'"
+                        [class.border-emerald-200]="featured.type === 'quran'"
+                        [class.dark:border-emerald-700/50]="featured.type === 'quran'"
+                        [class.bg-amber-100]="featured.type === 'hadith'"
+                        [class.dark:bg-amber-900/40]="featured.type === 'hadith'"
+                        [class.text-amber-700]="featured.type === 'hadith'"
+                        [class.dark:text-amber-300]="featured.type === 'hadith'"
+                        [class.border-amber-200]="featured.type === 'hadith'"
+                        [class.dark:border-amber-700/50]="featured.type === 'hadith'"
+                        [class.bg-sky-100]="featured.type === 'library'"
+                        [class.dark:bg-sky-900/40]="featured.type === 'library'"
+                        [class.text-sky-700]="featured.type === 'library'"
+                        [class.dark:text-sky-300]="featured.type === 'library'"
+                        [class.border-sky-200]="featured.type === 'library'"
+                        [class.dark:border-sky-700/50]="featured.type === 'library'">
+                        @if (featured.type === 'quran') {
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+                        </svg>
+                        } @else if (featured.type === 'hadith') {
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                        </svg>
+                        } @else {
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                            <polyline points="14 2 14 8 20 8" />
+                            <line x1="16" y1="13" x2="8" y2="13" />
+                            <line x1="16" y1="17" x2="8" y2="17" />
+                        </svg>
+                        }
+                    </div>
+
+                    <!-- Unboxed Metadata + Title -->
+                    <div class="min-w-0 flex-1">
+                        <p class="text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums truncate">
+                            {{ featured.sourceLabel }}
+                            @if (featured.subtitle) {
+                            <span aria-hidden="true"> · </span>
+                            <span [class.font-indopak]="featured.isSubtitleArabic">{{ featured.subtitle }}</span>
+                            }
+                            <span aria-hidden="true"> · </span>
+                            <span>{{ featured.relativeTime }}</span>
+                        </p>
+                        <h3 class="mt-0.5 text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100 truncate">
+                            {{ featured.title }}
+                        </h3>
+                        @if (featured.positionLabel) {
+                        <p class="mt-0.5 text-xs sm:text-sm text-emerald-700 dark:text-emerald-400 font-medium tabular-nums truncate">
+                            {{ featured.positionLabel }}
+                        </p>
+                        }
+                    </div>
+                </div>
+
+                <!-- Individual Remove Button -->
+                <button type="button" (click)="removeItem(featured.raw, $event)"
+                    [attr.aria-label]="'Remove ' + featured.title + ' from continue reading'"
+                    title="Remove from list"
+                    class="min-h-[44px] min-w-[44px] -mr-2 -mt-1 rounded-xl text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 inline-flex items-center justify-center shrink-0 transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Live Progress Bar + Primary Resume CTA -->
+            <div class="space-y-3">
+                @if (featured.progressPercent !== null) {
+                <div>
+                    <div class="flex items-center justify-between text-xs mb-1.5">
+                        <span class="text-slate-500 dark:text-slate-400 font-medium">Reading progress</span>
+                        <span class="font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
+                            {{ featured.progressPercent }}%
+                        </span>
+                    </div>
+                    <div class="h-2 w-full rounded-full bg-stone-200/90 dark:bg-slate-700/80 overflow-hidden"
+                        role="progressbar" [attr.aria-valuenow]="featured.progressPercent" aria-valuemin="0" aria-valuemax="100"
+                        [attr.aria-label]="featured.title + ' progress'">
+                        <div class="h-full rounded-full bg-emerald-600 dark:bg-emerald-400 transition-[width] duration-300 ease-out"
+                            [style.width.%]="featured.progressPercent"></div>
+                    </div>
+                </div>
+                }
+
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-0.5">
+                    <button type="button" (click)="openItem(featured.raw)"
+                        class="min-h-[48px] w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white text-sm font-semibold shadow-sm inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap shrink-0">
+                        <span>Resume {{ featured.sourceLabel }}</span>
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══ RECENT HISTORY LIST ═══ -->
+        @if (recentItems().length > 0) {
+        <div
+            class="lg:col-span-5 rounded-2xl bg-slate-50/90 dark:bg-slate-900/45 border border-slate-200/80 dark:border-slate-700/60 p-2.5 sm:p-3 flex flex-col text-left">
+            <div class="flex items-center justify-between px-2 pt-0.5 pb-2">
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Earlier reads</span>
+                <span class="text-xs text-slate-400 dark:text-slate-500 tabular-nums">{{ recentItems().length }} items</span>
+            </div>
+
+            <div class="divide-y divide-slate-200/70 dark:divide-slate-700/60 flex-1 flex flex-col justify-start">
+                @for (entry of recentItems(); track entry.raw.link) {
+                <div class="flex items-center gap-1.5 py-1.5 first:pt-0 last:pb-0">
+                    <button type="button" (click)="openItem(entry.raw)"
+                        class="flex items-center gap-3 flex-1 min-w-0 min-h-[48px] px-2 py-1.5 rounded-xl hover:bg-white dark:hover:bg-slate-800/80 text-left transition-colors group focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40">
+
+                        <!-- Source Icon Badge -->
+                        <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 border"
+                            [class.bg-emerald-100]="entry.type === 'quran'"
+                            [class.dark:bg-emerald-900/40]="entry.type === 'quran'"
+                            [class.text-emerald-700]="entry.type === 'quran'"
+                            [class.dark:text-emerald-300]="entry.type === 'quran'"
+                            [class.border-emerald-200]="entry.type === 'quran'"
+                            [class.dark:border-emerald-700/40]="entry.type === 'quran'"
+                            [class.bg-amber-100]="entry.type === 'hadith'"
+                            [class.dark:bg-amber-900/40]="entry.type === 'hadith'"
+                            [class.text-amber-700]="entry.type === 'hadith'"
+                            [class.dark:text-amber-300]="entry.type === 'hadith'"
+                            [class.border-amber-200]="entry.type === 'hadith'"
+                            [class.dark:border-amber-700/40]="entry.type === 'hadith'"
+                            [class.bg-sky-100]="entry.type === 'library'"
+                            [class.dark:bg-sky-900/40]="entry.type === 'library'"
+                            [class.text-sky-700]="entry.type === 'library'"
+                            [class.dark:text-sky-300]="entry.type === 'library'"
+                            [class.border-sky-200]="entry.type === 'library'"
+                            [class.dark:border-sky-700/40]="entry.type === 'library'">
+                            @if (entry.type === 'quran') {
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+                            </svg>
+                            } @else if (entry.type === 'hadith') {
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                            </svg>
+                            } @else {
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                <polyline points="14 2 14 8 20 8" />
+                            </svg>
+                            }
+                        </div>
+
+                        <!-- Text + Micro Progress -->
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-semibold text-slate-800 dark:text-slate-100 truncate group-hover:text-emerald-700 dark:group-hover:text-emerald-300 transition-colors">
+                                {{ entry.title }}
+                            </p>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 truncate tabular-nums">
+                                {{ entry.positionLabel || entry.subtitle || entry.sourceLabel }}
+                                <span aria-hidden="true"> · </span>
+                                {{ entry.relativeTime }}
+                                @if (entry.progressPercent !== null) {
+                                <span aria-hidden="true"> · </span>
+                                <span class="font-semibold text-emerald-700 dark:text-emerald-400">{{ entry.progressPercent }}%</span>
+                                }
+                            </p>
+                            @if (entry.progressPercent !== null) {
+                            <div class="mt-1.5 h-1 w-full rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                                <div class="h-full rounded-full bg-emerald-500 dark:bg-emerald-400"
+                                    [style.width.%]="entry.progressPercent"></div>
+                            </div>
+                            }
+                        </div>
+                    </button>
+
+                    <!-- Individual Remove Button -->
+                    <button type="button" (click)="removeItem(entry.raw, $event)"
+                        [attr.aria-label]="'Remove ' + entry.title + ' from continue reading'"
+                        title="Remove item"
+                        class="min-h-[44px] min-w-[44px] rounded-xl text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 inline-flex items-center justify-center shrink-0 transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+                }
+            </div>
+        </div>
+        }
+    </div>
+    } @else {
+    <!-- ═══ EMPTY STATE: STARTER QUICK-LINKS ═══ -->
+    <div class="mt-2 text-left">
+        <p class="text-sm text-slate-600 dark:text-slate-300">
+            Pick up a daily habit—your latest Surah, Juz, Hadith chapter, or book will appear here for one-tap resume.
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
+            <a routerLink="/quran/surah"
+                class="min-h-[68px] p-3.5 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/35 border border-emerald-200/80 dark:border-emerald-800/50 hover:border-emerald-400 dark:hover:border-emerald-600 flex items-center justify-between gap-3 transition-colors group">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">Read Quran</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Start Surah or Juz</p>
+                    </div>
+                </div>
+                <svg class="w-4 h-4 text-slate-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 shrink-0 transition-colors"
+                    fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+            </a>
+
+            <a routerLink="/hadith"
+                class="min-h-[68px] p-3.5 rounded-2xl bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200/80 dark:border-amber-800/40 hover:border-amber-400 dark:hover:border-amber-600 flex items-center justify-between gap-3 transition-colors group">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">Explore Hadith</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Authentic chapters</p>
+                    </div>
+                </div>
+                <svg class="w-4 h-4 text-slate-400 group-hover:text-amber-600 dark:group-hover:text-amber-400 shrink-0 transition-colors"
+                    fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+            </a>
+
+            <a routerLink="/library"
+                class="min-h-[68px] p-3.5 rounded-2xl bg-sky-50/70 dark:bg-sky-950/25 border border-sky-200/80 dark:border-sky-800/40 hover:border-sky-400 dark:hover:border-sky-600 flex items-center justify-between gap-3 transition-colors group">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-sky-100 dark:bg-sky-900/40 text-sky-700 dark:text-sky-300 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                            <polyline points="14 2 14 8 20 8" />
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">Islamic Library</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Books & study guides</p>
+                    </div>
+                </div>
+                <svg class="w-4 h-4 text-slate-400 group-hover:text-sky-600 dark:group-hover:text-sky-400 shrink-0 transition-colors"
+                    fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+            </a>
+        </div>
+    </div>
+    }
+</section>

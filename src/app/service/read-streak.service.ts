@@ -207,14 +207,16 @@ export class ReadStreakService {
     }
 
     /**
-     * Update recent items across all days, keeping only the latest for each title/subtitle
+     * Update recent items across all days, keeping only the latest entry per reading resource
      */
     private updateRecentItems(stats: StreakStats, newItem: ReadItem): void {
-        // Remove any existing item with same title and subtitle from all days
+        const newKey = this.getItemIdentity(newItem);
+
+        // Remove any existing item representing the same resource across all days
         stats.readingHistory.forEach(activity => {
             if (activity.recentItems) {
-                activity.recentItems = activity.recentItems.filter(item =>
-                    !(item.title === newItem.title && item.subtitle === newItem.subtitle)
+                activity.recentItems = activity.recentItems.filter(
+                    item => this.getItemIdentity(item) !== newKey
                 );
             }
         });
@@ -232,11 +234,64 @@ export class ReadStreakService {
     }
 
     /**
-     * Get recent read items across all days
+     * Remove a single item from recent reading history without altering streak totals
+     */
+    removeRecentReadItem(targetItem: ReadItem): void {
+        const stats = this.streakStats();
+        const targetKey = this.getItemIdentity(targetItem);
+
+        let changed = false;
+        stats.readingHistory.forEach(activity => {
+            if (activity.recentItems && activity.recentItems.length > 0) {
+                const next = activity.recentItems.filter(
+                    item => item.link !== targetItem.link && this.getItemIdentity(item) !== targetKey
+                );
+                if (next.length !== activity.recentItems.length) {
+                    activity.recentItems = next;
+                    changed = true;
+                }
+            }
+        });
+
+        if (changed) {
+            this.saveStreakData(stats);
+        }
+    }
+
+    /**
+     * Canonical key for matching updates/removals of the same Surah, Juz, Chapter, or Book
+     */
+    private getItemIdentity(item: ReadItem): string {
+        const basePath = item.link.split('?')[0];
+        const query = item.link.split('?')[1] ?? '';
+        const params = new URLSearchParams(query);
+
+        if (item.type === 'quran') {
+            if (params.has('juzNumber')) {
+                return `quran:juz:${params.get('juzNumber')}`;
+            }
+            if (params.has('surahNumber')) {
+                return `quran:surah:${params.get('surahNumber')}`;
+            }
+        } else if (item.type === 'hadith' && params.has('id')) {
+            return `hadith:chapter:${params.get('id')}`;
+        } else if (item.type === 'library') {
+            const key = params.get('storageKey') || params.get('pdfName');
+            if (key) {
+                return `library:${key}`;
+            }
+        }
+
+        return `${item.type}:${basePath}:${item.title}:${item.subtitle ?? ''}`;
+    }
+
+    /**
+     * Get recent read items across all days (deduplicated, newest first)
      */
     getRecentReadItems(limit: number = 10): ReadItem[] {
         const stats = this.streakStats();
         const allItems: ReadItem[] = [];
+        const seenKeys = new Set<string>();
 
         // Get items from recent days, newest first
         const sortedHistory = [...stats.readingHistory]
@@ -244,9 +299,17 @@ export class ReadStreakService {
 
         for (const activity of sortedHistory) {
             if (activity.recentItems) {
-                allItems.push(...activity.recentItems);
+                for (const item of activity.recentItems) {
+                    const key = this.getItemIdentity(item);
+                    if (!seenKeys.has(key)) {
+                        seenKeys.add(key);
+                        allItems.push(item);
+                        if (allItems.length >= limit) {
+                            return allItems;
+                        }
+                    }
+                }
             }
-            if (allItems.length >= limit) break;
         }
 
         return allItems.slice(0, limit);

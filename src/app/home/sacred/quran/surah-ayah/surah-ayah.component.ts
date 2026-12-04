@@ -534,7 +534,9 @@ export class SurahAyahComponent {
         const readItem: ReadItem = {
             type: 'quran',
             title: name,
-            subtitle: `Surah ${this.surahNumber()} · Ayah ${ayahNo}`,
+            subtitle: `Surah ${this.surahNumber()}`,
+            positionLabel: `Ayah ${ayahNo}`,
+            progressPercent: this.progressPercent(),
             link,
             timestamp: new Date().toISOString()
         };

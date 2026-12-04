@@ -4,7 +4,6 @@ import { environment } from '../../../../../environments/environment';
 import { PdfViewerComponent } from '../../../../shared/pdf-viewer/pdf-viewer.component';
 import { TitleComponent } from '../../../../shared/title/title.component';
 import { ReadStreakService } from '../../../../service/read-streak.service';
-import { AuthTokenService } from '../../../../service/auth-token.service';
 import { ReadItem } from '../../../streak-dashboard/streak-dashboard.model';
 
 @Component({
@@ -32,7 +31,6 @@ export class ReaderComponent implements OnDestroy {
 
   private readonly route = inject(ActivatedRoute);
   private readonly readStreakService = inject(ReadStreakService);
-  private readonly authTokenService = inject(AuthTokenService);
 
   ngOnInit() {
     this.route.queryParams.subscribe(params => {
@@ -57,25 +55,42 @@ export class ReaderComponent implements OnDestroy {
   }
 
   ngOnDestroy() {
-    // Update streak link with latest page (count=0 to avoid double counting)
-    if (this.authTokenService.isAuthenticated()) {
-      this.trackReading(0);
-    }
+    this.trackReading(0);
   }
 
   onPageChange(page: number): void {
     this.currentPage = page;
+    if (this.hasTrackedInitial) {
+      this.trackReading(0);
+    }
   }
 
   private trackReading(count: number): void {
-    if (!this.pdfName || !this.authTokenService.isAuthenticated()) return;
+    if (!this.pdfName) return;
 
     const link = `/reader?pdfName=${encodeURIComponent(this.pdfName)}&category=${encodeURIComponent(this.category)}&storageKey=${encodeURIComponent(this.storageKey)}&page=${this.currentPage}`;
+
+    let totalPage = 0;
+    try {
+      const raw = typeof localStorage !== 'undefined' ? localStorage.getItem('islamic_library') : null;
+      if (raw) {
+        const items = JSON.parse(raw) as Array<{ storageKey?: string; totalPage?: number }>;
+        totalPage = items.find(i => i.storageKey === this.storageKey)?.totalPage ?? 0;
+      }
+    } catch {
+      totalPage = 0;
+    }
+
+    const progressPercent = totalPage > 0
+      ? Math.max(0, Math.min(100, Math.round((this.currentPage / totalPage) * 100)))
+      : undefined;
 
     const readItem: ReadItem = {
       type: 'library',
       title: this.formatTitle(this.pdfName),
       subtitle: this.formatTitle(this.category),
+      positionLabel: totalPage > 0 ? `Page ${this.currentPage} of ${totalPage}` : `Page ${this.currentPage}`,
+      progressPercent,
       link,
       timestamp: new Date().toISOString()
     };

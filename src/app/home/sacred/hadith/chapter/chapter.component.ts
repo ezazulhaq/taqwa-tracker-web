@@ -88,7 +88,7 @@ export class ChapterComponent implements OnInit, AfterViewInit {
    * Setup Intersection Observer to track when hadiths are read
    */
   private setupReadingTracker(): void {
-    if (!this.isAuthenticated() || this.hadiths().length === 0) return;
+    if (this.hadiths().length === 0) return;
 
     const delay = this.hadithIdToScrollTo() !== null ? 500 : 100;
 
@@ -124,16 +124,31 @@ export class ChapterComponent implements OnInit, AfterViewInit {
    * Track reading in the streak service
    */
   private trackReading(): void {
+    const list = this.hadiths();
+    const currentNo = this.lastReadHadithNo();
     let link = `/hadith/chapter?id=${this.chapterId}`;
-    if (this.lastReadHadithNo()) {
-      link += `&hadithNo=${this.lastReadHadithNo()}`;
+    let progressPercent: number | undefined;
+
+    if (currentNo) {
+      link += `&hadithNo=${currentNo}`;
+      if (list.length > 0) {
+        const idx = list.findIndex(h => Number(h.hadith_no) === currentNo);
+        if (idx >= 0) {
+          progressPercent = Math.round(((idx + 1) / list.length) * 100);
+        }
+      }
     }
+
+    const chapterNameEn = this.splitChapterName().name_en;
+    if (!chapterNameEn) return;
 
     const readItem: ReadItem = {
       type: 'hadith',
-      title: `${this.splitChapterName().name_en}`,
-      subtitle: `${this.splitChapterName().name_ar || 'Hadith Collection'}`,
-      link: link,
+      title: chapterNameEn,
+      subtitle: this.splitChapterName().name_ar || 'Hadith Collection',
+      positionLabel: currentNo ? `Hadith ${currentNo}` : undefined,
+      progressPercent,
+      link,
       timestamp: new Date().toISOString()
     };
     this.readStreakService.trackRead(1, readItem);

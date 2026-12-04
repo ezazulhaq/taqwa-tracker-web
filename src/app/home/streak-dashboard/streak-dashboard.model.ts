@@ -2,6 +2,8 @@ export interface ReadItem {
     type: 'quran' | 'hadith' | 'library';
     title: string;
     subtitle?: string;
+    positionLabel?: string;
+    progressPercent?: number;
     link: string;
     timestamp: string;
 }
