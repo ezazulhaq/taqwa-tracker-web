@@ -1,19 +1,17 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, linkedSignal, OnInit, signal } from '@angular/core';
-import { trigger, transition, style, animate } from '@angular/animations';
-
-import { FormsModule } from '@angular/forms';
+import { isPlatformBrowser } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, PLATFORM_ID, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { Title } from '@angular/platform-browser';
-import { Tasbih } from '../../../model/tasbih.model';
 import { TasbihService } from '../../../service/tasbih.service';
 import { TitleComponent } from '../../../shared/title/title.component';
 
 @Component({
   selector: 'app-tasbih',
   imports: [
-    FormsModule,
+    ReactiveFormsModule,
     TitleComponent
-],
+  ],
   templateUrl: './tasbih.component.html',
   styleUrl: './tasbih.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -23,71 +21,146 @@ import { TitleComponent } from '../../../shared/title/title.component';
 })
 export class TasbihComponent implements OnInit {
 
-  private tasbihService = inject(TasbihService);
-  private router = inject(Router);
+  private readonly VIBRATION_STORAGE_KEY = 'tasbih_vibration';
+  private readonly SELECTED_ID_STORAGE_KEY = 'tasbih_selected_id';
+  private readonly CIRCLE_CIRCUMFERENCE = 263.89;
 
-  tasbihs = signal<Tasbih[]>([]);
-  selectedTasbihId = signal<string>('1');
-  selectedTasbih = linkedSignal(() => this.tasbihs().find(t => t.id === this.selectedTasbihId()));
-  isVibrationEnabled = signal<boolean>(true);
-  isCountingComplete = signal<boolean>(false);
+  private readonly tasbihService = inject(TasbihService);
+  private readonly router = inject(Router);
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly destroyRef = inject(DestroyRef);
+
+  readonly tasbihs = this.tasbihService.tasbihList;
+  readonly selectedTasbihId = signal<string>('1');
+  readonly selectedTasbih = computed(() => {
+    const list = this.tasbihs();
+    return list.find(t => t.id === this.selectedTasbihId()) ?? list[0];
+  });
+  readonly isVibrationEnabled = signal<boolean>(true);
+  readonly isCountingComplete = computed(() => {
+    const current = this.selectedTasbih();
+    return !!current && current.targetCount > 0 && current.count >= current.targetCount;
+  });
+  readonly completionPercentage = computed(() => {
+    const current = this.selectedTasbih();
+    if (!current || current.targetCount <= 0) return 0;
+    return Math.min(100, Math.max(0, (current.count / current.targetCount) * 100));
+  });
+  readonly strokeDashoffset = computed(() =>
+    this.CIRCLE_CIRCUMFERENCE - (this.CIRCLE_CIRCUMFERENCE * this.completionPercentage()) / 100
+  );
+
+  readonly tasbihSelectControl = new FormControl<string>('1', { nonNullable: true });
 
   constructor() {
-    this.tasbihs.set(this.tasbihService.tasbihList());
-
-    effect(() => {
-      this.tasbihs.set(this.tasbihService.tasbihList());
-      this.selectedTasbih.set(this.tasbihs().find(t => t.id === this.selectedTasbihId()));
-      this.isCountingComplete.set(this.selectedTasbih()!.count >= this.selectedTasbih()!.targetCount);
-    });
+    this.tasbihSelectControl.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(id => this.onTasbihSelect(id));
   }
 
   ngOnInit(): void {
-    // Load user preferences from localStorage
-    const vibrationPref = localStorage.getItem('tasbih_vibration');
-    this.isVibrationEnabled.set(vibrationPref ? JSON.parse(vibrationPref) : true);
+    const list = this.tasbihs();
+    let initialId = list[0]?.id ?? '1';
+
+    if (isPlatformBrowser(this.platformId)) {
+      try {
+        const vibrationPref = localStorage.getItem(this.VIBRATION_STORAGE_KEY);
+        if (vibrationPref !== null) {
+          const parsed: unknown = JSON.parse(vibrationPref);
+          if (typeof parsed === 'boolean') {
+            this.isVibrationEnabled.set(parsed);
+          }
+        }
+      } catch {
+        this.isVibrationEnabled.set(true);
+      }
+
+      try {
+        const savedId = localStorage.getItem(this.SELECTED_ID_STORAGE_KEY);
+        if (savedId && list.some(t => t.id === savedId)) {
+          initialId = savedId;
+        }
+      } catch {
+        // Ignore storage read failures
+      }
+    }
+
+    this.selectedTasbihId.set(initialId);
+    this.tasbihSelectControl.setValue(initialId, { emitEvent: false });
   }
 
-  redirectToHome() {
+  redirectToHome(): void {
     this.router.navigate(['/home']);
   }
 
   onTasbihSelect(id: string): void {
+    if (!id) return;
     this.selectedTasbihId.set(id);
+    if (this.tasbihSelectControl.value !== id) {
+      this.tasbihSelectControl.setValue(id, { emitEvent: false });
+    }
+    if (isPlatformBrowser(this.platformId)) {
+      try {
+        localStorage.setItem(this.SELECTED_ID_STORAGE_KEY, id);
+      } catch {
+        // Ignore storage write failures
+      }
+    }
   }
 
   increment(): void {
-    if (!this.selectedTasbih()) return;
+    const current = this.selectedTasbih();
+    if (!current || this.isCountingComplete()) return;
 
-    this.tasbihService.incrementCount(this.selectedTasbihId());
+    this.tasbihService.incrementCount(current.id);
 
-    // Provide haptic feedback if enabled and available
-    if (this.isVibrationEnabled() && 'vibrate' in navigator) {
-      navigator.vibrate(20);
-    }
-
-    // Check if target count is reached
-    if (this.selectedTasbih() && this.selectedTasbih()!.count === this.selectedTasbih()!.targetCount) {
-      if (this.isVibrationEnabled() && 'vibrate' in navigator) {
-        navigator.vibrate([100, 50, 100]);
+    const updated = this.selectedTasbih();
+    if (this.isVibrationEnabled()) {
+      if (updated && updated.targetCount > 0 && updated.count >= updated.targetCount) {
+        this.triggerVibration([100, 50, 100]);
+      } else {
+        this.triggerVibration(20);
       }
     }
   }
 
   resetCounter(): void {
-    if (this.selectedTasbihId()) {
-      this.tasbihService.resetCount(this.selectedTasbihId());
+    const current = this.selectedTasbih();
+    if (current) {
+      this.tasbihService.resetCount(current.id);
     }
   }
 
   toggleVibration(): void {
-    this.isVibrationEnabled.update(value => !value);
-    localStorage.setItem('tasbih_vibration', JSON.stringify(this.isVibrationEnabled()));
+    const nextValue = !this.isVibrationEnabled();
+    this.isVibrationEnabled.set(nextValue);
+
+    if (isPlatformBrowser(this.platformId)) {
+      try {
+        localStorage.setItem(this.VIBRATION_STORAGE_KEY, JSON.stringify(nextValue));
+      } catch {
+        // Ignore storage write failures
+      }
+    }
+
+    if (nextValue) {
+      this.triggerVibration(20);
+    }
   }
 
   getCompletionPercentage(): number {
-    if (!this.selectedTasbih() || this.selectedTasbih()!.targetCount === 0) return 0;
-    return (this.selectedTasbih()!.count / this.selectedTasbih()!.targetCount) * 100;
+    return this.completionPercentage();
+  }
+
+  private triggerVibration(pattern: number | number[]): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    try {
+      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+        navigator.vibrate(pattern);
+      }
+    } catch {
+      // Ignore vibration API errors on unsupported browsers
+    }
   }
 
 }
