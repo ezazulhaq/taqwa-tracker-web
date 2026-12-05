@@ -5,7 +5,7 @@
     <h2 class="text-sm font-semibold text-stone-700 dark:text-stone-200">Quick Picks</h2>
     <span class="text-xs text-stone-500 dark:text-slate-400">Popular Juz starting points</span>
   </div>
-  <div class="flex items-stretch gap-2.5 overflow-x-auto pb-1 -mx-1 px-1">
+  <div class="flex items-stretch gap-2.5 overflow-x-auto pb-2 -mx-1 px-1">
     @for (pick of quickPicks(); track pick.juz_id) {
     <a [routerLink]="['../juz-ayah']"
       [queryParams]="{ juzNumber: pick.juz_id, juzName: pick.name, juzName_en: pick.name_en }"

@@ -113,12 +113,3 @@ button[class*="bg-"]:hover::after {
         display: none;
     }
 }
-
-/* Scrollbar Styling for Narrative Long Content */
-::-webkit-scrollbar {
-    width: 4px;
-}
-
-::-webkit-scrollbar-thumb {
-    @apply bg-slate-300 dark:bg-white/10 rounded-full;
-}

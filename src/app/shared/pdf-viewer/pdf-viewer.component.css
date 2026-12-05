@@ -21,9 +21,27 @@
   min-height: 0;
 }
 
+:host ::ng-deep .ng2-pdf-viewer-container {
+  scrollbar-gutter: stable;
+}
+
 /* Scoped reading themes applied strictly to the rendered PDF page layer */
+:host ::ng-deep .pdf-theme--sepia .ng2-pdf-viewer-container {
+  --app-sb-track: rgba(180, 83, 9, 0.08);
+  --app-sb-thumb: rgba(180, 83, 9, 0.30);
+  --app-sb-thumb-hover: rgba(180, 83, 9, 0.54);
+  --app-sb-thumb-active: rgba(146, 64, 14, 0.78);
+}
+
 :host ::ng-deep .pdf-theme--sepia .ng2-pdf-viewer-container .pdfViewer {
   filter: sepia(0.32) brightness(0.96) contrast(0.95);
+}
+
+:host ::ng-deep .pdf-theme--night .ng2-pdf-viewer-container {
+  --app-sb-track: rgba(148, 163, 184, 0.08);
+  --app-sb-thumb: rgba(16, 185, 129, 0.36);
+  --app-sb-thumb-hover: rgba(52, 211, 153, 0.62);
+  --app-sb-thumb-active: rgba(52, 211, 153, 0.84);
 }
 
 :host ::ng-deep .pdf-theme--night .ng2-pdf-viewer-container .pdfViewer {

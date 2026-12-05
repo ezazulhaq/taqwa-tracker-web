@@ -70,19 +70,6 @@
     }
 }
 
-/* Custom Scrollbar for Glassmorphism */
-::-webkit-scrollbar {
-    width: 6px;
-}
-
-::-webkit-scrollbar-track {
-    @apply bg-transparent;
-}
-
-::-webkit-scrollbar-thumb {
-    @apply bg-slate-200 dark:bg-white/10 rounded-full;
-}
-
 /* Better touch targets for mobile */
 @media (pointer: coarse) {
     button {

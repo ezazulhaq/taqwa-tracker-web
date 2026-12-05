@@ -5,7 +5,7 @@
     <h2 class="text-sm font-semibold text-stone-700 dark:text-stone-200">Quick Picks</h2>
     <span class="text-xs text-stone-500 dark:text-slate-400">Essential daily Surahs</span>
   </div>
-  <div class="flex items-stretch gap-2.5 overflow-x-auto pb-1 -mx-1 px-1">
+  <div class="flex items-stretch gap-2.5 overflow-x-auto pb-2 -mx-1 px-1">
     @for (pick of quickPicks(); track pick.surah_id) {
     <a [routerLink]="['../surah-ayah']"
       [queryParams]="{ surahNumber: pick.surah_id, surahName: pick.name_transliteration, surahName_ar: pick.name }"
