@@ -25,6 +25,12 @@ export class QuranService {
     readonly juzList = signal<Juz[]>([]);
     readonly translators = signal<Translator[]>([]);
     readonly readingProgress = signal<QuranReaderProgressMap>(this.loadProgressMap());
+    readonly homeFilterQuery = signal<string>('');
+    readonly searchOverlayRequest = signal<{ query: string; nonce: number } | null>(null);
+
+    requestAyahSearch(query: string = ''): void {
+        this.searchOverlayRequest.set({ query, nonce: Date.now() });
+    }
 
     private surahsRequest$: Observable<Surah[]> | null = null;
     private juzRequest$: Observable<Juz[]> | null = null;

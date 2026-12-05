@@ -1,6 +1,5 @@
-import { Component, signal, inject, OnDestroy, Output, EventEmitter } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, input, OnDestroy, output, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { FormsModule } from '@angular/forms';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { Subscription, of } from 'rxjs';
 import { debounceTime, distinctUntilChanged, switchMap, tap, finalize, catchError } from 'rxjs/operators';
@@ -9,18 +8,17 @@ import { Ayah } from '../quran.model';
 
 @Component({
   selector: 'app-search',
-  imports: [
-    FormsModule
-  ],
   templateUrl: './search.component.html',
   styleUrl: './search.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class SearchComponent implements OnDestroy {
 
   private readonly quranService = inject(QuranService);
   private readonly router = inject(Router);
 
-  @Output() closeSearchEvent = new EventEmitter<void>();
+  initialQuery = input<string>('');
+  closeSearchEvent = output<void>();
 
   searchQuery = signal<string>('');
   searchResults = signal<Ayah[]>([]);
@@ -29,6 +27,13 @@ export class SearchComponent implements OnDestroy {
   private searchSubscription: Subscription;
 
   constructor() {
+    effect(() => {
+      const seed = this.initialQuery().trim();
+      if (seed && !this.searchQuery()) {
+        this.searchQuery.set(seed);
+      }
+    });
+
     this.searchSubscription = toObservable(this.searchQuery).pipe(
       debounceTime(300),
       distinctUntilChanged(),
@@ -55,7 +60,8 @@ export class SearchComponent implements OnDestroy {
     }
   }
 
-  onSearchInput(value: string) {
+  onSearchInput(event: Event) {
+    const value = (event.target as HTMLInputElement).value;
     this.searchQuery.set(value);
   }
 

@@ -2,21 +2,22 @@
     <!-- Header with Search Input -->
     <div
         class="p-4 border-b border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm flex items-center space-x-3">
-        <button (click)="closeSearch()"
-            class="p-2 text-stone-500 hover:text-stone-800 dark:text-stone-400 dark:hover:text-stone-100 transition-colors">
+        <button type="button" (click)="closeSearch()" aria-label="Close search"
+            class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-stone-500 hover:text-stone-800 dark:text-stone-400 dark:hover:text-stone-100 transition-colors">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18">
                 </path>
             </svg>
         </button>
         <div class="flex-grow relative">
-            <input type="text" [ngModel]="searchQuery()" (ngModelChange)="onSearchInput($event)"
-                placeholder="Search Quran..."
-                class="w-full bg-stone-100 dark:bg-slate-700 border-none rounded-xl py-3 pl-4 pr-10 text-stone-800 dark:text-stone-200 focus:ring-2 focus:ring-emerald-500 outline-none"
+            <input type="text" [value]="searchQuery()" (input)="onSearchInput($event)"
+                placeholder="Search across all Ayahs in the Qur'an…"
+                aria-label="Search across all Ayahs in the Qur'an"
+                class="w-full bg-stone-100 dark:bg-slate-700 border-none rounded-xl py-3 pl-4 pr-11 text-stone-800 dark:text-stone-200 focus:ring-2 focus:ring-emerald-500 outline-none"
                 autofocus>
             @if(searchQuery()) {
-            <button (click)="clearSearch()"
-                class="absolute right-3 top-1/2 transform -translate-y-1/2 text-stone-400 hover:text-stone-600">
+            <button type="button" (click)="clearSearch()" aria-label="Clear search query"
+                class="min-w-[40px] min-h-[40px] flex items-center justify-center absolute right-1 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 dark:hover:text-stone-200">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
                     </path>

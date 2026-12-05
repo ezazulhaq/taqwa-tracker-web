@@ -1,46 +1,65 @@
-import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { TitleComponent } from '../../../shared/title/title.component';
-import { AuthService } from '../../../service/auth.service';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, OnDestroy, signal } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { QuranService } from './quran.service';
-import { Ayah } from './quran.model';
 import { SearchComponent } from './search/search.component';
+import { SacredResumeBannerComponent } from '../../../shared/sacred-resume-banner/sacred-resume-banner.component';
 
 @Component({
-    selector: 'app-quran',
-    imports: [
-        CommonModule,
-        RouterLink,
-        RouterLinkActive,
-        RouterOutlet,
-        TitleComponent,
-        SearchComponent
-    ],
-    templateUrl: './quran.component.html',
-    styleUrl: './quran.component.css',
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    host: {
-        class: 'app-bg'
-    }
+  selector: 'app-quran',
+  imports: [
+    RouterLink,
+    RouterLinkActive,
+    RouterOutlet,
+    SearchComponent,
+    SacredResumeBannerComponent
+  ],
+  templateUrl: './quran.component.html',
+  styleUrl: './quran.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    class: 'app-bg'
+  }
 })
-export class QuranComponent {
+export class QuranComponent implements OnDestroy {
+  private readonly quranService = inject(QuranService);
 
-    private readonly authService = inject(AuthService);
-    private readonly router = inject(Router);
-    private readonly quranService = inject(QuranService);
+  readonly isSearchOpen = signal<boolean>(false);
+  readonly searchSeedQuery = signal<string>('');
+  readonly filterQuery = computed(() => this.quranService.homeFilterQuery());
 
-    isSearchOpen = signal<boolean>(false);
+  private lastHandledNonce = 0;
 
-    redirectToHome() {
-        this.router.navigate(['/home']);
-    }
-
-    openSearch() {
+  constructor() {
+    effect(() => {
+      const req = this.quranService.searchOverlayRequest();
+      if (req && req.nonce !== this.lastHandledNonce) {
+        this.lastHandledNonce = req.nonce;
+        this.searchSeedQuery.set(req.query);
         this.isSearchOpen.set(true);
-    }
+      }
+    });
+  }
 
-    closeSearch() {
-        this.isSearchOpen.set(false);
-    }
+  ngOnDestroy(): void {
+    this.quranService.homeFilterQuery.set('');
+  }
+
+  onFilterInput(event: Event): void {
+    const val = (event.target as HTMLInputElement).value;
+    this.quranService.homeFilterQuery.set(val);
+  }
+
+  clearFilter(): void {
+    this.quranService.homeFilterQuery.set('');
+  }
+
+  openSearch(): void {
+    this.searchSeedQuery.set(this.filterQuery().trim());
+    this.isSearchOpen.set(true);
+  }
+
+  closeSearch(): void {
+    this.isSearchOpen.set(false);
+    this.searchSeedQuery.set('');
+  }
 }
