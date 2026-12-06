@@ -111,39 +111,53 @@
 
     @if (bookMarkDetails().length > 0 && isAuthenticated()) {
     <section aria-label="Saved bookmarks"
-      class="bg-white dark:bg-slate-800/95 border border-stone-200 dark:border-slate-700 rounded-2xl p-4 sm:p-5 shadow-sm text-left">
-      <div class="flex items-center gap-2.5 mb-3">
-        <div class="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-            <path d="M5 4a2 2 0 012-2h6a2 2 0 012 2v14l-5-2.5L5 18V4z" />
-          </svg>
-        </div>
-        <div class="flex items-baseline gap-2">
-          <h2 class="text-sm sm:text-base font-semibold text-stone-900 dark:text-stone-100">Saved Bookmarks</h2>
-          <span class="text-xs text-stone-500 dark:text-slate-400 tabular-nums">· {{ bookMarkDetails().length }}</span>
-        </div>
-      </div>
-
-      <div class="flex flex-wrap gap-2">
-        @for (bookmark of bookMarkDetails(); track bookmark.id) {
-        <div class="flex items-center bg-stone-50 dark:bg-slate-700/70 rounded-xl border border-stone-200 dark:border-slate-600 overflow-hidden">
-          <button type="button" [routerLink]="['./chapter']"
-            [queryParams]="{ id: bookmark.chapter_id, hadithNo: bookmark.hadith_no }"
-            class="min-h-[44px] px-3 text-xs sm:text-sm font-medium text-stone-700 dark:text-stone-200 hover:bg-emerald-50 dark:hover:bg-slate-600 transition-colors text-left">
-            <span class="font-indopak">{{ bookmark.chapter_name }}</span>
-            <span class="tabular-nums text-stone-500 dark:text-slate-400"> · #{{ bookmark.hadith_no }}</span>
-          </button>
-          <button type="button" (click)="removeBookmark(bookmark)" aria-label="Remove bookmark"
-            class="min-h-[44px] min-w-[40px] flex items-center justify-center border-l border-stone-200 dark:border-slate-600 text-stone-400 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/20 transition-colors">
+      class="bg-white dark:bg-slate-800/95 border border-stone-200 dark:border-slate-700 rounded-2xl shadow-sm text-left overflow-hidden">
+      <button type="button" (click)="toggleBookmarksExpanded()" [attr.aria-expanded]="isBookmarksExpanded()"
+        aria-controls="hadith-bookmarks-panel"
+        class="w-full min-h-[56px] px-4 sm:px-5 py-3 flex items-center justify-between gap-3 text-left hover:bg-stone-50/80 dark:hover:bg-slate-700/40 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-500/40">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
             <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-              <path fill-rule="evenodd"
-                d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
-                clip-rule="evenodd" />
+              <path d="M5 4a2 2 0 012-2h6a2 2 0 012 2v14l-5-2.5L5 18V4z" />
             </svg>
-          </button>
+          </div>
+          <div class="flex items-baseline gap-2 min-w-0">
+            <h2 class="text-sm sm:text-base font-semibold text-stone-900 dark:text-stone-100 truncate">Saved Bookmarks</h2>
+            <span class="text-xs text-stone-500 dark:text-slate-400 tabular-nums shrink-0">· {{ bookMarkDetails().length }}</span>
+          </div>
         </div>
-        }
+
+        <svg class="w-5 h-5 text-stone-400 dark:text-slate-400 shrink-0 transition-transform duration-200"
+          [class.rotate-180]="isBookmarksExpanded()" fill="none" stroke="currentColor" stroke-width="2"
+          viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+        </svg>
+      </button>
+
+      @if (isBookmarksExpanded()) {
+      <div id="hadith-bookmarks-panel" class="px-4 sm:px-5 pb-4 pt-3 border-t border-stone-100 dark:border-slate-700/80">
+        <div class="flex flex-wrap gap-2">
+          @for (bookmark of bookMarkDetails(); track bookmark.id) {
+          <div class="flex items-center bg-stone-50 dark:bg-slate-700/70 rounded-xl border border-stone-200 dark:border-slate-600 overflow-hidden">
+            <button type="button" [routerLink]="['./chapter']"
+              [queryParams]="{ id: bookmark.chapter_id, hadithNo: bookmark.hadith_no }"
+              class="min-h-[44px] px-3 text-xs sm:text-sm font-medium text-stone-700 dark:text-stone-200 hover:bg-emerald-50 dark:hover:bg-slate-600 transition-colors text-left">
+              <span class="font-indopak">{{ bookmark.chapter_name }}</span>
+              <span class="tabular-nums text-stone-500 dark:text-slate-400"> · #{{ bookmark.hadith_no }}</span>
+            </button>
+            <button type="button" (click)="removeBookmark(bookmark)" aria-label="Remove bookmark"
+              class="min-h-[44px] min-w-[40px] flex items-center justify-center border-l border-stone-200 dark:border-slate-600 text-stone-400 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/20 transition-colors">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                <path fill-rule="evenodd"
+                  d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                  clip-rule="evenodd" />
+              </svg>
+            </button>
+          </div>
+          }
+        </div>
       </div>
+      }
     </section>
     }
   </div>

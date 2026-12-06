@@ -19,8 +19,13 @@ export class BookmarkListComponent implements OnInit {
 
     type = input<'surah' | 'juz'>('surah'); // Input to filter bookmarks
 
+    readonly isExpanded = signal<boolean>(false);
     bookMarkDetails = signal<{ bookmarked: BookMarkedSurah, surah: Surah, juz?: Juz }[]>([]);
     isAuthenticated = computed(() => this.authService.isAuthenticated());
+
+    toggleExpanded(): void {
+        this.isExpanded.update(expanded => !expanded);
+    }
 
     private surahList = signal<Surah[]>([]);
     private juzList = signal<Juz[]>([]);

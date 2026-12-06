@@ -40,6 +40,7 @@ export class HadithComponent implements OnInit {
   readonly filterQuery = signal<string>('');
   readonly isSearchOpen = signal<boolean>(false);
   readonly searchSeedQuery = signal<string>('');
+  readonly isBookmarksExpanded = signal<boolean>(false);
 
   readonly hadithSource = computed(() => this.hadithService.hadithSource());
   readonly isAuthenticated = computed(() => this.authService.isAuthenticated());
@@ -119,6 +120,10 @@ export class HadithComponent implements OnInit {
 
   retryLoad(): void {
     this.getChaptersFromSource(this.hadithSource());
+  }
+
+  toggleBookmarksExpanded(): void {
+    this.isBookmarksExpanded.update(expanded => !expanded);
   }
 
   removeBookmark(bookmark: HadithDetail): void {
