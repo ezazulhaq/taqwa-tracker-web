@@ -1,3 +1,11 @@
-.tasbih-select {
-    background-image: none;
+.tasbih-ring-pulsing {
+  transform: scale(0.985);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tasbih-tap-ring,
+  .tasbih-ring-pulsing {
+    transition: none;
+    transform: none;
+  }
 }

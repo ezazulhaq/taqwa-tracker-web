@@ -9,7 +9,10 @@ export const tasbihs: Tasbih[] = [
         arabicText: 'سُبْحَانَ ٱللَّٰهِ',
         transliteration: 'Subhan Allah',
         translation: 'Glory be to Allah',
-        category: 'daily'
+        category: 'daily',
+        rounds: 0,
+        totalCount: 0,
+        isCustom: false
     },
     {
         id: '2',
@@ -19,7 +22,10 @@ export const tasbihs: Tasbih[] = [
         arabicText: 'ٱلْحَمْدُ لِلَّٰهِ',
         transliteration: 'Alhamdulillah',
         translation: 'Praise be to Allah',
-        category: 'daily'
+        category: 'daily',
+        rounds: 0,
+        totalCount: 0,
+        isCustom: false
     },
     {
         id: '3',
@@ -29,6 +35,9 @@ export const tasbihs: Tasbih[] = [
         arabicText: 'اللَّٰهُ أَكْبَرُ',
         transliteration: 'Allahu Akbar',
         translation: 'Allah is the Greatest',
-        category: 'daily'
+        category: 'daily',
+        rounds: 0,
+        totalCount: 0,
+        isCustom: false
     }
 ];

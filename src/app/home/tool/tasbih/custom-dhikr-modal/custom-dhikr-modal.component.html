@@ -1,0 +1,201 @@
+<div (click)="onBackdropClick($event)" role="dialog" aria-modal="true"
+  [attr.aria-labelledby]="'custom-dhikr-modal-title'"
+  class="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+
+  <div
+    class="w-full sm:max-w-lg bg-white dark:bg-slate-800 border border-stone-200 dark:border-slate-700 rounded-t-3xl sm:rounded-2xl shadow-xl max-h-[90dvh] flex flex-col overflow-hidden text-left">
+
+    <!-- Mobile Drag Handle -->
+    <div class="sm:hidden flex justify-center pt-3 pb-1 shrink-0" aria-hidden="true">
+      <span class="w-10 h-1.5 rounded-full bg-stone-300 dark:bg-slate-600"></span>
+    </div>
+
+    <!-- Modal Header -->
+    <div class="flex items-center justify-between gap-3 px-5 py-4 border-b border-stone-200 dark:border-slate-700 shrink-0">
+      <div>
+        <h2 id="custom-dhikr-modal-title"
+          class="text-lg font-semibold text-stone-900 dark:text-stone-100 font-app-serif">
+          {{ isEditMode ? 'Edit Custom Dhikr' : 'Add Custom Dhikr' }}
+        </h2>
+        <p class="text-xs text-stone-500 dark:text-slate-400 mt-0.5">
+          Personalize your remembrance phrase and daily count goal.
+        </p>
+      </div>
+
+      <button type="button" (click)="close.emit()" aria-label="Close modal"
+        class="min-h-[44px] min-w-[44px] rounded-xl text-stone-500 dark:text-slate-400 hover:bg-stone-100 dark:hover:bg-slate-700 flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Form Body -->
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="flex-1 min-h-0 flex flex-col overflow-hidden">
+      <div class="flex-1 overflow-y-auto px-5 py-4 space-y-4">
+
+        <!-- Dhikr Name (Required) -->
+        <div>
+          <label for="dhikrName" class="block text-sm font-medium text-stone-800 dark:text-stone-200 mb-1.5">
+            Dhikr Name <span class="text-emerald-600 dark:text-emerald-400">*</span>
+          </label>
+          <input id="dhikrName" type="text" formControlName="name" maxlength="60"
+            placeholder="e.g. Astaghfirullah"
+            class="w-full min-h-[44px] rounded-xl border border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-900/60 px-3.5 py-2.5 text-sm text-stone-900 dark:text-stone-100 placeholder:text-stone-400 dark:placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20" />
+          @if ((submitAttempted() || form.controls.name.touched) && form.controls.name.errors) {
+          <p class="mt-1.5 text-xs text-rose-600 dark:text-rose-400">
+            Please enter a name for this Dhikr (max 60 characters).
+          </p>
+          }
+        </div>
+
+        <!-- Optional Arabic Text -->
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <label for="dhikrArabic" class="text-sm font-medium text-stone-800 dark:text-stone-200">
+              Arabic Script
+            </label>
+            <span class="text-xs text-stone-500 dark:text-slate-400">Optional</span>
+          </div>
+          <input id="dhikrArabic" type="text" formControlName="arabicText" dir="rtl" lang="ar" maxlength="160"
+            placeholder="أَسْتَغْفِرُ ٱللَّٰهَ"
+            class="w-full min-h-[48px] rounded-xl border border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-900/60 px-3.5 py-2.5 text-xl font-indopak text-emerald-700 dark:text-emerald-300 placeholder:text-stone-400 dark:placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20" />
+        </div>
+
+        <!-- Optional Meaning / Translation -->
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <label for="dhikrMeaning" class="text-sm font-medium text-stone-800 dark:text-stone-200">
+              Meaning or Note
+            </label>
+            <span class="text-xs text-stone-500 dark:text-slate-400">Optional</span>
+          </div>
+          <input id="dhikrMeaning" type="text" formControlName="translation" maxlength="160"
+            placeholder="e.g. I seek forgiveness from Allah"
+            class="w-full min-h-[44px] rounded-xl border border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-900/60 px-3.5 py-2.5 text-sm text-stone-900 dark:text-stone-100 placeholder:text-stone-400 dark:placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20" />
+        </div>
+
+        <!-- Target Count Presets -->
+        <div>
+          <span class="block text-sm font-medium text-stone-800 dark:text-stone-200 mb-2">
+            Target Count
+          </span>
+          <div class="grid grid-cols-5 gap-1.5 p-1 bg-stone-100 dark:bg-slate-900/70 rounded-xl border border-stone-200/80 dark:border-slate-700">
+            <button type="button" (click)="selectPreset('33')"
+              class="min-h-[44px] px-2 rounded-lg text-xs sm:text-sm font-medium tabular-nums whitespace-nowrap transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+              [class.bg-white]="presetMode() === '33'"
+              [class.dark:bg-slate-700]="presetMode() === '33'"
+              [class.text-emerald-700]="presetMode() === '33'"
+              [class.dark:text-emerald-300]="presetMode() === '33'"
+              [class.shadow-sm]="presetMode() === '33'"
+              [class.text-stone-600]="presetMode() !== '33'"
+              [class.dark:text-slate-300]="presetMode() !== '33'">
+              33
+            </button>
+            <button type="button" (click)="selectPreset('99')"
+              class="min-h-[44px] px-2 rounded-lg text-xs sm:text-sm font-medium tabular-nums whitespace-nowrap transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+              [class.bg-white]="presetMode() === '99'"
+              [class.dark:bg-slate-700]="presetMode() === '99'"
+              [class.text-emerald-700]="presetMode() === '99'"
+              [class.dark:text-emerald-300]="presetMode() === '99'"
+              [class.shadow-sm]="presetMode() === '99'"
+              [class.text-stone-600]="presetMode() !== '99'"
+              [class.dark:text-slate-300]="presetMode() !== '99'">
+              99
+            </button>
+            <button type="button" (click)="selectPreset('100')"
+              class="min-h-[44px] px-2 rounded-lg text-xs sm:text-sm font-medium tabular-nums whitespace-nowrap transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+              [class.bg-white]="presetMode() === '100'"
+              [class.dark:bg-slate-700]="presetMode() === '100'"
+              [class.text-emerald-700]="presetMode() === '100'"
+              [class.dark:text-emerald-300]="presetMode() === '100'"
+              [class.shadow-sm]="presetMode() === '100'"
+              [class.text-stone-600]="presetMode() !== '100'"
+              [class.dark:text-slate-300]="presetMode() !== '100'">
+              100
+            </button>
+            <button type="button" (click)="selectPreset('unlimited')"
+              class="min-h-[44px] px-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+              [class.bg-white]="presetMode() === 'unlimited'"
+              [class.dark:bg-slate-700]="presetMode() === 'unlimited'"
+              [class.text-emerald-700]="presetMode() === 'unlimited'"
+              [class.dark:text-emerald-300]="presetMode() === 'unlimited'"
+              [class.shadow-sm]="presetMode() === 'unlimited'"
+              [class.text-stone-600]="presetMode() !== 'unlimited'"
+              [class.dark:text-slate-300]="presetMode() !== 'unlimited'">
+              Open
+            </button>
+            <button type="button" (click)="selectPreset('custom')"
+              class="min-h-[44px] px-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+              [class.bg-white]="presetMode() === 'custom'"
+              [class.dark:bg-slate-700]="presetMode() === 'custom'"
+              [class.text-emerald-700]="presetMode() === 'custom'"
+              [class.dark:text-emerald-300]="presetMode() === 'custom'"
+              [class.shadow-sm]="presetMode() === 'custom'"
+              [class.text-stone-600]="presetMode() !== 'custom'"
+              [class.dark:text-slate-300]="presetMode() !== 'custom'">
+              Custom
+            </button>
+          </div>
+
+          @if (presetMode() === 'custom') {
+          <div class="mt-3">
+            <label for="customTargetInput" class="block text-xs font-medium text-stone-600 dark:text-slate-300 mb-1">
+              Enter Custom Target Count
+            </label>
+            <input id="customTargetInput" type="number" min="1" max="100000" step="1"
+              formControlName="customTarget"
+              class="w-full min-h-[44px] rounded-xl border border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-900/60 px-3.5 py-2 text-sm tabular-nums text-stone-900 dark:text-stone-100 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20" />
+            @if ((submitAttempted() || form.controls.customTarget.touched) && form.controls.customTarget.errors) {
+            <p class="mt-1.5 text-xs text-rose-600 dark:text-rose-400">
+              Please enter a whole number between 1 and 100,000.
+            </p>
+            }
+          </div>
+          }
+        </div>
+      </div>
+
+      <!-- Sticky Footer Actions -->
+      <div
+        class="px-5 py-3.5 border-t border-stone-200 dark:border-slate-700 bg-stone-50/80 dark:bg-slate-900/50 flex items-center justify-between gap-3 shrink-0">
+        <div>
+          @if (canDelete) {
+            @if (confirmDeletePending()) {
+            <div class="flex items-center gap-2">
+              <button type="button" (click)="requestDelete()"
+                class="min-h-[44px] px-3.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-medium whitespace-nowrap transition-colors focus:outline-none focus:ring-2 focus:ring-rose-500/40">
+                Confirm Delete
+              </button>
+              <button type="button" (click)="cancelDelete()"
+                class="min-h-[44px] px-3 rounded-xl text-xs sm:text-sm font-medium text-stone-600 dark:text-slate-300 hover:bg-stone-200/70 dark:hover:bg-slate-700 whitespace-nowrap transition-colors">
+                Keep
+              </button>
+            </div>
+            } @else {
+            <button type="button" (click)="requestDelete()"
+              class="min-h-[44px] px-3.5 rounded-xl text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-sm font-medium inline-flex items-center gap-1.5 whitespace-nowrap transition-colors focus:outline-none focus:ring-2 focus:ring-rose-500/30">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+              </svg>
+              <span>Delete</span>
+            </button>
+            }
+          }
+        </div>
+
+        <div class="flex items-center gap-2 ml-auto">
+          <button type="button" (click)="close.emit()"
+            class="min-h-[44px] px-4 rounded-xl border border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-stone-100 dark:hover:bg-slate-700 text-stone-700 dark:text-slate-200 text-sm font-medium whitespace-nowrap transition-colors focus:outline-none focus:ring-2 focus:ring-stone-400/30">
+            Cancel
+          </button>
+          <button type="submit"
+            class="min-h-[44px] px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600 text-white text-sm font-semibold whitespace-nowrap shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+            {{ isEditMode ? 'Save Changes' : 'Add Dhikr' }}
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,177 +1,272 @@
-<div
-  class="flex flex-col min-h-screen bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-slate-900 dark:to-slate-800">
-  <!-- Header -->
-  <app-title [title]="'Tasbih Counter'" [subTitle]="'تسبيح'" [routerLink]="'/home'"></app-title>
+<div class="flex flex-col min-h-full bg-stone-50/70 dark:bg-slate-900/90 text-left">
 
-  <!-- Main Content -->
-  <main class="flex-1 p-4 flex flex-col">
-    <!-- Tasbih Selector -->
-    <div
-      class="mb-6 bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-emerald-100 dark:border-slate-600 p-6">
-      <div class="flex items-center mb-4">
-        <div class="p-2 bg-emerald-100 dark:bg-emerald-900/30 rounded-full mr-3">
-          <svg class="size-5 text-emerald-600 dark:text-emerald-400" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-          </svg>
-        </div>
-        <label for="tasbihSelect" class="text-lg font-semibold text-stone-800 dark:text-stone-200">
-          Choose Your Dhikr
-        </label>
-      </div>
-      <div class="relative">
-        <select id="tasbihSelect" [formControl]="tasbihSelectControl"
-          class="tasbih-select appearance-none block w-full rounded-xl border border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-700 pl-4 pr-12 py-4 text-stone-800 dark:text-stone-200 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-colors text-lg cursor-pointer">
-          @for (tasbih of tasbihs(); track tasbih.id) {
-          <option [value]="tasbih.id">
-            {{ tasbih.name }}
-          </option>
-          }
-        </select>
-        <div
-          class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-stone-600 dark:text-stone-300">
-          <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-          </svg>
-        </div>
+  <!-- Compact Header -->
+  <header class="px-4 sm:px-6 pt-4 pb-3 flex items-center justify-between gap-3 border-b border-stone-200/80 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/90">
+    <div class="flex items-center gap-2 min-w-0">
+      <a routerLink="/home" aria-label="Back to Home"
+        class="min-h-[44px] min-w-[44px] rounded-xl text-stone-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-700 flex items-center justify-center shrink-0 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+        </svg>
+      </a>
+
+      <div class="min-w-0">
+        <h1 class="text-lg sm:text-xl font-semibold text-stone-900 dark:text-stone-100 font-app-serif truncate leading-tight">
+          Tasbih Counter
+        </h1>
+        <p class="text-xs text-stone-500 dark:text-slate-400 font-indopak leading-none mt-0.5">
+          تسبيح وذكر
+        </p>
       </div>
     </div>
 
-    <!-- Selected Tasbih Display -->
-    @if (selectedTasbih()) {
-    <div class="flex-1 flex flex-col items-center justify-center mb-6">
-      <!-- Arabic Text Card -->
-      <div
-        class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-emerald-100 dark:border-slate-600 p-8 mb-8 max-w-2xl w-full">
-        <div class="text-center">
-          @if (selectedTasbih()!.arabicText) {
-          <div class="mb-4">
-            <p dir="rtl" lang="ar"
-              class="text-5xl md:text-6xl font-indopak mb-4 text-emerald-700 dark:text-emerald-300 leading-relaxed">{{
-              selectedTasbih()!.arabicText }}</p>
-          </div>
-          }
-          <div class="space-y-2">
-            @if (selectedTasbih()!.transliteration) {
-            <p class="text-xl font-medium text-stone-800 dark:text-stone-200">{{ selectedTasbih()!.transliteration }}
-            </p>
-            }
-            @if (selectedTasbih()!.translation) {
-            <p class="text-base text-stone-600 dark:text-stone-400 italic">{{ selectedTasbih()!.translation }}</p>
-            }
-          </div>
-        </div>
+    <button type="button" (click)="openAddCustomModal()"
+      class="min-h-[44px] px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600 text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+      <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+      </svg>
+      <span>Add Dhikr</span>
+    </button>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 px-4 sm:px-6 py-4 sm:py-6 max-w-3xl w-full mx-auto flex flex-col gap-5">
+
+    <!-- Horizontal Dhikr Chip Switcher -->
+    <section aria-label="Select Dhikr">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs font-medium text-stone-500 dark:text-slate-400">
+          Your Dhikr List
+        </span>
+        <span class="text-xs text-stone-500 dark:text-slate-400 tabular-nums">
+          {{ tasbihs().length }} saved
+        </span>
       </div>
 
-      <!-- Progress Circle -->
-      <div class="relative w-72 h-72 mb-8">
-        <!-- Outer Ring -->
-        <div
-          class="absolute inset-0 bg-white dark:bg-slate-800 rounded-full shadow-2xl border-4 border-emerald-100 dark:border-slate-600">
-        </div>
-        <!-- Progress SVG -->
-        <svg class="w-full h-full absolute inset-0" viewBox="0 0 100 100" aria-hidden="true">
-          <!-- Background Circle -->
-          <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" class="text-stone-200 dark:text-slate-600"
-            stroke-width="6" />
-          <!-- Progress Circle -->
-          <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor"
-            class="text-emerald-500 dark:text-emerald-400 transition-all duration-300 ease-out" stroke-width="6"
-            stroke-dasharray="263.89" [attr.stroke-dashoffset]="strokeDashoffset()"
-            transform="rotate(-90 50 50)" stroke-linecap="round" />
-        </svg>
-        <!-- Count Display -->
-        <div class="absolute inset-0 flex flex-col items-center justify-center">
-          <span class="text-6xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400 mb-2">
-            {{ selectedTasbih()!.count }}
+      <div class="flex items-center gap-2 overflow-x-auto pb-2" role="tablist" aria-label="Saved Dhikrs">
+        @for (tasbih of tasbihs(); track tasbih.id) {
+        <button type="button" role="tab"
+          [attr.aria-selected]="selectedTasbih()?.id === tasbih.id"
+          (click)="onTasbihSelect(tasbih.id)"
+          class="min-h-[44px] px-3.5 py-2 rounded-xl border text-left inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+          [class.bg-emerald-600]="selectedTasbih()?.id === tasbih.id"
+          [class.dark:bg-emerald-500]="selectedTasbih()?.id === tasbih.id"
+          [class.border-emerald-600]="selectedTasbih()?.id === tasbih.id"
+          [class.dark:border-emerald-500]="selectedTasbih()?.id === tasbih.id"
+          [class.text-white]="selectedTasbih()?.id === tasbih.id"
+          [class.shadow-sm]="selectedTasbih()?.id === tasbih.id"
+          [class.bg-white]="selectedTasbih()?.id !== tasbih.id"
+          [class.dark:bg-slate-800]="selectedTasbih()?.id !== tasbih.id"
+          [class.border-stone-200]="selectedTasbih()?.id !== tasbih.id"
+          [class.dark:border-slate-700]="selectedTasbih()?.id !== tasbih.id"
+          [class.text-stone-800]="selectedTasbih()?.id !== tasbih.id"
+          [class.dark:text-stone-200]="selectedTasbih()?.id !== tasbih.id"
+          [class.hover:border-emerald-400]="selectedTasbih()?.id !== tasbih.id"
+          [class.dark:hover:border-emerald-600]="selectedTasbih()?.id !== tasbih.id">
+          <span class="text-sm font-medium">{{ tasbih.name }}</span>
+          <span class="text-xs tabular-nums opacity-80">
+            @if (tasbih.targetCount > 0) {
+              {{ tasbih.count }}/{{ tasbih.targetCount }}
+            } @else {
+              {{ tasbih.count }}
+            }
           </span>
-          <div class="text-center">
-            <span class="text-sm text-stone-600 dark:text-stone-400 font-medium tabular-nums">
-              of {{ selectedTasbih()!.targetCount }}
-            </span>
-            <div class="w-16 h-1 bg-emerald-200 dark:bg-emerald-800 rounded-full mt-2 mx-auto overflow-hidden">
-              <div class="h-full bg-emerald-500 dark:bg-emerald-400 rounded-full transition-all duration-300"
-                [style.width.%]="completionPercentage()"></div>
-            </div>
-          </div>
+        </button>
+        }
+      </div>
+    </section>
+
+    <!-- Focal Tasbih Counter Card -->
+    @if (selectedTasbih(); as active) {
+    <section
+      class="bg-white dark:bg-slate-800 border border-stone-200/90 dark:border-slate-700 rounded-2xl shadow-sm p-5 sm:p-7 flex flex-col items-center text-center">
+
+      <!-- Active Dhikr Metadata Header -->
+      <div class="w-full flex items-center justify-between gap-3 pb-4 border-b border-stone-100 dark:border-slate-700/80">
+        <div class="flex items-center gap-2 text-xs text-stone-500 dark:text-slate-400 min-w-0 truncate">
+          <span>{{ active.isCustom ? 'Custom Dhikr' : 'Daily Dhikr' }}</span>
+          <span aria-hidden="true">·</span>
+          <span class="tabular-nums">Round {{ roundsCompleted() }}</span>
+          <span aria-hidden="true">·</span>
+          <span class="tabular-nums">Total {{ lifetimeCount() }}</span>
         </div>
+
+        <button type="button" (click)="openEditCustomModal(active)"
+          aria-label="Edit active Dhikr"
+          class="min-h-[44px] px-3 rounded-xl text-xs font-medium text-stone-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-700 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
+          </svg>
+          <span>Edit</span>
+        </button>
       </div>
 
-      <!-- Completion Message -->
+      <!-- Arabic & Meaning Display -->
+      <div class="w-full max-w-xl py-5 sm:py-6">
+        @if (active.arabicText) {
+        <p dir="rtl" lang="ar"
+          class="text-4xl sm:text-5xl font-indopak text-emerald-700 dark:text-emerald-300 leading-relaxed mb-3">
+          {{ active.arabicText }}
+        </p>
+        }
+        <h2 class="text-lg sm:text-xl font-semibold text-stone-900 dark:text-stone-100">
+          {{ active.transliteration || active.name }}
+        </h2>
+        @if (active.translation) {
+        <p class="text-sm text-stone-500 dark:text-slate-400 italic mt-1">
+          {{ active.translation }}
+        </p>
+        }
+      </div>
+
+      <!-- Focal Circular Tap Ring -->
+      <div class="my-2 flex flex-col items-center">
+        <button type="button" (click)="increment()" [disabled]="isCountingComplete()"
+          [attr.aria-label]="isCountingComplete() ? 'Dhikr round complete' : 'Tap to count ' + active.name"
+          class="tasbih-tap-ring group relative w-60 h-60 sm:w-64 sm:h-64 rounded-full touch-manipulation select-none flex items-center justify-center transition-transform duration-150 active:scale-[0.97] disabled:cursor-default disabled:active:scale-100 focus:outline-none focus:ring-4 focus:ring-emerald-500/35"
+          [class.tasbih-ring-pulsing]="tapFeedbackActive()">
+
+          <!-- Ring Surface -->
+          <span
+            class="absolute inset-2 rounded-full bg-stone-50 dark:bg-slate-900/75 border border-stone-200/90 dark:border-slate-700 shadow-inner transition-colors group-hover:border-emerald-300 dark:group-hover:border-emerald-700"
+            aria-hidden="true"></span>
+
+          <!-- Progress Arc SVG -->
+          <svg class="w-full h-full absolute inset-0 pointer-events-none" viewBox="0 0 100 100" aria-hidden="true">
+            <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor"
+              class="text-stone-200 dark:text-slate-700" stroke-width="5.5" />
+            <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor"
+              class="text-emerald-600 dark:text-emerald-400 transition-all duration-200 ease-out" stroke-width="5.5"
+              stroke-dasharray="263.89" [attr.stroke-dashoffset]="visualRingDashoffset()"
+              transform="rotate(-90 50 50)" stroke-linecap="round" />
+          </svg>
+
+          <!-- Count Readout -->
+          <span class="relative z-10 flex flex-col items-center justify-center px-6">
+            <span class="text-6xl font-bold tabular-nums tracking-tight text-stone-900 dark:text-stone-100 leading-none">
+              {{ active.count }}
+            </span>
+
+            @if (isUnlimitedMode()) {
+            <span class="mt-2.5 text-sm font-medium text-emerald-700 dark:text-emerald-300">
+              Unlimited · Tap to count
+            </span>
+            } @else if (isCountingComplete()) {
+            <span class="mt-2.5 text-sm font-semibold text-emerald-700 dark:text-emerald-300">
+              Round Complete
+            </span>
+            } @else {
+            <span class="mt-2.5 text-sm font-medium tabular-nums text-stone-500 dark:text-slate-400">
+              of {{ active.targetCount }} · Tap
+            </span>
+            }
+          </span>
+        </button>
+      </div>
+
+      <!-- Round Completion Callout -->
       @if (isCountingComplete()) {
       <div role="status" aria-live="polite"
-        class="bg-gradient-to-r from-emerald-100 to-teal-100 dark:from-emerald-900/30 dark:to-teal-900/30 border border-emerald-200 dark:border-emerald-800 rounded-2xl p-6 mb-8">
-        <div class="text-center">
-          <div class="p-3 bg-emerald-500 rounded-full inline-block mb-3">
-            <svg class="size-8 text-white" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-              <path fill-rule="evenodd"
-                d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                clip-rule="evenodd" />
-            </svg>
-          </div>
-          <p class="text-emerald-700 dark:text-emerald-300 text-2xl font-bold mb-2">
-            Dhikr Complete!
+        class="w-full max-w-md mt-5 p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/35 border border-emerald-200 dark:border-emerald-800/70 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+        <div>
+          <p class="text-sm font-semibold text-emerald-800 dark:text-emerald-200">
+            Alhamdulillah — Round {{ roundsCompleted() }} complete
           </p>
-          <p class="text-emerald-600 dark:text-emerald-400 font-medium font-indopak">
-            الحمد لله - Alhamdulillah
+          <p class="text-xs text-emerald-700/80 dark:text-emerald-300/80 mt-0.5 font-indopak">
+            الحمد لله
           </p>
         </div>
+        <button type="button" (click)="startNextRound()"
+          class="min-h-[44px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600 text-white text-sm font-semibold whitespace-nowrap shrink-0 shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+          Start Next Round
+        </button>
       </div>
       }
 
-      <!-- Counter Button -->
-      <button type="button" (click)="increment()" [disabled]="isCountingComplete()"
-        [attr.aria-label]="isCountingComplete() ? 'Dhikr complete' : 'Increment Tasbih count'"
-        class="touch-manipulation select-none w-32 h-32 bg-gradient-to-br from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 disabled:from-stone-300 disabled:to-stone-400 dark:disabled:from-slate-700 dark:disabled:to-slate-600 dark:disabled:text-slate-400 text-white font-bold text-xl rounded-full shadow-2xl transform transition-all duration-150 active:scale-95 focus:outline-none focus:ring-4 focus:ring-emerald-500/40 disabled:cursor-not-allowed disabled:transform-none mb-8">
-        <span class="drop-shadow-lg">{{ isCountingComplete() ? 'Complete' : 'Tap' }}</span>
-      </button>
+      <!-- Target Presets Segmented Control -->
+      <div class="w-full max-w-md mt-6 pt-5 border-t border-stone-100 dark:border-slate-700/80">
+        <div class="flex items-center justify-between mb-2 text-xs text-stone-500 dark:text-slate-400">
+          <span>Target Goal</span>
+          <span class="tabular-nums">
+            {{ isUnlimitedMode() ? 'Open Mode' : active.targetCount + ' per round' }}
+          </span>
+        </div>
 
-      <!-- Control Buttons -->
-      <div class="flex justify-center gap-4">
-        <button type="button" (click)="resetCounter()"
-          class="flex items-center px-6 py-3 bg-white dark:bg-slate-700 hover:bg-stone-50 dark:hover:bg-slate-600 border border-stone-300 dark:border-slate-600 rounded-xl text-stone-700 dark:text-stone-200 font-medium focus:outline-none focus:ring-2 focus:ring-stone-500 transition-colors shadow-md">
-          <svg class="size-4 mr-2" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-            <path fill-rule="evenodd"
-              d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z"
-              clip-rule="evenodd" />
-          </svg>
-          Reset
-        </button>
-        <button type="button" (click)="toggleVibration()" [attr.aria-pressed]="isVibrationEnabled()"
-          class="flex items-center px-6 py-3 rounded-xl font-medium focus:outline-none focus:ring-2 transition-all duration-200 shadow-md border"
-          [class.bg-emerald-100]="isVibrationEnabled()" [class.dark:bg-emerald-900/30]="isVibrationEnabled()"
-          [class.text-emerald-700]="isVibrationEnabled()" [class.dark:text-emerald-300]="isVibrationEnabled()"
-          [class.border-emerald-200]="isVibrationEnabled()" [class.dark:border-emerald-800]="isVibrationEnabled()"
-          [class.focus:ring-emerald-500]="isVibrationEnabled()" [class.bg-white]="!isVibrationEnabled()"
-          [class.dark:bg-slate-700]="!isVibrationEnabled()" [class.border-stone-300]="!isVibrationEnabled()"
-          [class.dark:border-slate-600]="!isVibrationEnabled()" [class.text-stone-700]="!isVibrationEnabled()"
-          [class.dark:text-stone-200]="!isVibrationEnabled()" [class.focus:ring-stone-500]="!isVibrationEnabled()">
-          @if (isVibrationEnabled()) {
-          <svg class="size-4 mr-2" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              d="M0,12c0,2.4,0.85,4.5,2.55,6.3c0.2,0.2,0.45,0.3,0.7,0.3s0.5-0.1,0.7-0.3c0.4-0.4,0.4-1,0-1.4C2.55,15.5,2,13.8,2,12s0.55-3.5,1.95-4.9c0.4-0.4,0.4-1,0-1.4s-1-0.4-1.4,0C0.85,7.5,0,9.6,0,12z M6,12c0,1.25,0.45,2.4,1.2,3.3c0.2,0.2,0.45,0.3,0.7,0.3s0.5-0.1,0.7-0.3c0.4-0.4,0.4-1,0-1.4C7.85,13.2,7.5,12.65,7.5,12s0.35-1.2,1.1-1.9c0.4-0.4,0.4-1,0-1.4s-1-0.4-1.4,0C6.45,9.6,6,10.75,6,12z M16,4c0-1.1,0.9-2,2-2s2,0.9,2,2v16c0,1.1-0.9,2-2,2s-2-0.9-2-2V4z M10,7c0-1.1,0.9-2,2-2s2,0.9,2,2v10c0,1.1-0.9,2-2,2s-2-0.9-2-2V7z" />
-          </svg>
-          } @else {
-          <svg class="size-4 mr-2" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              d="M16,4c0-1.1,0.9-2,2-2s2,0.9,2,2v16c0,1.1-0.9,2-2,2s-2-0.9-2-2V4z M10,7c0-1.1,0.9-2,2-2s2,0.9,2,2v10c0,1.1-0.9,2-2,2s-2-0.9-2-2V7z M2.5,10.5L4.9,8.1c0.4-0.4,1-0.4,1.4,0s0.4,1,0,1.4l-2.4,2.4l2.4,2.4c0.4,0.4,0.4,1,0,1.4s-1,0.4-1.4,0L2.5,13.5c-0.4-0.4-0.4-1,0-1.4z M7.5,10.5L5.1,8.1c-0.4-0.4-0.4-1,0-1.4s1-0.4,1.4,0l2.4,2.4c0.4,0.4,0.4,1,0,1.4L6.5,13.9c-0.4,0.4-1,0.4-1.4,0s-0.4-1,0-1.4L7.5,10.5z" />
-          </svg>
+        <div class="grid grid-cols-4 gap-1 p-1 rounded-xl bg-stone-100 dark:bg-slate-900/70 border border-stone-200/80 dark:border-slate-700">
+          @for (preset of targetPresets; track preset.value) {
+          <button type="button" (click)="setTargetPreset(preset.value)"
+            class="min-h-[44px] px-2 rounded-lg text-xs sm:text-sm font-medium tabular-nums whitespace-nowrap transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+            [class.bg-white]="active.targetCount === preset.value"
+            [class.dark:bg-slate-700]="active.targetCount === preset.value"
+            [class.text-emerald-700]="active.targetCount === preset.value"
+            [class.dark:text-emerald-300]="active.targetCount === preset.value"
+            [class.shadow-sm]="active.targetCount === preset.value"
+            [class.text-stone-600]="active.targetCount !== preset.value"
+            [class.dark:text-slate-300]="active.targetCount !== preset.value">
+            {{ preset.label }}
+          </button>
           }
-          {{ isVibrationEnabled() ? 'Vibration On' : 'Vibration Off' }}
+        </div>
+      </div>
+
+      <!-- Utility Controls: Reset & Vibration -->
+      <div class="w-full max-w-md mt-4 flex items-center justify-center gap-3">
+        <button type="button" (click)="resetCounter()"
+          class="flex-1 min-h-[44px] px-4 py-2.5 rounded-xl border border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-stone-50 dark:hover:bg-slate-700 text-stone-700 dark:text-slate-200 text-sm font-medium inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors focus:outline-none focus:ring-2 focus:ring-stone-400/40">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+          </svg>
+          <span>Reset</span>
+        </button>
+
+        <button type="button" (click)="toggleVibration()" [attr.aria-pressed]="isVibrationEnabled()"
+          class="flex-1 min-h-[44px] px-4 py-2.5 rounded-xl border text-sm font-medium inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+          [class.bg-emerald-50]="isVibrationEnabled()"
+          [class.dark:bg-emerald-950/40]="isVibrationEnabled()"
+          [class.border-emerald-300]="isVibrationEnabled()"
+          [class.dark:border-emerald-700]="isVibrationEnabled()"
+          [class.text-emerald-700]="isVibrationEnabled()"
+          [class.dark:text-emerald-300]="isVibrationEnabled()"
+          [class.bg-white]="!isVibrationEnabled()"
+          [class.dark:bg-slate-800]="!isVibrationEnabled()"
+          [class.border-stone-300]="!isVibrationEnabled()"
+          [class.dark:border-slate-600]="!isVibrationEnabled()"
+          [class.text-stone-700]="!isVibrationEnabled()"
+          [class.dark:text-slate-200]="!isVibrationEnabled()">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            @if (isVibrationEnabled()) {
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3" />
+            } @else {
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M3 3l18 18M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5a2.25 2.25 0 002.25-2.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5" />
+            }
+          </svg>
+          <span>{{ isVibrationEnabled() ? 'Haptics On' : 'Haptics Off' }}</span>
         </button>
       </div>
-    </div>
+    </section>
     }
   </main>
 
-  <!-- Footer -->
-  <footer class="bg-white dark:bg-slate-800 p-6 shadow-lg border-t border-emerald-100 dark:border-slate-600">
-    <div class="text-center">
-      <p class="text-stone-600 dark:text-stone-400 font-medium mb-1">
-        Remember Allah with every breath
-      </p>
-      <p class="text-xs text-stone-500 dark:text-stone-500 font-indopak">
-        واذكروا الله كثيرا
-      </p>
-    </div>
+  <!-- Quiet Spiritual Footer -->
+  <footer class="px-4 py-5 text-center border-t border-stone-200/70 dark:border-slate-700/70 bg-white/60 dark:bg-slate-800/50">
+    <p class="text-xs text-stone-500 dark:text-slate-400">
+      Remember Allah with every breath
+    </p>
+    <p class="text-xs text-stone-500 dark:text-slate-500 font-indopak mt-1">
+      واذكروا الله كثيرا
+    </p>
   </footer>
 </div>
+
+@if (isCustomModalOpen()) {
+<app-custom-dhikr-modal
+  [initialTasbih]="editingTasbih()"
+  (save)="handleSaveCustomDhikr($event)"
+  (deleteDhikr)="handleDeleteCustomDhikr($event)"
+  (close)="closeCustomModal()">
+</app-custom-dhikr-modal>
+}
