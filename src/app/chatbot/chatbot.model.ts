@@ -1,6 +1,7 @@
 export interface ChatbotMessage {
     role: string;
     content: string;
+    created_at?: string;
 }
 export interface ChatRequest {
     user_id: string;

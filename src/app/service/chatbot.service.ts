@@ -39,9 +39,15 @@ export class ChatbotService {
       return throwError(() => new Error('User must be authenticated'));
     }
 
+    const fallbackId = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    const generatedId =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : fallbackId;
+
     const request: ChatRequest = {
       user_id: user.id,
-      conversation_id: this.conversationId || crypto.randomUUID(),
+      conversation_id: this.conversationId || generatedId,
       message
     };
 
@@ -85,6 +91,10 @@ export class ChatbotService {
 
   setConversationId(conversationId: string): void {
     this.conversationId = conversationId;
+  }
+
+  getConversationId(): string | null {
+    return this.conversationId;
   }
 
   deleteConversation(conversationId: string): Observable<{ status: string, message: string }> {

@@ -8,6 +8,7 @@ export class HeaderService {
   isMenuVisible = signal<boolean>(false);
   isSettingsVisible = signal<boolean>(false);
   isHeaderVisible = signal<boolean>(true);
+  isMobileNavHidden = signal<boolean>(false);
 
   constructor() { }
 

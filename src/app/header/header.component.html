@@ -3,7 +3,8 @@
     bottom-0 left-0 right-0 border-t border-slate-200 dark:border-slate-700 rounded-none rounded-t-2xl md:rounded-none md:rounded-r-2xl
     md:top-0 md:left-0 md:w-64 md:h-screen md:bottom-auto md:right-auto md:border-r md:border-t-0 md:!translate-y-0 md:!opacity-100"
     [class.translate-y-0]="isHeaderVisible()" [class.translate-y-full]="!isHeaderVisible()"
-    [class.opacity-100]="isHeaderVisible()" [class.opacity-0]="!isHeaderVisible()">
+    [class.opacity-100]="isHeaderVisible()" [class.opacity-0]="!isHeaderVisible()"
+    [class.mobile-nav-hidden]="headerService.isMobileNavHidden()">
 
     <div
         class="flex md:flex-col items-center md:items-stretch justify-around md:justify-start h-16 md:h-full max-w-screen-xl mx-auto md:mx-0 px-2 md:px-6 md:py-8 w-full">
