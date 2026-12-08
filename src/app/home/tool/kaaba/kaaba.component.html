@@ -1,122 +1,410 @@
-<app-title [title]="'Kaaba Compass'" [routerLink]="'/home'"></app-title>
+<div class="w-full px-4 sm:px-6 pt-5 pb-28 md:pb-16">
+  <!-- Compact Top Navigation Bar -->
+  <header class="mb-6 flex items-center justify-between gap-3 pb-4 border-b border-stone-200 dark:border-slate-700/80">
+    <div class="flex items-center gap-3 min-w-0">
+      <a routerLink="/home" aria-label="Back to Home"
+        class="min-h-[44px] min-w-[44px] px-3 rounded-xl bg-stone-100 dark:bg-slate-900 border border-stone-200 dark:border-slate-700 text-stone-700 dark:text-slate-200 hover:border-emerald-500 hover:text-emerald-700 dark:hover:text-emerald-400 inline-flex items-center justify-center gap-1.5 text-sm font-medium transition-colors whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
+        <span class="hidden sm:inline">Home</span>
+      </a>
 
-<div class="flex flex-col items-center justify-center p-4">
-    <!-- Compass Info Card -->
-    <div
-        class="bg-gradient-to-r from-emerald-50 to-teal-50 dark:from-slate-800 dark:to-slate-700 rounded-2xl p-6 mb-8 shadow-lg border border-emerald-100 dark:border-slate-600 max-w-md w-full">
-        <div class="flex flex-row justify-center items-center space-x-4">
-            <div class="p-3 bg-emerald-100 dark:bg-emerald-900/30 rounded-full inline-block mb-3">
-                <svg class="size-8 text-emerald-600 dark:text-emerald-400" fill="currentColor" viewBox="0 0 24 24">
-                    <path
-                        d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
+      <div class="min-w-0">
+        <h1 class="text-xl sm:text-2xl font-bold text-stone-900 dark:text-stone-100 font-app-serif truncate leading-tight">
+          Kaaba Compass
+        </h1>
+        <p class="text-xs text-stone-500 dark:text-slate-400 truncate">
+          {{ sensorStatusLabel() }}
+          @if (formattedQiblaBearing() !== null) {
+          <span aria-hidden="true">·</span>
+          <span class="tabular-nums">{{ formattedQiblaBearing() }}° {{ qiblaSector() }}</span>
+          }
+        </p>
+      </div>
+    </div>
+
+    <a routerLink="/prayer"
+      class="min-h-[44px] px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600 text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40">
+      <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" />
+      </svg>
+      <span>Salah Timings</span>
+    </a>
+  </header>
+
+  <!-- Main Two-Column Instrument Layout -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- Primary Column: Guidance Banner & Precision Compass Dial -->
+    <section aria-label="Qibla direction instrument" class="lg:col-span-7 flex flex-col items-center">
+
+      <!-- Directional Guidance Banner -->
+      <div class="w-full rounded-2xl border p-4 sm:p-5 mb-6 transition-colors duration-300"
+        [class.bg-emerald-700]="isAligned()"
+        [class.border-emerald-600]="isAligned()"
+        [class.text-white]="isAligned()"
+        [class.bg-stone-50]="!isAligned()"
+        [class.dark:bg-slate-900]="!isAligned()"
+        [class.border-stone-200]="!isAligned()"
+        [class.dark:border-slate-700]="!isAligned()">
+        <div class="flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 transition-colors duration-300"
+            [class.bg-white/15]="isAligned()"
+            [class.text-white]="isAligned()"
+            [class.bg-emerald-50]="!isAligned()"
+            [class.dark:bg-emerald-950/60]="!isAligned()"
+            [class.text-emerald-700]="!isAligned()"
+            [class.dark:text-emerald-300]="!isAligned()">
+            @switch (turnDirection()) {
+              @case ('aligned') {
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
                 </svg>
-            </div>
-            <div class="flex-1">
-                <h3 class="text-lg font-semibold text-stone-800 dark:text-stone-200 mb-2">Qibla Direction</h3>
-                <p class="text-sm text-stone-600 dark:text-stone-400">Point your device towards the Kaaba for prayer</p>
-            </div>
-        </div>
-    </div>
+              }
+              @case ('left') {
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                </svg>
+              }
+              @case ('right') {
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                </svg>
+              }
+              @default {
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 100-18 9 9 0 000 18zm3.5-12.5l-2.1 5.1-5.1 2.1 2.1-5.1 5.1-2.1z" />
+                </svg>
+              }
+            }
+          </div>
 
-    <!-- Compass Container -->
-    <div class="relative w-80 h-80 sm:w-96 sm:h-96">
-        <!-- Outer Ring with Markings (NON-ROTATING) -->
-        <div class="absolute inset-0 w-full h-full">
-            <div class="w-full h-full border-4 border-stone-300 dark:border-slate-600 rounded-full relative">
-                <!-- Cardinal Direction Markers -->
-                <div class="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1">
-                    <div class="w-1 h-6 bg-stone-600 dark:bg-stone-300"></div>
-                    <span
-                        class="absolute top-7 left-1/2 transform -translate-x-1/2 text-sm font-bold text-stone-700 dark:text-stone-300">N</span>
-                </div>
-                <div class="absolute right-0 top-1/2 transform translate-x-1 -translate-y-1/2">
-                    <div class="w-6 h-1 bg-stone-400 dark:bg-stone-500"></div>
-                    <span
-                        class="absolute right-7 top-1/2 transform -translate-y-1/2 text-sm text-stone-600 dark:text-stone-400">E</span>
-                </div>
-                <div class="absolute bottom-0 left-1/2 transform -translate-x-1/2 translate-y-1">
-                    <div class="w-1 h-6 bg-stone-400 dark:bg-stone-500"></div>
-                    <span
-                        class="absolute bottom-7 left-1/2 transform -translate-x-1/2 text-sm text-stone-600 dark:text-stone-400">S</span>
-                </div>
-                <div class="absolute left-0 top-1/2 transform -translate-x-1 -translate-y-1/2">
-                    <div class="w-6 h-1 bg-stone-400 dark:bg-stone-500"></div>
-                    <span
-                        class="absolute left-7 top-1/2 transform -translate-y-1/2 text-sm text-stone-600 dark:text-stone-400">W</span>
-                </div>
-            </div>
-        </div>
-
-        <!-- Rotating Compass (SAME SIZE AS NEEDLE) -->
-        <div class="compass-layer"
-            [style.transform]="'rotate(' + compassDeg() + 'deg)'">
-            <!-- Compass Background -->
-            <div
-                class="w-full h-full bg-gradient-to-br from-emerald-100 to-teal-100 dark:from-slate-700 dark:to-slate-600 border-2 border-emerald-200 dark:border-slate-500 rounded-full flex items-center justify-center shadow-inner relative">
-                <!-- Kaaba Icon -->
-                <div class="absolute top-2 left-1/2 transform -translate-x-1/2">
-                    <div class="bg-emerald-600 dark:bg-emerald-500 rounded-full p-3 shadow-lg">
-                        <svg class="size-8 text-white" fill="currentColor" xmlns="http://www.w3.org/2000/svg"
-                            viewBox="0 0 576 512" aria-label="Kaaba icon">
-                            <path
-                                d="M60 120l228 71.2L516 120 288 48.8 60 120zM278.5 1.5c6.2-1.9 12.9-1.9 19.1 0l256 80C566.9 85.6 576 98 576 112l0 16s0 0 0 0l0 21.2L292.8 237.7c-3.1 1-6.4 1-9.5 0L0 149.2 0 128l0-16C0 98 9.1 85.6 22.5 81.5l256-80zm23.9 266.8L576 182.8l0 46.5-52.8 16.5c-8.4 2.6-13.1 11.6-10.5 20s11.6 13.1 20 10.5L576 262.8 576 400c0 14-9.1 26.4-22.5 30.5l-256 80c-6.2 1.9-12.9 1.9-19.1 0l-256-80C9.1 426.4 0 414 0 400L0 262.8l43.2 13.5c8.4 2.6 17.4-2.1 20-10.5s-2.1-17.4-10.5-20L0 229.2l0-46.5 273.7 85.5c9.3 2.9 19.3 2.9 28.6 0zm-185.5-2.6c-8.4-2.6-17.4 2.1-20 10.5s2.1 17.4 10.5 20l64 20c8.4 2.6 17.4-2.1 20-10.5s-2.1-17.4-10.5-20l-64-20zm352 30.5c8.4-2.6 13.1-11.6 10.5-20s-11.6-13.1-20-10.5l-64 20c-8.4 2.6-13.1 11.6-10.5 20s11.6 13.1 20 10.5l64-20zm-224 9.5c-8.4-2.6-17.4 2.1-20 10.5s2.1 17.4 10.5 20l38.5 12c9.3 2.9 19.3 2.9 28.6 0l38.5-12c8.4-2.6 13.1-11.6 10.5-20s-11.6-13.1-20-10.5l-38.5 12c-3.1 1-6.4 1-9.5 0l-38.5-12z" />
-                        </svg>
-                    </div>
-                    <div class="text-center mt-2">
-                        <span
-                            class="text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-white dark:bg-slate-800 px-2 py-1 rounded-full shadow">QIBLA</span>
-                    </div>
-                </div>
-
-                <!-- Center Dot -->
-                <div class="absolute inset-0 flex items-center justify-center">
-                    <div class="w-4 h-4 bg-stone-600 dark:bg-stone-300 rounded-full shadow-lg"></div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Fixed Compass Needle - MUST MATCH ROTATING COMPASS SIZE -->
-        <div
-            class="compass-layer flex items-center justify-center pointer-events-none">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="w-full h-full"
-                aria-label="Compass needle">
-                <!-- Needle Shadow -->
-                <polygon points="101,41 95,161 107,161" class="text-black opacity-20" fill="currentColor" />
-                <!-- Main Needle -->
-                <polygon points="100,40 94,160 106,160" class="text-red-600" fill="currentColor" />
-                <!-- Needle Tip -->
-                <circle cx="100" cy="40" r="3" class="text-red-700" fill="currentColor" />
-            </svg>
-        </div>
-    </div>
-
-    <!-- Instructions & Permission Button -->
-    <div class="mt-8 text-center max-w-md px-4">
-        @if (isPermissionRequired() && !isPermissionGranted()) {
-        <div class="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-6 mb-6">
-            <h4 class="text-amber-800 dark:text-amber-400 font-semibold mb-2">Sensor Permission Required</h4>
-            <p class="text-xs text-amber-700 dark:text-amber-500 mb-4 leading-relaxed">
-                iOS requires manual permission to access the compass. Please click the button below and "Allow" when
-                prompted.
+          <div class="min-w-0 flex-1">
+            <h2 class="text-lg sm:text-xl font-bold font-app-serif tracking-tight tabular-nums leading-snug"
+              [class.text-white]="isAligned()"
+              [class.text-stone-900]="!isAligned()"
+              [class.dark:text-stone-100]="!isAligned()">
+              {{ guidanceHeadline() }}
+            </h2>
+            <p class="text-xs sm:text-sm mt-0.5 leading-relaxed"
+              [class.text-emerald-100]="isAligned()"
+              [class.text-stone-600]="!isAligned()"
+              [class.dark:text-slate-400]="!isAligned()">
+              {{ guidanceSubtitle() }}
             </p>
-            <button (click)="onEnableCompass()"
-                class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transition-transform active:scale-95 flex items-center justify-center mx-auto space-x-2">
-                <svg class="size-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M13 10V3L4 14h7v7l9-11h-7z" />
-                </svg>
-                <span>Enable Compass</span>
-            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Precision Emerald & Gold Instrument Dial -->
+      <div class="relative flex items-center justify-center w-72 h-72 sm:w-96 sm:h-96 my-2 select-none">
+
+        <!-- Facing Qibla Emerald Alignment Halo -->
+        <div class="absolute inset-3 rounded-full bg-emerald-500/25 dark:bg-emerald-400/25 blur-2xl transition-opacity duration-300 pointer-events-none"
+          [class.opacity-100]="isAligned()"
+          [class.opacity-0]="!isAligned()"></div>
+
+        <!-- Outer Brass & Slate Instrument Bezel (Fixed Device Frame) -->
+        <div class="absolute inset-0 rounded-full border-2 shadow-lg transition-colors duration-300"
+          [class.border-emerald-500]="isAligned()"
+          [class.dark:border-emerald-400]="isAligned()"
+          [class.bg-emerald-50/40]="isAligned()"
+          [class.dark:bg-emerald-950/20]="isAligned()"
+          [class.border-amber-600/40]="!isAligned()"
+          [class.dark:border-amber-500/35]="!isAligned()"
+          [class.bg-stone-100/80]="!isAligned()"
+          [class.dark:bg-slate-900/90]="!isAligned()">
+        </div>
+
+        <!-- Top Sighting Lubber Line & ±5° Alignment Arc (Fixed 12 o'clock) -->
+        <svg class="absolute inset-0 w-full h-full pointer-events-none z-20" viewBox="0 0 360 360" aria-hidden="true">
+          <!-- Subtle tolerance arc at top -->
+          <path d="M 164 13 A 167 167 0 0 1 196 13" fill="none" stroke-width="3" stroke-linecap="round"
+            [attr.stroke]="isAligned() ? '#10b981' : '#d97706'"
+            [attr.opacity]="hasLiveSensor() ? 0.85 : 0.35" />
+          <!-- Top lubber triangle -->
+          <polygon points="180,22 173,8 187,8"
+            [attr.fill]="isAligned() ? '#10b981' : '#d97706'" />
+        </svg>
+
+        <!-- Rotating Precision Compass Rose -->
+        <div class="compass-rose-layer"
+          [style.transform]="'rotate(' + dialRotation() + 'deg)'">
+          <svg class="w-full h-full" viewBox="0 0 360 360" role="img"
+            [attr.aria-label]="'Qibla compass dial showing bearing ' + (formattedQiblaBearing() ?? 'calculating') + ' degrees'">
+            <defs>
+              <radialGradient id="compassFaceLight" cx="50%" cy="45%" r="55%">
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="72%" stop-color="#f8fafc" />
+                <stop offset="100%" stop-color="#ecfdf5" />
+              </radialGradient>
+              <radialGradient id="compassFaceDark" cx="50%" cy="45%" r="55%">
+                <stop offset="0%" stop-color="#1e293b" />
+                <stop offset="75%" stop-color="#0f172a" />
+                <stop offset="100%" stop-color="#064e3b" stop-opacity="0.5" />
+              </radialGradient>
+            </defs>
+
+            <!-- Instrument Face -->
+            <circle cx="180" cy="180" r="158" class="compass-face-fill" />
+
+            <!-- Architectural Hairline Rings -->
+            <circle cx="180" cy="180" r="158" fill="none" class="stroke-amber-600/35 dark:stroke-amber-400/30" stroke-width="1.5" />
+            <circle cx="180" cy="180" r="118" fill="none" class="stroke-stone-300/80 dark:stroke-slate-700" stroke-width="1" />
+            <circle cx="180" cy="180" r="88" fill="none" class="stroke-emerald-600/20 dark:stroke-emerald-400/15" stroke-width="1" stroke-dasharray="3 4" />
+            <circle cx="180" cy="180" r="34" fill="none" class="stroke-amber-600/25 dark:stroke-amber-400/20" stroke-width="1" />
+
+            <!-- Subtle Islamic Eight-Point Meridian Geometry -->
+            <g class="stroke-emerald-700/10 dark:stroke-emerald-300/10" fill="none" stroke-width="1">
+              <rect x="118" y="118" width="124" height="124" />
+              <rect x="118" y="118" width="124" height="124" transform="rotate(45 180 180)" />
+              <line x1="180" y1="62" x2="180" y2="298" />
+              <line x1="62" y1="180" x2="298" y2="180" />
+            </g>
+
+            <!-- 360° Graduated Degree Ticks -->
+            <g>
+              @for (tick of ticks; track tick.deg) {
+                <line
+                  x1="180"
+                  [attr.y1]="tick.isMajor ? 25 : (tick.isMedium ? 29 : 33)"
+                  x2="180"
+                  y2="39"
+                  [attr.transform]="'rotate(' + tick.deg + ' 180 180)'"
+                  [attr.stroke-width]="tick.isCardinal ? 2.2 : (tick.isMajor ? 1.5 : 1)"
+                  [attr.class]="tick.deg === 0
+                    ? 'stroke-amber-600 dark:stroke-amber-400'
+                    : (tick.isMajor ? 'stroke-stone-600 dark:stroke-slate-300' : 'stroke-stone-400/75 dark:stroke-slate-500/75')" />
+
+                @if (tick.label) {
+                  <text
+                    x="180"
+                    y="50"
+                    text-anchor="middle"
+                    dominant-baseline="middle"
+                    [attr.transform]="'rotate(' + tick.deg + ' 180 180)'"
+                    class="text-[9px] font-medium tabular-nums fill-stone-500 dark:fill-slate-400">
+                    {{ tick.label }}
+                  </text>
+                }
+              }
+            </g>
+
+            <!-- Cardinal & Intercardinal Sector Labels -->
+            <g>
+              @for (sector of sectors; track sector.label) {
+                <text
+                  x="180"
+                  [attr.y]="sector.isPrimary ? 75 : 77"
+                  text-anchor="middle"
+                  dominant-baseline="middle"
+                  [attr.transform]="'rotate(' + sector.deg + ' 180 180)'"
+                  [attr.class]="sector.label === 'N'
+                    ? 'text-[15px] font-bold fill-amber-600 dark:fill-amber-400'
+                    : (sector.isPrimary
+                      ? 'text-[13px] font-bold fill-stone-800 dark:fill-stone-100'
+                      : 'text-[10px] font-semibold fill-stone-500 dark:fill-slate-400')">
+                  {{ sector.label }}
+                </text>
+              }
+            </g>
+
+            <!-- Qibla Bearing Pointer & Kaaba Medallion (Mounted at Qibla Azimuth on Rose) -->
+            @if (qiblaBearing() !== null) {
+            <g [attr.transform]="'rotate(' + kaabaMarkerRotation() + ' 180 180)'">
+              <!-- Bearing Sector Axis -->
+              <line x1="180" y1="180" x2="180" y2="50"
+                stroke-width="2.75" stroke-linecap="round"
+                [attr.stroke]="isAligned() ? '#059669' : '#d97706'" />
+              <!-- Counterweight Tail -->
+              <line x1="180" y1="180" x2="180" y2="232"
+                stroke-width="2" stroke-linecap="round"
+                class="stroke-stone-400/70 dark:stroke-slate-500/70" />
+              <!-- Sighting Arrowhead -->
+              <polygon points="180,38 174,52 186,52"
+                [attr.fill]="isAligned() ? '#059669' : '#d97706'" />
+
+              <!-- Kaaba Medallion Badge -->
+              <circle cx="180" cy="108" r="19"
+                [attr.fill]="isAligned() ? '#059669' : '#065f46'"
+                stroke="#f59e0b"
+                stroke-width="2.2" />
+              <!-- Minimalist Kaaba Glyph Inside Medallion -->
+              <g transform="translate(170.5, 98.5) scale(0.79)">
+                <rect x="3" y="4" width="18" height="17" rx="1.5" fill="#111827" stroke="#fbbf24" stroke-width="1.3" />
+                <line x1="3" y1="9" x2="21" y2="9" stroke="#fbbf24" stroke-width="2" />
+                <rect x="13" y="13" width="3.5" height="5.5" rx="0.5" fill="#fbbf24" />
+              </g>
+            </g>
+            }
+
+            <!-- Center Brass & Emerald Pivot Jewel -->
+            <circle cx="180" cy="180" r="9" class="fill-amber-500 dark:fill-amber-400" />
+            <circle cx="180" cy="180" r="5" class="fill-emerald-700 dark:fill-emerald-900" />
+            <circle cx="180" cy="180" r="2" class="fill-white" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- iOS Orientation Permission Card -->
+      @if (isPermissionRequired() && !isPermissionGranted()) {
+      <div class="w-full mt-5 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-2xl p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="min-w-0">
+            <h3 class="text-sm font-semibold text-amber-950 dark:text-amber-200">
+              Enable Live Compass Sensor
+            </h3>
+            <p class="text-xs text-amber-800 dark:text-amber-300/90 mt-1 leading-relaxed">
+              @if (permissionDenied()) {
+                Compass permission was declined. Enable Motion &amp; Orientation Access in Safari settings and retry.
+              } @else {
+                iOS requires permission to read your device magnetometer for real-time rotation.
+              }
+            </p>
+          </div>
+
+          <button type="button" (click)="onEnableCompass()"
+            class="min-h-[48px] px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold whitespace-nowrap shrink-0 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40">
+            Enable Compass
+          </button>
+        </div>
+      </div>
+      }
+    </section>
+
+    <!-- Secondary Column: Telemetry Readouts, Location & Calibration Controls -->
+    <aside aria-label="Qibla details and controls" class="lg:col-span-5 space-y-4 min-w-0">
+
+      <!-- Bearing & Makkah Distance Card -->
+      <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700/80 rounded-2xl p-5 shadow-sm">
+        <div class="grid grid-cols-2 divide-x divide-stone-200 dark:divide-slate-700/80">
+          <div class="pr-4">
+            <span class="block text-xs font-medium text-stone-500 dark:text-slate-400">Qibla Bearing</span>
+            @if (formattedQiblaBearing() !== null) {
+            <p class="mt-1 text-2xl sm:text-3xl font-bold text-stone-900 dark:text-stone-100 tabular-nums">
+              {{ formattedQiblaBearing() }}°
+              <span class="text-sm font-semibold text-emerald-700 dark:text-emerald-400 ml-1">{{ qiblaSector() }}</span>
+            </p>
+            <p class="mt-1 text-xs text-stone-500 dark:text-slate-400 tabular-nums">
+              @if (hasLiveSensor() && formattedHeading() !== null) {
+                Heading {{ formattedHeading() }}°
+              } @else {
+                Clockwise from North
+              }
+            </p>
+            } @else {
+            <div class="h-8 w-24 mt-2 rounded bg-stone-200 dark:bg-slate-800 animate-pulse"></div>
+            <p class="mt-1.5 text-xs text-stone-400 dark:text-slate-500">Calculating…</p>
+            }
+          </div>
+
+          <div class="pl-4">
+            <span class="block text-xs font-medium text-stone-500 dark:text-slate-400">Distance to Kaaba</span>
+            @if (distanceToKaabaKm() !== null) {
+            <p class="mt-1 text-2xl sm:text-3xl font-bold text-stone-900 dark:text-stone-100 tabular-nums">
+              {{ distanceToKaabaKm() | number }}
+              <span class="text-sm font-semibold text-stone-500 dark:text-slate-400 ml-0.5">km</span>
+            </p>
+            <p class="mt-1 text-xs text-stone-500 dark:text-slate-400">Great-circle to Makkah</p>
+            } @else {
+            <div class="h-8 w-24 mt-2 rounded bg-stone-200 dark:bg-slate-800 animate-pulse"></div>
+            <p class="mt-1.5 text-xs text-stone-400 dark:text-slate-500">Awaiting GPS…</p>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Location & Coordinates Card -->
+      <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700/80 rounded-2xl p-5 shadow-sm">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0 flex-1">
+            <span class="block text-xs font-medium text-stone-500 dark:text-slate-400">Your Location</span>
+            @if (isLoadingAddress()) {
+            <div class="h-4 w-44 mt-2 rounded bg-stone-200 dark:bg-slate-800 animate-pulse"></div>
+            } @else if (address()) {
+            <p class="mt-1 text-sm font-semibold text-stone-900 dark:text-stone-100 leading-snug line-clamp-2" [title]="address()">
+              {{ address() }}
+            </p>
+            } @else {
+            <p class="mt-1 text-sm font-medium text-stone-700 dark:text-slate-300">
+              {{ location() ? 'Coordinates resolved' : 'Location unavailable' }}
+            </p>
+            }
+
+            @if (formattedCoordinates()) {
+            <p class="mt-1.5 text-xs text-stone-500 dark:text-slate-400 tabular-nums">
+              {{ formattedCoordinates() }}
+            </p>
+            }
+          </div>
+
+          <button type="button" (click)="refreshLocation()" aria-label="Retry location"
+            class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 hover:bg-stone-100 dark:hover:bg-slate-700 text-stone-600 dark:text-slate-300 flex items-center justify-center shrink-0 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+            </svg>
+          </button>
+        </div>
+
+        @if (locationError()) {
+        <div class="mt-4 pt-4 border-t border-stone-200 dark:border-slate-800">
+          <p class="text-xs text-amber-700 dark:text-amber-300 leading-relaxed">
+            {{ locationError() }}
+          </p>
+          <button type="button" (click)="refreshLocation()"
+            class="mt-3 min-h-[44px] px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition-colors">
+            Retry Location
+          </button>
         </div>
         }
+      </div>
 
-        <p class="text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
-            @if (isPermissionGranted() || !isPermissionRequired()) {
-            Hold your device flat and rotate until the red needle points to the Kaaba icon.
-            This indicates the direction of Mecca for your prayers.
-            } @else {
-            Please enable the compass above to find the Qibla direction.
-            }
+      <!-- Sensor Mode & Calibration Help Card -->
+      <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700/80 rounded-2xl p-5 shadow-sm">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <span class="block text-xs font-medium text-stone-500 dark:text-slate-400">Sensor Mode</span>
+            <p class="mt-0.5 text-sm font-semibold text-stone-900 dark:text-stone-100">
+              {{ sensorStatusLabel() }}
+            </p>
+          </div>
+
+          <button type="button" (click)="recheckSensors()"
+            class="min-h-[44px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 hover:bg-stone-100 dark:hover:bg-slate-700 text-stone-700 dark:text-slate-200 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40">
+            Retry Sensor
+          </button>
+        </div>
+
+        <p class="mt-2.5 text-xs text-stone-500 dark:text-slate-400 leading-relaxed">
+          @if (hasLiveSensor()) {
+            Live magnetometer active. Keep your phone flat away from magnetic cases or metal tables.
+          } @else {
+            No live compass signal detected (common on desktop browsers). The dial displays a fixed North-up reference.
+          }
         </p>
-    </div>
+
+        <div class="mt-3 pt-3 border-t border-stone-200 dark:border-slate-800">
+          <button type="button" (click)="toggleCalibrationTip()" [attr.aria-expanded]="showCalibrationTip()"
+            class="w-full min-h-[44px] flex items-center justify-between text-left text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 rounded-lg px-1">
+            <span>How to calibrate for accurate readings</span>
+            <svg class="w-4 h-4 shrink-0 transition-transform duration-200"
+              [class.rotate-180]="showCalibrationTip()"
+              fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+
+          @if (showCalibrationTip()) {
+          <div class="mt-2 text-xs text-stone-600 dark:text-slate-400 space-y-1.5 leading-relaxed px-1">
+            <p>1. Hold your phone flat like a tray and gently trace a figure-8 motion two or three times.</p>
+            <p>2. Step away from speakers, laptops, or magnetic wallet clasps that distort compass readings.</p>
+            <p>3. On desktop, align the top <span class="font-semibold text-amber-600 dark:text-amber-400">N</span> marker with geographic North and follow the gold Kaaba pointer.</p>
+          </div>
+          }
+        </div>
+      </div>
+    </aside>
+  </div>
 </div>
