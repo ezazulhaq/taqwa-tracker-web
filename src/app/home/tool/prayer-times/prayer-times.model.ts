@@ -1,5 +1,9 @@
 export interface PrayerTimeInfo {
     key: string;
+    label: string;
     value: Date;
-    isClosest: boolean;
+    isCurrent: boolean;
+    isNext: boolean;
+    isInteractive: boolean;
+    rakatSummary: string;
 }

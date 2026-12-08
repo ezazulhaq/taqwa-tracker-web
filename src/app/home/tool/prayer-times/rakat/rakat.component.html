@@ -1,45 +1,51 @@
-<div class="relative bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-stone-200 dark:border-slate-600 overflow-hidden max-w-sm w-full">
-    <button (click)="closeRakatsPopUp()"
-        class="absolute top-4 right-4 z-10 rounded-full bg-stone-100 dark:bg-slate-700 hover:bg-stone-200 dark:hover:bg-slate-600 p-2 text-stone-600 dark:text-stone-300 transition-colors">
-        <svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512" fill="currentColor">
-            <path
-                d="M342.6 150.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192 210.7 86.6 105.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L146.7 256 41.4 361.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192 301.3 297.4 406.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.3 256 342.6 150.6z" />
-        </svg>
-    </button>
+<div (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="rakat-modal-title"
+    class="relative bg-white dark:bg-slate-800 rounded-t-3xl sm:rounded-2xl shadow-2xl border border-stone-200 dark:border-slate-700 overflow-hidden max-w-sm w-full text-left">
 
     <!-- Header -->
-    <div class="bg-gradient-to-r from-emerald-600 to-teal-600 p-6 text-center">
-        <h2 class="text-xl font-bold text-white">Salah Rak'ahs</h2>
-        <p class="text-emerald-100 text-sm mt-1">{{ name() | titlecase }}</p>
+    <div class="bg-gradient-to-r from-emerald-600 to-teal-700 px-5 py-4 flex items-center justify-between gap-3">
+        <div>
+            <h2 id="rakat-modal-title" class="text-lg font-bold text-white leading-tight">
+                {{ name() | titlecase }} Rak'ahs
+            </h2>
+            <p class="text-emerald-100 text-xs mt-0.5">Recommended &amp; obligatory units</p>
+        </div>
+
+        <button type="button" (click)="closeRakatsPopUp()" aria-label="Close Rak'ah guide"
+            class="min-h-[44px] min-w-[44px] rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center shrink-0 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
+            <svg class="size-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+        </button>
     </div>
 
     <!-- Content -->
-    <div class="p-6 space-y-4">
-
+    <div class="p-5 space-y-2.5">
         @if(getRakat()?.before_fard?.sunnah != 0) {
-        <div class="bg-stone-50 dark:bg-slate-700 rounded-lg p-3">
+        <div class="bg-stone-50 dark:bg-slate-900/50 border border-stone-200/80 dark:border-slate-700 rounded-xl px-4 py-3">
             <app-rakat-detail class="w-full" [label]="'Before Fard (Sunnah)'" [value]="getRakat()?.before_fard?.sunnah" />
         </div>
         }
 
-        <div class="bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 rounded-lg p-3">
-            <app-rakat-detail class="w-full" [label]="'Fard'" [value]="getRakat()?.fard" />
+        @if(getRakat()?.fard != 0) {
+        <div class="bg-emerald-50/90 dark:bg-emerald-950/35 border border-emerald-200 dark:border-emerald-800/80 rounded-xl px-4 py-3">
+            <app-rakat-detail class="w-full" [label]="'Fard (Obligatory)'" [value]="getRakat()?.fard" />
         </div>
+        }
 
         @if(getRakat()?.after_fard?.sunnah != 0) {
-        <div class="bg-stone-50 dark:bg-slate-700 rounded-lg p-3">
+        <div class="bg-stone-50 dark:bg-slate-900/50 border border-stone-200/80 dark:border-slate-700 rounded-xl px-4 py-3">
             <app-rakat-detail class="w-full" [label]="'After Fard (Sunnah)'" [value]="getRakat()?.after_fard?.sunnah" />
         </div>
         }
 
         @if(getRakat()?.after_fard?.nafl != 0) {
-        <div class="bg-stone-50 dark:bg-slate-700 rounded-lg p-3">
+        <div class="bg-stone-50 dark:bg-slate-900/50 border border-stone-200/80 dark:border-slate-700 rounded-xl px-4 py-3">
             <app-rakat-detail class="w-full" [label]="'After Fard (Nafl)'" [value]="getRakat()?.after_fard?.nafl" />
         </div>
         }
 
         @if(getRakat()?.after_fard?.wajib != 0) {
-        <div class="bg-stone-50 dark:bg-slate-700 rounded-lg p-3">
+        <div class="bg-stone-50 dark:bg-slate-900/50 border border-stone-200/80 dark:border-slate-700 rounded-xl px-4 py-3">
             <app-rakat-detail class="w-full" [label]="'After Fard (Wajib)'" [value]="getRakat()?.after_fard?.wajib" />
         </div>
         }
