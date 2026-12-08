@@ -1,4 +1,5 @@
-import { Injectable, signal, computed, effect, inject } from '@angular/core';
+import { Injectable, PLATFORM_ID, signal, computed, effect, inject } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { map, catchError, of, Observable, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
@@ -6,6 +7,7 @@ import {
     AssetCategory,
     Currency,
     Liabilities,
+    NisabStandard,
     ZakatState,
     ZakatContribution,
     ContributionCreate,
@@ -20,19 +22,23 @@ import { AuthService } from './auth.service';
 export class ZakatService {
     private readonly STORAGE_KEY = 'taqwa_tracker_zakat_state';
     private readonly RATES_CACHE_KEY = 'taqwa_tracker_nisab_rates';
-    private httpClient = inject(HttpClient);
+    private readonly GOLD_RATES_CACHE_KEY = 'taqwa_tracker_gold_nisab_rates';
+    private readonly NISAB_STANDARD_KEY = 'taqwa_tracker_nisab_standard';
+    private readonly httpClient = inject(HttpClient);
+    private readonly platformId = inject(PLATFORM_ID);
+    private readonly isBrowser = isPlatformBrowser(this.platformId);
 
     readonly currencies: Currency[] = [
-        { code: 'INR', symbol: '₹', name: 'Indian Rupee', nisabDefault: 85000 },
-        { code: 'USD', symbol: '$', name: 'US Dollar', nisabDefault: 5000 },
-        { code: 'EUR', symbol: '€', name: 'Euro', nisabDefault: 4500 },
-        { code: 'GBP', symbol: '£', name: 'British Pound', nisabDefault: 3800 },
-        { code: 'AED', symbol: 'د.إ', name: 'UAE Dirham', nisabDefault: 18000 },
-        { code: 'SAR', symbol: '﷼', name: 'Saudi Riyal', nisabDefault: 18500 },
-        { code: 'PKR', symbol: '₨', name: 'Pakistani Rupee', nisabDefault: 1400000 },
-        { code: 'MYR', symbol: 'RM', name: 'Malaysian Ringgit', nisabDefault: 22000 },
-        { code: 'IDR', symbol: 'Rp', name: 'Indonesian Rupiah', nisabDefault: 78000000 },
-        { code: 'BDT', symbol: '৳', name: 'Bangladeshi Taka', nisabDefault: 550000 }
+        { code: 'INR', symbol: '₹', name: 'Indian Rupee', nisabDefault: 85000, goldNisabDefault: 680000 },
+        { code: 'USD', symbol: '$', name: 'US Dollar', nisabDefault: 5000, goldNisabDefault: 8200 },
+        { code: 'EUR', symbol: '€', name: 'Euro', nisabDefault: 4500, goldNisabDefault: 7500 },
+        { code: 'GBP', symbol: '£', name: 'British Pound', nisabDefault: 3800, goldNisabDefault: 6400 },
+        { code: 'AED', symbol: 'د.إ', name: 'UAE Dirham', nisabDefault: 18000, goldNisabDefault: 30000 },
+        { code: 'SAR', symbol: '﷼', name: 'Saudi Riyal', nisabDefault: 18500, goldNisabDefault: 30800 },
+        { code: 'PKR', symbol: '₨', name: 'Pakistani Rupee', nisabDefault: 1400000, goldNisabDefault: 2300000 },
+        { code: 'MYR', symbol: 'RM', name: 'Malaysian Ringgit', nisabDefault: 22000, goldNisabDefault: 36000 },
+        { code: 'IDR', symbol: 'Rp', name: 'Indonesian Rupiah', nisabDefault: 78000000, goldNisabDefault: 130000000 },
+        { code: 'BDT', symbol: '৳', name: 'Bangladeshi Taka', nisabDefault: 550000, goldNisabDefault: 950000 }
     ];
 
     private readonly defaultAssetCategories: AssetCategory[] = [
@@ -59,7 +65,9 @@ export class ZakatService {
     assetCategories = signal<AssetCategory[]>(this.defaultAssetCategories);
     liabilities = signal<Liabilities>(this.defaultLiabilities);
     selectedCurrencyCode = signal<string>(this.currencies[0].code);
+    nisabStandard = signal<NisabStandard>('silver');
     liveSilverRates = signal<Record<string, number> | null>(null);
+    liveGoldRates = signal<Record<string, number> | null>(null);
 
     private readonly authService = inject(AuthService);
 
@@ -88,16 +96,39 @@ export class ZakatService {
         return mapping[this.selectedCurrencyCode()] || 'en-US';
     });
 
-    nisabAmount = computed(() => {
+    silverNisabAmount = computed(() => {
         const rates = this.liveSilverRates();
         const curr = this.selectedCurrency();
-        if (rates && rates[curr.code.toLowerCase()]) {
-            const ratePerOunce = rates[curr.code.toLowerCase()];
-            const pricePerGram = ratePerOunce / 31.1034768; // 1 Troy Ounce = 31.1034768 grams
-            return pricePerGram * 612.36; // Silver Nisab threshold is 612.36 grams
+        const key = curr.code.toLowerCase();
+        if (rates && rates[key]) {
+            const pricePerGram = rates[key] / 31.1034768;
+            return pricePerGram * 612.36;
         }
         return curr.nisabDefault;
     });
+
+    goldNisabAmount = computed(() => {
+        const rates = this.liveGoldRates();
+        const curr = this.selectedCurrency();
+        const key = curr.code.toLowerCase();
+        if (rates && rates[key]) {
+            const pricePerGram = rates[key] / 31.1034768;
+            return pricePerGram * 87.48;
+        }
+        return curr.goldNisabDefault;
+    });
+
+    isLiveNisabActive = computed(() => {
+        const codeKey = this.selectedCurrency().code.toLowerCase();
+        if (this.nisabStandard() === 'gold') {
+            return Boolean(this.liveGoldRates()?.[codeKey]);
+        }
+        return Boolean(this.liveSilverRates()?.[codeKey]);
+    });
+
+    nisabAmount = computed(() =>
+        this.nisabStandard() === 'gold' ? this.goldNisabAmount() : this.silverNisabAmount()
+    );
 
     totalAssets = computed(() =>
         this.assetCategories()
@@ -144,37 +175,63 @@ export class ZakatService {
     }
 
     private fetchLiveNisabRates(): void {
-        const cached = localStorage.getItem(this.RATES_CACHE_KEY);
-        if (cached) {
-            try {
+        if (!this.isBrowser) return;
+
+        this.loadOrFetchMetalRates(
+            this.RATES_CACHE_KEY,
+            'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/xag.json',
+            'xag',
+            this.liveSilverRates
+        );
+        this.loadOrFetchMetalRates(
+            this.GOLD_RATES_CACHE_KEY,
+            'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/xau.json',
+            'xau',
+            this.liveGoldRates
+        );
+    }
+
+    private loadOrFetchMetalRates(
+        cacheKey: string,
+        url: string,
+        metalKey: 'xag' | 'xau',
+        targetSignal: ReturnType<typeof signal<Record<string, number> | null>>
+    ): void {
+        try {
+            const cached = localStorage.getItem(cacheKey);
+            if (cached) {
                 const parsed = JSON.parse(cached);
-                const now = new Date().getTime();
-                // 24 hour cache
+                const now = Date.now();
                 if (parsed.timestamp && (now - parsed.timestamp < 24 * 60 * 60 * 1000) && parsed.rates) {
-                    this.liveSilverRates.set(parsed.rates);
+                    targetSignal.set(parsed.rates);
                     return;
                 }
-            } catch (e) {
-                console.error('Error parsing cached rates:', e);
             }
+        } catch (e) {
+            console.error('Error parsing cached rates:', e);
         }
 
-        fetch('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/xag.json')
+        fetch(url)
             .then(res => {
                 if (!res.ok) throw new Error('Failed to fetch rates');
                 return res.json();
             })
             .then(response => {
-                if (response && response.xag) {
-                    this.liveSilverRates.set(response.xag);
-                    localStorage.setItem(this.RATES_CACHE_KEY, JSON.stringify({
-                        timestamp: new Date().getTime(),
-                        rates: response.xag
-                    }));
+                const rates = response?.[metalKey];
+                if (rates) {
+                    targetSignal.set(rates);
+                    try {
+                        localStorage.setItem(cacheKey, JSON.stringify({
+                            timestamp: Date.now(),
+                            rates
+                        }));
+                    } catch {
+                        // Ignore storage quota errors
+                    }
                 }
             })
             .catch(error => {
-                console.error('Error fetching live nisab rates:', error);
+                console.error(`Error fetching live ${metalKey} nisab rates:`, error);
             });
     }
 
@@ -197,7 +254,13 @@ export class ZakatService {
     }
 
     private loadFromStorage(): void {
+        if (!this.isBrowser) return;
+
         try {
+            const savedStandard = localStorage.getItem(this.NISAB_STANDARD_KEY);
+            if (savedStandard === 'gold' || savedStandard === 'silver') {
+                this.nisabStandard.set(savedStandard);
+            }
             const storedData = localStorage.getItem(this.STORAGE_KEY);
             if (storedData) {
                 const state: ZakatState = JSON.parse(storedData);
@@ -225,6 +288,8 @@ export class ZakatService {
     }
 
     private saveToStorage(state: ZakatState): void {
+        if (!this.isBrowser) return;
+
         try {
             localStorage.setItem(this.STORAGE_KEY, JSON.stringify(state));
         } catch (error) {
@@ -250,6 +315,16 @@ export class ZakatService {
 
     setCurrency(code: string): void {
         this.selectedCurrencyCode.set(code);
+    }
+
+    setNisabStandard(standard: NisabStandard): void {
+        this.nisabStandard.set(standard);
+        if (!this.isBrowser) return;
+        try {
+            localStorage.setItem(this.NISAB_STANDARD_KEY, standard);
+        } catch {
+            // Ignore storage errors
+        }
     }
 
     resetCalculator(): void {

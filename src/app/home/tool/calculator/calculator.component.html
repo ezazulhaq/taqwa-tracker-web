@@ -1,15 +1,45 @@
-<app-title [title]="'Zakat Calculator'"
-  [subTitle]="'Calculate your obligatory charity (Zakat) based on your assets and liabilities'"
-  [routerLink]="'/home'"></app-title>
+<div class="w-full px-4 sm:px-6 pt-5 pb-28 md:pb-16 text-left">
+  <!-- Compact Top Navigation Header (with clearance for top-right Quick Calculator) -->
+  <header class="mb-5 pr-16 md:pr-20 pb-4 border-b border-stone-200 dark:border-slate-700/80 flex items-center justify-between gap-3 print:pr-0">
+    <div class="flex items-center gap-3 min-w-0">
+      <a routerLink="/home" aria-label="Back to Home"
+        class="no-print min-h-[44px] min-w-[44px] px-3 rounded-xl bg-stone-100 dark:bg-slate-900 border border-stone-200 dark:border-slate-700 text-stone-700 dark:text-slate-200 hover:border-emerald-500 hover:text-emerald-700 dark:hover:text-emerald-400 inline-flex items-center justify-center gap-1.5 text-sm font-medium transition-colors whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
+        <span class="hidden sm:inline">Home</span>
+      </a>
 
-<div class="w-full max-w-5xl mx-auto px-4 sm:px-6 pb-8 text-left">
-  <!-- Live Hero Dashboard -->
+      <div class="min-w-0">
+        <h1 class="text-xl sm:text-2xl font-bold text-stone-900 dark:text-stone-100 font-app-serif truncate leading-tight">
+          Zakat Calculator
+        </h1>
+        <p class="text-xs text-stone-500 dark:text-slate-400 truncate">
+          {{ nisabStandardLabel() }} <span aria-hidden="true">·</span> {{ zakatService.selectedCurrency().code }}
+          <span class="hidden print:inline"> <span aria-hidden="true">·</span> {{ reportDateLabel() }}</span>
+        </p>
+      </div>
+    </div>
+
+    @if (authService.isAuthenticated()) {
+    <a [routerLink]="'/calculator/contributions'"
+      class="no-print hidden sm:inline-flex min-h-[44px] px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600 text-white text-xs sm:text-sm font-semibold items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40">
+      <svg xmlns="http://www.w3.org/2000/svg" class="size-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+      </svg>
+      <span>Contributions</span>
+    </a>
+    }
+  </header>
+
+  <!-- Live Zakat Hero Dashboard -->
   <section
-    class="bg-gradient-to-br from-emerald-600 via-emerald-600 to-teal-700 dark:from-emerald-700 dark:to-teal-800 rounded-2xl shadow-lg border border-white/15 p-4 sm:p-6 mb-5 sm:mb-6 text-white">
+    class="bg-gradient-to-br from-emerald-600 via-emerald-700 to-teal-800 dark:from-emerald-800 dark:to-teal-900 rounded-2xl shadow-lg border border-white/15 p-4 sm:p-6 mb-5 sm:mb-6 text-white">
 
-    <!-- Top Controls: Currency & Contributions Link -->
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-white/15">
-      <div class="w-full sm:w-64">
+    <!-- Top Controls: Currency & Silver/Gold Nisab Toggle -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-3.5 pb-4 border-b border-white/15">
+      <div class="w-full md:w-64">
         <label for="zakat-currency" class="block text-xs font-medium text-emerald-100 mb-1.5">
           Currency
         </label>
@@ -29,17 +59,33 @@
         </div>
       </div>
 
-      @if (authService.isAuthenticated()) {
-      <a [routerLink]="'/calculator/contributions'"
-        class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-white/15 hover:bg-white/25 active:scale-[0.98] backdrop-blur-sm border border-white/25 text-white rounded-xl transition-all text-sm font-medium whitespace-nowrap shrink-0">
-        <svg xmlns="http://www.w3.org/2000/svg" class="size-4 shrink-0" fill="none" viewBox="0 0 24 24"
-          stroke="currentColor" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
-        </svg>
-        <span>Contributions Tracker</span>
-      </a>
-      }
+      <!-- Silver vs Gold Nisab Segmented Control -->
+      <div class="no-print flex flex-col gap-1.5">
+        <span class="text-xs font-medium text-emerald-100">Nisab Standard</span>
+        <div role="group" aria-label="Nisab standard"
+          class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-black/20 border border-white/15">
+          <button type="button" (click)="setNisabStandard('silver')"
+            [attr.aria-pressed]="zakatService.nisabStandard() === 'silver'"
+            class="min-h-[40px] px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all whitespace-nowrap"
+            [class.bg-white]="zakatService.nisabStandard() === 'silver'"
+            [class.text-emerald-800]="zakatService.nisabStandard() === 'silver'"
+            [class.shadow-sm]="zakatService.nisabStandard() === 'silver'"
+            [class.text-emerald-100]="zakatService.nisabStandard() !== 'silver'"
+            [class.hover:text-white]="zakatService.nisabStandard() !== 'silver'">
+            Silver (612.36g)
+          </button>
+          <button type="button" (click)="setNisabStandard('gold')"
+            [attr.aria-pressed]="zakatService.nisabStandard() === 'gold'"
+            class="min-h-[40px] px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all whitespace-nowrap"
+            [class.bg-white]="zakatService.nisabStandard() === 'gold'"
+            [class.text-emerald-800]="zakatService.nisabStandard() === 'gold'"
+            [class.shadow-sm]="zakatService.nisabStandard() === 'gold'"
+            [class.text-emerald-100]="zakatService.nisabStandard() !== 'gold'"
+            [class.hover:text-white]="zakatService.nisabStandard() !== 'gold'">
+            Gold (87.48g)
+          </button>
+        </div>
+      </div>
     </div>
 
     <!-- Live Zakat Due & Nisab Progress -->
@@ -55,13 +101,11 @@
         <p class="text-3xl sm:text-4xl font-bold tracking-tight tabular-nums mt-1 break-words">
           {{ zakatService.selectedCurrency().symbol }} {{ formatCurrency(zakatService.zakatAmount()) }}
         </p>
-        <p class="text-xs text-emerald-100/90 mt-1">
+        <p class="text-xs text-emerald-100/90 mt-1.5 tabular-nums">
           @if (zakatService.isZakatDue()) {
-          Qualifies above Nisab · Net wealth {{ zakatService.selectedCurrency().symbol }} {{
-          formatCurrency(zakatService.netAssets()) }}
+          Qualifies above Nisab · Net wealth {{ zakatService.selectedCurrency().symbol }} {{ formatCurrency(zakatService.netAssets()) }}
           } @else {
-          Below Nisab · {{ zakatService.selectedCurrency().symbol }} {{ formatCurrency(amountToReachNisab()) }} to reach
-          threshold
+          Below Nisab · {{ zakatService.selectedCurrency().symbol }} {{ formatCurrency(amountToReachNisab()) }} to reach threshold
           }
         </p>
       </div>
@@ -85,11 +129,9 @@
 
         <div class="flex items-center justify-between gap-2 mt-2 text-[11px] text-emerald-100/90">
           <span>
-            @if (zakatService.liveSilverRates()) {
-            612.36g Silver · Live rate
-            } @else {
-            612.36g Silver · Standard rate
-            }
+            {{ nisabStandardLabel() }}
+            <span aria-hidden="true">·</span>
+            {{ zakatService.isLiveNisabActive() ? 'Live rate' : 'Standard rate' }}
           </span>
           <span class="font-semibold tabular-nums shrink-0">{{ nisabProgressPercent() }}% of Nisab</span>
         </div>
@@ -99,7 +141,7 @@
 
   <!-- Mobile Segmented Tab Switcher (< lg) -->
   <nav aria-label="Calculator sections"
-    class="lg:hidden grid grid-cols-3 gap-1 p-1 mb-4 rounded-xl bg-slate-100 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-700/70">
+    class="no-print lg:hidden grid grid-cols-3 gap-1 p-1 mb-4 rounded-xl bg-stone-100 dark:bg-slate-900/70 border border-stone-200/80 dark:border-slate-700/70">
     <button type="button" (click)="setActiveTab('assets')"
       class="min-h-[44px] px-2 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 whitespace-nowrap"
       [class.bg-white]="activeTab() === 'assets'"
@@ -107,7 +149,7 @@
       [class.text-emerald-700]="activeTab() === 'assets'"
       [class.dark:text-emerald-400]="activeTab() === 'assets'"
       [class.shadow-sm]="activeTab() === 'assets'"
-      [class.text-slate-600]="activeTab() !== 'assets'"
+      [class.text-stone-600]="activeTab() !== 'assets'"
       [class.dark:text-slate-400]="activeTab() !== 'assets'">
       <span>Assets</span>
       @if (enteredAssetsCount() > 0) {
@@ -122,7 +164,7 @@
       [class.text-rose-600]="activeTab() === 'liabilities'"
       [class.dark:text-rose-400]="activeTab() === 'liabilities'"
       [class.shadow-sm]="activeTab() === 'liabilities'"
-      [class.text-slate-600]="activeTab() !== 'liabilities'"
+      [class.text-stone-600]="activeTab() !== 'liabilities'"
       [class.dark:text-slate-400]="activeTab() !== 'liabilities'">
       <span>Liabilities</span>
       @if (enteredLiabilitiesCount() > 0) {
@@ -137,7 +179,7 @@
       [class.text-emerald-700]="activeTab() === 'summary'"
       [class.dark:text-emerald-400]="activeTab() === 'summary'"
       [class.shadow-sm]="activeTab() === 'summary'"
-      [class.text-slate-600]="activeTab() !== 'summary'"
+      [class.text-stone-600]="activeTab() !== 'summary'"
       [class.dark:text-slate-400]="activeTab() !== 'summary'">
       <span>Summary</span>
     </button>
@@ -145,108 +187,176 @@
 
   <!-- Main Responsive Content Grid -->
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
-    <!-- Left Column: Assets & Liabilities -->
+    <!-- Left Column: Grouped Assets & Liabilities -->
     <div class="lg:col-span-7 space-y-5 sm:space-y-6 min-w-0">
 
-      <!-- Assets Card -->
-      <section [class.hidden]="activeTab() !== 'assets'" class="lg:block bg-white dark:bg-slate-800/90 rounded-2xl shadow-sm border border-slate-200/80 dark:border-slate-700/80 overflow-hidden">
-        <div class="px-4 sm:px-6 py-4 border-b border-slate-100 dark:border-slate-700/70 flex items-center justify-between gap-3">
+      <!-- Grouped Assets Card -->
+      <section [class.hidden]="activeTab() !== 'assets'"
+        class="lg:block print:!block bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-stone-200/90 dark:border-slate-700/80 overflow-hidden">
+
+        <div class="px-4 sm:px-6 py-4 border-b border-stone-200/80 dark:border-slate-700/80 flex flex-wrap items-center justify-between gap-3">
           <div class="min-w-0">
-            <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">Assets</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              {{ enabledAssetsCount() }} of {{ zakatService.assetCategories().length }} categories included
+            <h2 class="text-lg sm:text-xl font-bold text-stone-900 dark:text-stone-100">Assets</h2>
+            <p class="text-xs text-stone-500 dark:text-slate-400 mt-0.5 tabular-nums">
+              {{ enabledAssetsCount() }} of {{ zakatService.assetCategories().length }} included
+              <span aria-hidden="true">·</span>
+              {{ enteredAssetsCount() }} entered
             </p>
           </div>
-          <div class="text-right shrink-0">
-            <span class="block text-[11px] text-slate-500 dark:text-slate-400">Subtotal</span>
-            <span class="text-base sm:text-lg font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
-              {{ zakatService.selectedCurrency().symbol }} {{ formatCurrency(zakatService.totalAssets()) }}
-            </span>
+
+          <div class="flex items-center gap-3 ml-auto">
+            <!-- All vs Entered Filter -->
+            <div role="group" aria-label="Filter asset categories"
+              class="no-print inline-flex items-center gap-1 p-1 rounded-lg bg-stone-100 dark:bg-slate-800 border border-stone-200/80 dark:border-slate-700">
+              <button type="button" (click)="setAssetFilter('all')"
+                [attr.aria-pressed]="assetFilter() === 'all'"
+                class="min-h-[36px] px-2.5 py-1 rounded-md text-xs font-semibold transition-colors whitespace-nowrap"
+                [class.bg-white]="assetFilter() === 'all'"
+                [class.dark:bg-slate-700]="assetFilter() === 'all'"
+                [class.text-stone-900]="assetFilter() === 'all'"
+                [class.dark:text-white]="assetFilter() === 'all'"
+                [class.shadow-sm]="assetFilter() === 'all'"
+                [class.text-stone-600]="assetFilter() !== 'all'"
+                [class.dark:text-slate-400]="assetFilter() !== 'all'">
+                All ({{ zakatService.assetCategories().length }})
+              </button>
+              <button type="button" (click)="setAssetFilter('entered')"
+                [attr.aria-pressed]="assetFilter() === 'entered'"
+                class="min-h-[36px] px-2.5 py-1 rounded-md text-xs font-semibold transition-colors whitespace-nowrap tabular-nums"
+                [class.bg-white]="assetFilter() === 'entered'"
+                [class.dark:bg-slate-700]="assetFilter() === 'entered'"
+                [class.text-emerald-700]="assetFilter() === 'entered'"
+                [class.dark:text-emerald-400]="assetFilter() === 'entered'"
+                [class.shadow-sm]="assetFilter() === 'entered'"
+                [class.text-stone-600]="assetFilter() !== 'entered'"
+                [class.dark:text-slate-400]="assetFilter() !== 'entered'">
+                Entered ({{ enteredAssetsCount() }})
+              </button>
+            </div>
+
+            <div class="text-right shrink-0">
+              <span class="block text-[11px] text-stone-500 dark:text-slate-400">Subtotal</span>
+              <span class="text-base sm:text-lg font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
+                {{ zakatService.selectedCurrency().symbol }} {{ formatCurrency(zakatService.totalAssets()) }}
+              </span>
+            </div>
           </div>
         </div>
 
-        <div class="divide-y divide-slate-100 dark:divide-slate-700/60">
-          @for (category of zakatService.assetCategories(); track category.id) {
-          <div class="p-4 sm:px-6 sm:py-4 transition-colors"
-            [class.bg-emerald-50/40]="category.enabled && category.amount > 0"
-            [class.dark:bg-emerald-950/20]="category.enabled && category.amount > 0"
-            [class.opacity-60]="!category.enabled">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <!-- Toggle + Category Title & Hint -->
-              <div class="flex items-start sm:items-center gap-2.5 flex-1 min-w-0">
-                <button type="button" role="switch" [attr.aria-checked]="category.enabled"
-                  [attr.aria-label]="'Include ' + category.name"
-                  (click)="onToggleAsset(category.id, category.enabled)"
-                  class="min-h-[44px] min-w-[44px] -my-2 -ml-1 flex items-center justify-center shrink-0 cursor-pointer focus:outline-none group">
-                  <span
-                    class="relative inline-flex h-6 w-11 items-center rounded-full border-2 border-transparent transition-colors duration-200 group-focus-visible:ring-2 group-focus-visible:ring-emerald-500 group-focus-visible:ring-offset-2 dark:group-focus-visible:ring-offset-slate-800"
-                    [class.bg-emerald-600]="category.enabled"
-                    [class.bg-slate-300]="!category.enabled"
-                    [class.dark:bg-slate-600]="!category.enabled">
+        @if (visibleAssetGroups().length === 0) {
+        <div class="p-8 sm:p-10 text-center space-y-3">
+          <p class="text-sm font-semibold text-stone-800 dark:text-stone-200">
+            No asset amounts entered yet
+          </p>
+          <p class="text-xs text-stone-500 dark:text-slate-400 max-w-sm mx-auto leading-relaxed">
+            Switch back to view all categories and enter your cash, precious metals, investments, or business assets.
+          </p>
+          <button type="button" (click)="setAssetFilter('all')"
+            class="min-h-[44px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition-colors">
+            Show All Categories
+          </button>
+        </div>
+        } @else {
+        <div>
+          @for (group of visibleAssetGroups(); track group.id) {
+          <div>
+            <!-- Group Section Divider Header -->
+            <div
+              class="px-4 sm:px-6 py-2.5 bg-stone-50 dark:bg-slate-800/70 border-y border-stone-200/70 dark:border-slate-700/70 first:border-t-0 flex items-center justify-between gap-2">
+              <h3 class="text-xs font-semibold text-stone-600 dark:text-slate-300">
+                {{ group.label }}
+              </h3>
+              <span class="text-xs font-semibold text-stone-600 dark:text-slate-300 tabular-nums">
+                {{ zakatService.selectedCurrency().symbol }} {{ formatCurrency(group.subtotal) }}
+              </span>
+            </div>
+
+            <div class="divide-y divide-stone-100 dark:divide-slate-800">
+              @for (category of group.items; track category.id) {
+              <div class="p-4 sm:px-6 sm:py-4 transition-colors"
+                [class.bg-emerald-50/45]="category.enabled && category.amount > 0"
+                [class.dark:bg-emerald-950/20]="category.enabled && category.amount > 0"
+                [class.opacity-60]="!category.enabled">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <!-- Toggle + Category Title & Hint -->
+                  <div class="flex items-start sm:items-center gap-2.5 flex-1 min-w-0">
+                    <button type="button" role="switch" [attr.aria-checked]="category.enabled"
+                      [attr.aria-label]="'Include ' + category.name"
+                      (click)="onToggleAsset(category.id, category.enabled)"
+                      class="no-print min-h-[44px] min-w-[44px] -my-2 -ml-1 flex items-center justify-center shrink-0 cursor-pointer focus:outline-none group">
+                      <span
+                        class="relative inline-flex h-6 w-11 items-center rounded-full border-2 border-transparent transition-colors duration-200 group-focus-visible:ring-2 group-focus-visible:ring-emerald-500 group-focus-visible:ring-offset-2 dark:group-focus-visible:ring-offset-slate-900"
+                        [class.bg-emerald-600]="category.enabled"
+                        [class.bg-stone-300]="!category.enabled"
+                        [class.dark:bg-slate-600]="!category.enabled">
+                        <span
+                          class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition duration-200"
+                          [class.translate-x-5]="category.enabled"
+                          [class.translate-x-0]="!category.enabled">
+                        </span>
+                      </span>
+                    </button>
+
+                    <label [for]="'asset-' + category.id" class="flex-1 min-w-0 cursor-pointer select-none">
+                      <span class="block text-sm font-semibold text-stone-900 dark:text-stone-100 leading-snug">
+                        {{ category.name }}
+                      </span>
+                      @if (getAssetHint(category.id)) {
+                      <span class="block text-xs text-stone-500 dark:text-slate-400 mt-0.5 leading-snug">
+                        {{ getAssetHint(category.id) }}
+                      </span>
+                      }
+                    </label>
+                  </div>
+
+                  <!-- Currency Input -->
+                  <div
+                    class="flex items-center w-full sm:w-48 shrink-0 min-h-[44px] rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50/70 dark:bg-slate-800/60 focus-within:bg-white dark:focus-within:bg-slate-900 focus-within:ring-2 focus-within:ring-emerald-500/40 focus-within:border-emerald-500 transition-colors overflow-hidden"
+                    [class.bg-stone-100]="!category.enabled"
+                    [class.dark:bg-slate-900/30]="!category.enabled">
                     <span
-                      class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition duration-200"
-                      [class.translate-x-5]="category.enabled"
-                      [class.translate-x-0]="!category.enabled">
+                      class="pl-3.5 pr-1.5 text-sm font-medium text-stone-400 dark:text-slate-400 select-none shrink-0 whitespace-nowrap">
+                      {{ zakatService.selectedCurrency().symbol }}
                     </span>
-                  </span>
-                </button>
-
-                <label [for]="'asset-' + category.id" class="flex-1 min-w-0 cursor-pointer select-none">
-                  <span class="block text-sm font-semibold text-slate-800 dark:text-slate-100 leading-snug">
-                    {{ category.name }}
-                  </span>
-                  @if (getAssetHint(category.id)) {
-                  <span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
-                    {{ getAssetHint(category.id) }}
-                  </span>
-                  }
-                </label>
+                    <input type="text" [id]="'asset-' + category.id"
+                      [appAmountFormat]="zakatService.selectedCurrencyCode()"
+                      [amountValue]="category.amount"
+                      (amountChange)="zakatService.updateAssetAmount(category.id, $event)"
+                      [disabled]="!category.enabled"
+                      placeholder="0.00" inputmode="decimal" autocomplete="off"
+                      class="flex-1 min-w-0 min-h-[44px] py-2.5 pr-2 text-right text-base sm:text-sm font-medium tabular-nums bg-transparent text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-slate-500 focus:outline-none disabled:text-stone-400"
+                      [class.pr-3.5]="!(category.enabled && category.amount > 0)">
+                    @if (category.enabled && category.amount > 0) {
+                    <button type="button" (click)="clearAsset(category.id)"
+                      [attr.aria-label]="'Clear ' + category.name"
+                      class="no-print min-h-[44px] min-w-[38px] flex items-center justify-center text-stone-400 hover:text-stone-700 dark:hover:text-slate-200 hover:bg-stone-200/60 dark:hover:bg-slate-700/70 transition-colors shrink-0">
+                      <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                    </button>
+                    }
+                  </div>
+                </div>
               </div>
-
-              <!-- Currency Input -->
-              <div
-                class="flex items-center w-full sm:w-48 shrink-0 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50/70 dark:bg-slate-900/50 focus-within:bg-white dark:focus-within:bg-slate-900 focus-within:ring-2 focus-within:ring-emerald-500/40 focus-within:border-emerald-500 transition-colors overflow-hidden"
-                [class.bg-slate-100]="!category.enabled"
-                [class.dark:bg-slate-900/30]="!category.enabled">
-                <span
-                  class="pl-3.5 pr-1.5 text-sm font-medium text-slate-400 dark:text-slate-400 select-none shrink-0 whitespace-nowrap">
-                  {{ zakatService.selectedCurrency().symbol }}
-                </span>
-                <input type="text" [id]="'asset-' + category.id"
-                  [appAmountFormat]="zakatService.selectedCurrencyCode()"
-                  [amountValue]="category.amount"
-                  (amountChange)="zakatService.updateAssetAmount(category.id, $event)"
-                  [disabled]="!category.enabled"
-                  placeholder="0.00" inputmode="decimal" autocomplete="off"
-                  class="flex-1 min-w-0 min-h-[44px] py-2.5 pr-2 text-right text-base sm:text-sm font-medium tabular-nums bg-transparent text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none disabled:text-slate-400"
-                  [class.pr-3.5]="!(category.enabled && category.amount > 0)">
-                @if (category.enabled && category.amount > 0) {
-                <button type="button" (click)="clearAsset(category.id)"
-                  [attr.aria-label]="'Clear ' + category.name"
-                  class="min-h-[44px] min-w-[38px] flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-700/70 transition-colors shrink-0">
-                  <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
-                }
-              </div>
+              }
             </div>
           </div>
           }
         </div>
+        }
 
         <!-- Assets Footer & Mobile Next Step -->
         <div
-          class="px-4 sm:px-6 py-4 bg-slate-50/80 dark:bg-slate-900/40 border-t border-slate-200/70 dark:border-slate-700/70 flex flex-col gap-3">
+          class="px-4 sm:px-6 py-4 bg-stone-50/90 dark:bg-slate-800/50 border-t border-stone-200/70 dark:border-slate-700/70 flex flex-col gap-3">
           <div class="flex items-center justify-between text-base font-bold">
-            <span class="text-slate-700 dark:text-slate-200">Total Zakatable Assets</span>
-            <span class="text-emerald-600 dark:text-emerald-400 tabular-nums">
+            <span class="text-stone-700 dark:text-slate-200">Total Zakatable Assets</span>
+            <span class="text-emerald-700 dark:text-emerald-400 tabular-nums">
               {{ zakatService.selectedCurrency().symbol }} {{ formatCurrency(zakatService.totalAssets()) }}
             </span>
           </div>
 
           <button type="button" (click)="setActiveTab('liabilities')"
-            class="lg:hidden w-full min-h-[44px] px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white text-sm font-semibold rounded-xl transition-all flex items-center justify-center gap-2">
+            class="no-print lg:hidden w-full min-h-[44px] px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white text-sm font-semibold rounded-xl transition-all flex items-center justify-center gap-2">
             <span>Next: Deduct Liabilities</span>
             <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
@@ -256,41 +366,42 @@
       </section>
 
       <!-- Liabilities Card -->
-      <section [class.hidden]="activeTab() !== 'liabilities'" class="lg:block bg-white dark:bg-slate-800/90 rounded-2xl shadow-sm border border-slate-200/80 dark:border-slate-700/80 overflow-hidden">
-        <div class="px-4 sm:px-6 py-4 border-b border-slate-100 dark:border-slate-700/70 flex items-center justify-between gap-3">
+      <section [class.hidden]="activeTab() !== 'liabilities'"
+        class="lg:block print:!block bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-stone-200/90 dark:border-slate-700/80 overflow-hidden">
+        <div class="px-4 sm:px-6 py-4 border-b border-stone-200/80 dark:border-slate-700/80 flex items-center justify-between gap-3">
           <div class="min-w-0">
-            <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">Liabilities</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Deduct immediate debts & bills due now
+            <h2 class="text-lg sm:text-xl font-bold text-stone-900 dark:text-stone-100">Liabilities</h2>
+            <p class="text-xs text-stone-500 dark:text-slate-400 mt-0.5">
+              Deduct immediate debts &amp; bills due now
             </p>
           </div>
           <div class="text-right shrink-0">
-            <span class="block text-[11px] text-slate-500 dark:text-slate-400">Subtotal</span>
+            <span class="block text-[11px] text-stone-500 dark:text-slate-400">Subtotal</span>
             <span class="text-base sm:text-lg font-bold text-rose-600 dark:text-rose-400 tabular-nums">
               {{ zakatService.selectedCurrency().symbol }} {{ formatCurrency(zakatService.totalLiabilities()) }}
             </span>
           </div>
         </div>
 
-        <div class="divide-y divide-slate-100 dark:divide-slate-700/60">
+        <div class="divide-y divide-stone-100 dark:divide-slate-800">
           @for (field of liabilityFields; track field.key) {
           <div class="p-4 sm:px-6 sm:py-4 transition-colors"
             [class.bg-rose-50/40]="zakatService.liabilities()[field.key] > 0"
             [class.dark:bg-rose-950/15]="zakatService.liabilities()[field.key] > 0">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <label [for]="field.id" class="flex-1 min-w-0 cursor-pointer">
-                <span class="block text-sm font-semibold text-slate-800 dark:text-slate-100 leading-snug">
+                <span class="block text-sm font-semibold text-stone-900 dark:text-stone-100 leading-snug">
                   {{ field.label }}
                 </span>
-                <span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
+                <span class="block text-xs text-stone-500 dark:text-slate-400 mt-0.5 leading-snug">
                   {{ field.hint }}
                 </span>
               </label>
 
               <div
-                class="flex items-center w-full sm:w-48 shrink-0 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50/70 dark:bg-slate-900/50 focus-within:bg-white dark:focus-within:bg-slate-900 focus-within:ring-2 focus-within:ring-rose-500/40 focus-within:border-rose-500 transition-colors overflow-hidden">
+                class="flex items-center w-full sm:w-48 shrink-0 min-h-[44px] rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50/70 dark:bg-slate-800/60 focus-within:bg-white dark:focus-within:bg-slate-900 focus-within:ring-2 focus-within:ring-rose-500/40 focus-within:border-rose-500 transition-colors overflow-hidden">
                 <span
-                  class="pl-3.5 pr-1.5 text-sm font-medium text-slate-400 dark:text-slate-400 select-none shrink-0 whitespace-nowrap">
+                  class="pl-3.5 pr-1.5 text-sm font-medium text-stone-400 dark:text-slate-400 select-none shrink-0 whitespace-nowrap">
                   {{ zakatService.selectedCurrency().symbol }}
                 </span>
                 <input type="text" [id]="field.id"
@@ -298,12 +409,12 @@
                   [amountValue]="zakatService.liabilities()[field.key]"
                   (amountChange)="onLiabilityChange(field.key, $event)"
                   placeholder="0.00" inputmode="decimal" autocomplete="off"
-                  class="flex-1 min-w-0 min-h-[44px] py-2.5 pr-2 text-right text-base sm:text-sm font-medium tabular-nums bg-transparent text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none"
+                  class="flex-1 min-w-0 min-h-[44px] py-2.5 pr-2 text-right text-base sm:text-sm font-medium tabular-nums bg-transparent text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-slate-500 focus:outline-none"
                   [class.pr-3.5]="!(zakatService.liabilities()[field.key] > 0)">
                 @if (zakatService.liabilities()[field.key] > 0) {
                 <button type="button" (click)="clearLiability(field.key)"
                   [attr.aria-label]="'Clear ' + field.label"
-                  class="min-h-[44px] min-w-[38px] flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-700/70 transition-colors shrink-0">
+                  class="no-print min-h-[44px] min-w-[38px] flex items-center justify-center text-stone-400 hover:text-stone-700 dark:hover:text-slate-200 hover:bg-stone-200/60 dark:hover:bg-slate-700/70 transition-colors shrink-0">
                   <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                   </svg>
@@ -317,17 +428,17 @@
 
         <!-- Liabilities Footer & Mobile Step Actions -->
         <div
-          class="px-4 sm:px-6 py-4 bg-slate-50/80 dark:bg-slate-900/40 border-t border-slate-200/70 dark:border-slate-700/70 flex flex-col gap-3">
+          class="px-4 sm:px-6 py-4 bg-stone-50/90 dark:bg-slate-800/50 border-t border-stone-200/70 dark:border-slate-700/70 flex flex-col gap-3">
           <div class="flex items-center justify-between text-base font-bold">
-            <span class="text-slate-700 dark:text-slate-200">Total Liabilities</span>
+            <span class="text-stone-700 dark:text-slate-200">Total Liabilities</span>
             <span class="text-rose-600 dark:text-rose-400 tabular-nums">
               {{ zakatService.selectedCurrency().symbol }} {{ formatCurrency(zakatService.totalLiabilities()) }}
             </span>
           </div>
 
-          <div class="lg:hidden grid grid-cols-2 gap-2.5">
+          <div class="no-print lg:hidden grid grid-cols-2 gap-2.5">
             <button type="button" (click)="setActiveTab('assets')"
-              class="min-h-[44px] px-3 py-2.5 bg-slate-200/80 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-sm font-semibold rounded-xl transition-colors flex items-center justify-center gap-1.5">
+              class="min-h-[44px] px-3 py-2.5 bg-stone-200/80 dark:bg-slate-700 hover:bg-stone-200 dark:hover:bg-slate-600 text-stone-700 dark:text-slate-200 text-sm font-semibold rounded-xl transition-colors flex items-center justify-center gap-1.5">
               <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
               </svg>
@@ -345,43 +456,76 @@
       </section>
     </div>
 
-    <!-- Right Column: Summary & Actions -->
-    <aside [class.hidden]="activeTab() !== 'summary'" class="lg:block lg:col-span-5 min-w-0">
+    <!-- Right Column: Summary, Wealth Breakdown, Contributions & Export -->
+    <aside [class.hidden]="activeTab() !== 'summary'" class="lg:block print:!block lg:col-span-5 min-w-0">
       <div
-        class="bg-white dark:bg-slate-800/90 rounded-2xl shadow-sm border border-slate-200/80 dark:border-slate-700/80 p-4 sm:p-6 lg:sticky lg:top-6 space-y-5">
+        class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-stone-200/90 dark:border-slate-700/80 p-4 sm:p-6 lg:sticky lg:top-6 space-y-5">
         <div class="flex items-center justify-between">
-          <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">Calculation Summary</h2>
-          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">
+          <h2 class="text-lg sm:text-xl font-bold text-stone-900 dark:text-stone-100">Calculation Summary</h2>
+          <span class="text-xs font-medium text-stone-500 dark:text-slate-400">
             {{ zakatService.selectedCurrency().code }}
           </span>
         </div>
 
+        <!-- Wealth Breakdown Bar & Legend -->
+        @if (zakatService.totalAssets() > 0) {
+        <div class="pb-4 border-b border-stone-200/80 dark:border-slate-800 space-y-2.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-medium text-stone-600 dark:text-slate-300">Asset Composition</span>
+            <span class="text-stone-500 dark:text-slate-400 tabular-nums">{{ enteredAssetsCount() }} active</span>
+          </div>
+
+          <div class="w-full h-2.5 bg-stone-100 dark:bg-slate-800 rounded-full overflow-hidden flex gap-0.5" role="img"
+            aria-label="Proportional asset breakdown across wealth groups">
+            @for (item of wealthBreakdown(); track item.id) {
+              @if (item.percent > 0) {
+              <div class="h-full transition-all duration-300" [class]="item.barClass" [style.width.%]="item.percent"></div>
+              }
+            }
+          </div>
+
+          <div class="space-y-1.5 pt-1">
+            @for (item of wealthBreakdown(); track item.id) {
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2 h-2 rounded-full shrink-0" [class]="item.dotClass"></span>
+                <span class="text-stone-600 dark:text-slate-300 truncate">{{ item.label }}</span>
+              </div>
+              <span class="font-medium text-stone-800 dark:text-slate-200 tabular-nums whitespace-nowrap shrink-0">
+                {{ item.percent }}% · {{ zakatService.selectedCurrency().symbol }} {{ formatCurrency(item.amount) }}
+              </span>
+            </div>
+            }
+          </div>
+        </div>
+        }
+
         <!-- Clean Financial Breakdown Ledger -->
         <dl class="space-y-3 text-sm">
           <div class="flex items-center justify-between gap-3">
-            <dt class="text-slate-600 dark:text-slate-400">Total Assets</dt>
+            <dt class="text-stone-600 dark:text-slate-400">Total Assets</dt>
             <dd class="font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums whitespace-nowrap shrink-0">
               {{ zakatService.selectedCurrency().symbol }} {{ formatCurrency(zakatService.totalAssets()) }}
             </dd>
           </div>
 
           <div class="flex items-center justify-between gap-3">
-            <dt class="text-slate-600 dark:text-slate-400">Less: Liabilities</dt>
+            <dt class="text-stone-600 dark:text-slate-400">Less: Liabilities</dt>
             <dd class="font-semibold text-rose-600 dark:text-rose-400 tabular-nums whitespace-nowrap shrink-0">
               − {{ zakatService.selectedCurrency().symbol }} {{ formatCurrency(zakatService.totalLiabilities()) }}
             </dd>
           </div>
 
-          <div class="pt-3 border-t border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3">
-            <dt class="font-semibold text-slate-900 dark:text-white">Net Zakatable Wealth</dt>
-            <dd class="text-base font-bold text-slate-900 dark:text-white tabular-nums whitespace-nowrap shrink-0">
+          <div class="pt-3 border-t border-stone-200 dark:border-slate-700 flex items-center justify-between gap-3">
+            <dt class="font-semibold text-stone-900 dark:text-white">Net Zakatable Wealth</dt>
+            <dd class="text-base font-bold text-stone-900 dark:text-white tabular-nums whitespace-nowrap shrink-0">
               {{ zakatService.selectedCurrency().symbol }} {{ formatCurrency(zakatService.netAssets()) }}
             </dd>
           </div>
 
           <div class="flex items-center justify-between gap-3 text-xs">
-            <dt class="text-slate-500 dark:text-slate-400">Nisab Threshold (Silver)</dt>
-            <dd class="font-medium text-slate-600 dark:text-slate-300 tabular-nums whitespace-nowrap shrink-0">
+            <dt class="text-stone-500 dark:text-slate-400">Nisab Threshold ({{ nisabStandardLabel() }})</dt>
+            <dd class="font-medium text-stone-600 dark:text-slate-300 tabular-nums whitespace-nowrap shrink-0">
               {{ zakatService.selectedCurrency().symbol }} {{ formatCurrency(zakatService.nisabAmount()) }}
             </dd>
           </div>
@@ -401,25 +545,53 @@
         </div>
         } @else {
         <div
-          class="p-5 bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-200/80 dark:border-slate-700 text-center">
-          <p class="text-sm font-semibold text-slate-800 dark:text-slate-200">Zakat Not Due</p>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-            Your net zakatable wealth is currently below the Nisab threshold by
-            <span class="font-semibold text-slate-700 dark:text-slate-200 tabular-nums">
+          class="p-5 bg-stone-50 dark:bg-slate-800/60 rounded-xl border border-stone-200/80 dark:border-slate-700 text-center">
+          <p class="text-sm font-semibold text-stone-800 dark:text-slate-200">Zakat Not Due</p>
+          <p class="text-xs text-stone-500 dark:text-slate-400 mt-1 leading-relaxed">
+            Your net zakatable wealth is currently below the {{ nisabStandardLabel() }} threshold by
+            <span class="font-semibold text-stone-700 dark:text-slate-200 tabular-nums">
               {{ zakatService.selectedCurrency().symbol }} {{ formatCurrency(amountToReachNisab()) }}
             </span>.
           </p>
         </div>
         }
 
-        <!-- Action Buttons -->
-        <div class="space-y-2.5 pt-1">
+        <!-- Live Contribution Balance Preview (Signed-In Users) -->
+        @if (authService.isAuthenticated()) {
+          @if (zakatService.contributionSummary(); as summary) {
+          <div class="p-4 rounded-xl bg-stone-50 dark:bg-slate-800/60 border border-stone-200/80 dark:border-slate-700 space-y-2.5">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="font-semibold text-stone-800 dark:text-slate-200">Contribution Balance</span>
+              <span class="font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">
+                {{ contributionProgressPercent() }}% paid
+              </span>
+            </div>
+
+            <div class="w-full h-2 bg-stone-200 dark:bg-slate-700 rounded-full overflow-hidden">
+              <div class="h-full bg-emerald-600 dark:bg-emerald-500 rounded-full transition-all duration-300"
+                [style.width.%]="contributionProgressPercent()"></div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 text-xs pt-0.5 tabular-nums">
+              <span class="text-stone-600 dark:text-slate-400">
+                Paid: <strong class="text-emerald-700 dark:text-emerald-400">{{ zakatService.selectedCurrency().symbol }} {{ formatCurrency(summary.total_contributed) }}</strong>
+              </span>
+              <span class="text-stone-600 dark:text-slate-400">
+                {{ summary.remaining_balance > 0 ? 'Remaining:' : 'Overpaid:' }}
+                <strong class="text-stone-900 dark:text-white">{{ zakatService.selectedCurrency().symbol }} {{ formatCurrency(summary.remaining_balance > 0 ? summary.remaining_balance : -summary.remaining_balance) }}</strong>
+              </span>
+            </div>
+          </div>
+          }
+        }
+
+        <!-- Primary & Report Actions -->
+        <div class="no-print space-y-2.5 pt-1">
           @if (authService.isAuthenticated()) {
           <button type="button" (click)="save()" [disabled]="isSaving()"
             class="w-full min-h-[48px] px-4 py-3 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white text-sm font-semibold rounded-xl transition-all flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed shadow-sm">
             @if (isSaving()) {
-            <svg class="animate-spin size-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none"
-              viewBox="0 0 24 24" aria-hidden="true">
+            <svg class="animate-spin size-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
               <path class="opacity-75" fill="currentColor"
                 d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
@@ -428,17 +600,15 @@
             <span>Saving...</span>
             } @else {
             <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M5 13l4 4L19 7" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
             </svg>
             <span>Save Calculation</span>
             }
           </button>
 
           <a [routerLink]="'/calculator/contributions'"
-            class="w-full min-h-[48px] px-4 py-3 bg-slate-900 hover:bg-slate-800 dark:bg-slate-700 dark:hover:bg-slate-600 text-white text-sm font-semibold rounded-xl transition-colors flex items-center justify-center gap-2">
-            <svg xmlns="http://www.w3.org/2000/svg" class="size-4" fill="none" viewBox="0 0 24 24"
-              stroke="currentColor" aria-hidden="true">
+            class="w-full min-h-[48px] px-4 py-3 bg-stone-900 hover:bg-stone-800 dark:bg-slate-700 dark:hover:bg-slate-600 text-white text-sm font-semibold rounded-xl transition-colors flex items-center justify-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                 d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
             </svg>
@@ -446,11 +616,31 @@
           </a>
           }
 
+          <!-- Copy & Print Summary Report Controls -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" (click)="copySummaryReport()"
+              class="min-h-[44px] px-3 py-2.5 bg-stone-100 hover:bg-stone-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-stone-700 dark:text-slate-200 text-xs sm:text-sm font-semibold rounded-xl transition-colors inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
+              <svg class="size-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              <span>Copy Summary</span>
+            </button>
+
+            <button type="button" (click)="printReport()"
+              class="min-h-[44px] px-3 py-2.5 bg-stone-100 hover:bg-stone-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-stone-700 dark:text-slate-200 text-xs sm:text-sm font-semibold rounded-xl transition-colors inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
+              <svg class="size-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+              </svg>
+              <span>Print Report</span>
+            </button>
+          </div>
+
           <button type="button" (click)="openResetPopup()" [disabled]="isResetting()"
-            class="w-full min-h-[44px] px-4 py-2.5 bg-transparent hover:bg-rose-50 dark:hover:bg-rose-950/30 border border-slate-200 dark:border-slate-700 hover:border-rose-200 dark:hover:border-rose-800 text-slate-700 dark:text-slate-300 hover:text-rose-700 dark:hover:text-rose-300 text-sm font-medium rounded-xl transition-colors flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed">
+            class="w-full min-h-[44px] px-4 py-2.5 bg-transparent hover:bg-rose-50 dark:hover:bg-rose-950/30 border border-stone-200 dark:border-slate-700 hover:border-rose-200 dark:hover:border-rose-800 text-stone-700 dark:text-slate-300 hover:text-rose-700 dark:hover:text-rose-300 text-sm font-medium rounded-xl transition-colors flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed">
             @if (isResetting()) {
-            <svg class="animate-spin size-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-              aria-hidden="true">
+            <svg class="animate-spin size-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
               <path class="opacity-75" fill="currentColor"
                 d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
@@ -471,31 +661,31 @@
             <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
             </svg>
-            <span>Edit Assets & Liabilities</span>
+            <span>Edit Assets &amp; Liabilities</span>
           </button>
         </div>
 
         <!-- Collapsible About Zakat Info -->
-        <div class="rounded-xl bg-slate-50 dark:bg-slate-900/40 border border-slate-200/70 dark:border-slate-700/70">
+        <div class="no-print rounded-xl bg-stone-50 dark:bg-slate-800/60 border border-stone-200/70 dark:border-slate-700/70">
           <button type="button" (click)="toggleZakatGuide()" [attr.aria-expanded]="showZakatGuide()"
-            class="w-full min-h-[44px] px-4 py-3 flex items-center justify-between text-left text-xs font-semibold text-slate-700 dark:text-slate-200">
-            <span>How Zakat & Nisab work</span>
-            <svg class="size-4 text-slate-400 transition-transform duration-200"
+            class="w-full min-h-[44px] px-4 py-3 flex items-center justify-between text-left text-xs font-semibold text-stone-700 dark:text-slate-200">
+            <span>How Zakat &amp; Nisab work</span>
+            <svg class="size-4 text-stone-400 transition-transform duration-200"
               [class.rotate-180]="showZakatGuide()" fill="none" viewBox="0 0 24 24" stroke="currentColor"
               aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
             </svg>
           </button>
           @if (showZakatGuide()) {
-          <div class="px-4 pb-3.5 text-xs text-slate-600 dark:text-slate-400 leading-relaxed space-y-2 border-t border-slate-200/60 dark:border-slate-700/60 pt-3">
+          <div class="px-4 pb-3.5 text-xs text-stone-600 dark:text-slate-400 leading-relaxed space-y-2 border-t border-stone-200/60 dark:border-slate-700/60 pt-3">
             <p>
               Zakat is obligatory when your net zakatable wealth meets or exceeds the Nisab threshold and has been held
               for one complete lunar year (Hawl).
             </p>
             <p>
-              The standard rate is <span class="font-semibold text-slate-800 dark:text-slate-200">2.5%</span> of your
-              net zakatable assets (total qualifying assets minus immediate liabilities). This calculator uses the
-              612.36g silver Nisab standard as a cautious baseline.
+              The standard rate is <span class="font-semibold text-stone-800 dark:text-slate-200">2.5%</span> of net
+              zakatable wealth. Switch above between the cautious <span class="font-semibold text-stone-800 dark:text-slate-200">612.36g Silver</span>
+              Nisab and the <span class="font-semibold text-stone-800 dark:text-slate-200">87.48g Gold</span> Nisab.
             </p>
           </div>
           }
@@ -505,7 +695,7 @@
   </div>
 </div>
 
-<app-calculator-tool></app-calculator-tool>
+<app-calculator-tool class="no-print"></app-calculator-tool>
 
 <!-- Reset Confirmation Popup -->
 <app-popup #resetPopup [title]="'Confirm Reset'" [showActions]="true" (closed)="cancelReset()">

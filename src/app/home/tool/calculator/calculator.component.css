@@ -1,0 +1,12 @@
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  :host {
+    box-shadow: none !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    padding: 0 !important;
+  }
+}

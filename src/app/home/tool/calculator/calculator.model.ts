@@ -5,11 +5,14 @@ export interface AssetCategory {
     enabled: boolean;
 }
 
+export type NisabStandard = 'silver' | 'gold';
+
 export interface Currency {
     code: string;
     symbol: string;
     name: string;
     nisabDefault: number;
+    goldNisabDefault: number;
 }
 
 export interface Liabilities {
