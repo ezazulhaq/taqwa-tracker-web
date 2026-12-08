@@ -1,3 +1,4 @@
+<div class="relative isolate">
 <!-- Animated Atmospheric Sky Background -->
 <div class="fixed inset-0 -z-10 pointer-events-none overflow-hidden select-none">
   <!-- 1. Phase Sky Gradients -->
@@ -529,11 +530,12 @@
     </section>
   </div>
 </div>
+</div>
 
 <!-- Accessible Rakat Modal -->
 @if (prayerName() && prayerName() !== 'sunrise') {
 <div (click)="closeRakatModal()"
-  class="fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+  class="fixed inset-0 z-[70] bg-slate-950/55 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
   <app-rakat class="w-full sm:w-auto flex justify-center" [name]="prayerName()" (resetName)="closeRakatModal()">
   </app-rakat>
 </div>

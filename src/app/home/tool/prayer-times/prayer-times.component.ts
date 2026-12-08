@@ -79,7 +79,7 @@ const SKY_STARS: readonly SkyStar[] = [
   styleUrl: './prayer-times.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    class: 'app-bg !bg-transparent dark:!bg-transparent relative isolate overflow-hidden'
+    class: 'app-bg !bg-transparent dark:!bg-transparent relative overflow-hidden'
   }
 })
 export class PrayerTimesComponent implements OnInit {
