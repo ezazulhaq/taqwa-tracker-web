@@ -20,6 +20,58 @@ interface NextPrayerHero {
   readonly isTomorrow: boolean;
 }
 
+interface SkyStar {
+  readonly id: number;
+  readonly cx: number;
+  readonly cy: number;
+  readonly r: number;
+  readonly fill: string;
+  readonly group: 1 | 2 | 3 | 4;
+}
+
+const SKY_STARS: readonly SkyStar[] = [
+  { id: 1, cx: 6.4, cy: 8.2, r: 1.5, fill: '#FFFFFF', group: 1 },
+  { id: 2, cx: 13.8, cy: 19.4, r: 0.9, fill: '#E0F2FE', group: 2 },
+  { id: 3, cx: 21.2, cy: 6.5, r: 1.8, fill: '#FEF3C7', group: 3 },
+  { id: 4, cx: 27.6, cy: 27.1, r: 1.0, fill: '#FFFFFF', group: 4 },
+  { id: 5, cx: 34.9, cy: 12.8, r: 1.3, fill: '#E0F2FE', group: 1 },
+  { id: 6, cx: 42.1, cy: 22.3, r: 0.8, fill: '#FFFFFF', group: 2 },
+  { id: 7, cx: 48.7, cy: 5.9, r: 1.6, fill: '#FEF3C7', group: 3 },
+  { id: 8, cx: 56.3, cy: 17.6, r: 1.1, fill: '#FFFFFF', group: 4 },
+  { id: 9, cx: 63.5, cy: 9.4, r: 1.9, fill: '#E0F2FE', group: 1 },
+  { id: 10, cx: 71.2, cy: 24.8, r: 0.9, fill: '#FFFFFF', group: 2 },
+  { id: 11, cx: 78.4, cy: 7.3, r: 1.4, fill: '#FEF3C7', group: 3 },
+  { id: 12, cx: 86.1, cy: 18.2, r: 1.2, fill: '#FFFFFF', group: 4 },
+  { id: 13, cx: 93.4, cy: 11.1, r: 1.7, fill: '#E0F2FE', group: 1 },
+  { id: 14, cx: 9.7, cy: 33.6, r: 1.1, fill: '#FFFFFF', group: 2 },
+  { id: 15, cx: 18.3, cy: 41.2, r: 1.5, fill: '#FEF3C7', group: 3 },
+  { id: 16, cx: 24.8, cy: 52.4, r: 0.8, fill: '#FFFFFF', group: 4 },
+  { id: 17, cx: 31.5, cy: 36.7, r: 1.2, fill: '#E0F2FE', group: 1 },
+  { id: 18, cx: 39.2, cy: 48.9, r: 1.0, fill: '#FFFFFF', group: 2 },
+  { id: 19, cx: 45.6, cy: 31.4, r: 1.7, fill: '#FFFFFF', group: 3 },
+  { id: 20, cx: 53.1, cy: 43.8, r: 0.9, fill: '#E0F2FE', group: 4 },
+  { id: 21, cx: 60.8, cy: 35.2, r: 1.4, fill: '#FEF3C7', group: 1 },
+  { id: 22, cx: 67.9, cy: 50.6, r: 1.1, fill: '#FFFFFF', group: 2 },
+  { id: 23, cx: 74.3, cy: 39.1, r: 1.6, fill: '#E0F2FE', group: 3 },
+  { id: 24, cx: 82.6, cy: 46.4, r: 0.9, fill: '#FFFFFF', group: 4 },
+  { id: 25, cx: 89.8, cy: 32.9, r: 1.3, fill: '#FEF3C7', group: 1 },
+  { id: 26, cx: 96.1, cy: 44.5, r: 1.0, fill: '#FFFFFF', group: 2 },
+  { id: 27, cx: 4.2, cy: 57.8, r: 1.2, fill: '#E0F2FE', group: 3 },
+  { id: 28, cx: 15.1, cy: 64.2, r: 0.8, fill: '#FFFFFF', group: 4 },
+  { id: 29, cx: 29.4, cy: 61.5, r: 1.3, fill: '#FFFFFF', group: 1 },
+  { id: 30, cx: 41.8, cy: 66.9, r: 0.9, fill: '#FEF3C7', group: 2 },
+  { id: 31, cx: 54.7, cy: 59.3, r: 1.2, fill: '#E0F2FE', group: 3 },
+  { id: 32, cx: 69.1, cy: 65.1, r: 0.8, fill: '#FFFFFF', group: 4 },
+  { id: 33, cx: 84.3, cy: 60.7, r: 1.4, fill: '#FFFFFF', group: 1 },
+  { id: 34, cx: 91.7, cy: 67.8, r: 0.9, fill: '#E0F2FE', group: 2 },
+  { id: 35, cx: 11.4, cy: 13.7, r: 0.7, fill: '#FFFFFF', group: 3 },
+  { id: 36, cx: 36.8, cy: 21.5, r: 0.7, fill: '#E0F2FE', group: 4 },
+  { id: 37, cx: 58.9, cy: 26.8, r: 0.8, fill: '#FFFFFF', group: 1 },
+  { id: 38, cx: 79.6, cy: 14.9, r: 0.7, fill: '#FEF3C7', group: 2 },
+  { id: 39, cx: 22.7, cy: 31.1, r: 0.8, fill: '#FFFFFF', group: 3 },
+  { id: 40, cx: 65.2, cy: 19.7, r: 0.7, fill: '#E0F2FE', group: 4 }
+];
+
 @Component({
   selector: 'app-prayer-times',
   imports: [DatePipe, RouterLink, CalendarComponent, RakatComponent],
@@ -43,6 +95,11 @@ export class PrayerTimesComponent implements OnInit {
   readonly haveLocationAccess = signal<boolean>(true);
   readonly prayerName = signal<string>('');
   readonly currentTime = signal<Date>(new Date());
+
+  readonly skyStarsGroup1 = SKY_STARS.filter(star => star.group === 1);
+  readonly skyStarsGroup2 = SKY_STARS.filter(star => star.group === 2);
+  readonly skyStarsGroup3 = SKY_STARS.filter(star => star.group === 3);
+  readonly skyStarsGroup4 = SKY_STARS.filter(star => star.group === 4);
 
   private readonly todayPrayerTimes = signal<NamazTimes | null>(null);
   private readonly tomorrowPrayerTimes = signal<NamazTimes | null>(null);
@@ -178,6 +235,25 @@ export class PrayerTimesComponent implements OnInit {
     return {
       sun: { x: sunX, y: sunY, opacity: sunOpacity },
       moon: { x: moonX, y: moonY, opacity: moonOpacity }
+    };
+  });
+
+  readonly horizonGlow = computed(() => {
+    const o = this.opacities();
+    const pos = this.celestialPositions();
+    const dawnStrength = Math.min(1, o.dawn * 1.15);
+    const sunsetStrength = Math.min(1, o.sunset * 1.15);
+    const sunX = Number.isFinite(pos.sun.x) ? Math.max(10, Math.min(90, pos.sun.x)) : 50;
+
+    return {
+      dawn: dawnStrength,
+      sunset: sunsetStrength,
+      warmth: Math.max(dawnStrength, sunsetStrength),
+      bloomX: sunX,
+      starVisibility: Math.min(1, o.night + o.dawn * 0.35 + o.sunset * 0.2),
+      birdVisibility: Math.min(1, o.day + o.dawn * 0.35 + o.sunset * 0.25),
+      cloudOpacity: o.night > 0.85 ? 0.2 : Math.max(0.22, 0.9 - o.night * 0.68),
+      mistOpacity: Math.min(0.9, 0.32 + dawnStrength * 0.45 + sunsetStrength * 0.45 + o.night * 0.15)
     };
   });
 
