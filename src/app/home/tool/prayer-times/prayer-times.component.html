@@ -354,8 +354,10 @@
             </button>
 
             @if (isCalendarVisible()) {
-            <app-calendar class="absolute top-14 left-1/2 -translate-x-1/2 z-40 shadow-2xl"
-              (dateSelected)="onDateSelected($event)"></app-calendar>
+            <app-calendar class="absolute top-14 left-1/2 -translate-x-1/2 z-40"
+              [selected]="selectedDate()"
+              (dateSelected)="onDateSelected($event)"
+              (closed)="isCalendarVisible.set(false)"></app-calendar>
             }
           </div>
 
