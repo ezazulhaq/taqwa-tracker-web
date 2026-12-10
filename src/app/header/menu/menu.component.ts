@@ -4,6 +4,7 @@ import { HeaderService } from '../header.service';
 import { AuthService } from '../../service/auth.service';
 import { version } from '../../../../package.json'
 import { TitleCasePipe } from '@angular/common';
+import { OnboardingTourService } from '../../service/onboarding-tour.service';
 
 @Component({
   selector: 'app-menu',
@@ -19,6 +20,7 @@ export class MenuComponent {
 
   headerService = inject(HeaderService);
   authService = inject(AuthService);
+  private readonly onboardingTour = inject(OnboardingTourService);
 
   userName = linkedSignal(
     () => this.authService.isAuthenticated()
@@ -40,6 +42,10 @@ export class MenuComponent {
 
   onMenuItemClick() {
     this.headerService.closeMenu();
+  }
+
+  onReplayTour() {
+    this.onboardingTour.replayFromAnywhere();
   }
 
   onLogOut() {

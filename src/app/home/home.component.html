@@ -1,29 +1,44 @@
-<app-title [title]="'The Taqwa Tracker'" [subTitle]="'All-in-One Islamic Companion'"></app-title>
+<header class="w-full max-w-6xl mx-auto px-4 md:px-8 pt-6 pb-4 flex items-center justify-between gap-4">
+    <div class="text-left min-w-0">
+        <h1 class="text-2xl sm:text-3xl font-bold text-stone-900 dark:text-stone-100 font-app-serif tracking-tight truncate">
+            The Taqwa Tracker
+        </h1>
+        <p class="text-sm sm:text-base font-light text-slate-600 dark:text-slate-400 truncate mt-0.5">
+            All-in-One Islamic Companion
+        </p>
+    </div>
+
+    <button type="button" (click)="startGuidedTour()" aria-label="Start guided tour"
+        class="min-h-[44px] px-3.5 rounded-xl bg-stone-100 dark:bg-slate-900 border border-stone-200 dark:border-slate-700 hover:border-emerald-500 dark:hover:border-emerald-500 text-stone-700 dark:text-slate-200 hover:text-emerald-700 dark:hover:text-emerald-400 inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40">
+        <svg class="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" stroke-width="2"
+            viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 8v4m0-7h.01" />
+        </svg>
+        <span>Tour</span>
+    </button>
+</header>
 
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 px-4 md:px-8 mb-4 w-full max-w-6xl mx-auto items-stretch">
     <!-- Prayer times can span 2 columns on tablet/desktop, 1 on mobile -->
-    <div class="col-span-1 md:col-span-2 lg:col-span-2 flex flex-col min-w-0">
+    <div id="tour-prayer-times" class="col-span-1 md:col-span-2 lg:col-span-2 flex flex-col min-w-0">
         <app-prayer-times-widget class="flex-1 flex flex-col" />
     </div>
 
     <!-- Recommended apps spans 1 column -->
-    <div class="col-span-1 md:col-span-2 lg:col-span-1 flex flex-col min-w-0">
+    <div id="tour-recommended-apps" class="col-span-1 md:col-span-2 lg:col-span-1 flex flex-col min-w-0">
         <app-recommended-apps-widget class="flex-1 flex flex-col" />
     </div>
 
     <!-- Continue Reading promoted full-width section right above Reading Streak -->
-    <div class="col-span-1 md:col-span-2 lg:col-span-3 flex flex-col min-w-0">
+    <div id="tour-continue-reading" class="col-span-1 md:col-span-2 lg:col-span-3 flex flex-col min-w-0">
         <app-continue-reading class="block w-full" />
     </div>
 
     <!-- Streak dashboard spans full width on mobile, 3 columns on large desktop -->
-    <div class="col-span-1 md:col-span-2 lg:col-span-3 flex flex-col min-w-0">
+    <div id="tour-reading-streak" class="col-span-1 md:col-span-2 lg:col-span-3 flex flex-col min-w-0">
         <app-streak-dashboard class="block w-full" />
     </div>
 </div>
 
 <!-- Footer/Fixed Elements -->
 <app-install-pwa />
-
-<!-- Welcome Popup -->
-<app-welcome />

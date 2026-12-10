@@ -52,7 +52,7 @@
 
             @if(isAuthenticated()) {
             <!-- Chatbot Button -->
-            <button
+            <button id="tour-nav-ai-auth"
                 class="order-4 md:order-3 flex md:flex-row flex-col items-center justify-center md:justify-start w-full min-h-[44px] p-2 md:py-3 md:px-4 md:w-full rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-all group"
                 routerLink="/chatbot" routerLinkActive="text-emerald-600 dark:text-emerald-400 font-bold md:bg-emerald-50 md:dark:bg-emerald-900/20"
                 #rlaChatbot="routerLinkActive">
@@ -76,7 +76,7 @@
             </div>
 
             <!-- Settings -->
-            <button
+            <button id="tour-nav-settings"
                 class="order-5 md:order-5 flex md:flex-row flex-col items-center justify-center md:justify-start w-full min-h-[44px] p-2 md:py-3 md:px-4 md:w-full rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-all group"
                 (click)="toggleSettings()">
                 <svg class="w-6 h-6 md:w-6 md:h-6 fill-slate-600 dark:fill-slate-400 group-hover:fill-emerald-600 transition-colors"
@@ -89,7 +89,7 @@
             </button>
 
             <!-- Menu Button -->
-            <button
+            <button id="tour-nav-menu"
                 class="order-1 md:order-6 flex md:flex-row flex-col items-center justify-center md:justify-start w-full min-h-[44px] p-2 md:py-3 md:px-4 md:w-full rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-all group"
                 (click)="toggleMenu()">
                 <svg class="w-6 h-6 md:w-6 md:h-6 fill-slate-600 dark:fill-slate-400 group-hover:fill-emerald-600 transition-colors"
@@ -103,7 +103,7 @@
 
             @if(!isAuthenticated()){
             <!-- Login Button -->
-            <button
+            <button id="tour-nav-ai-auth"
                 class="order-6 md:order-7 flex md:flex-row flex-col items-center justify-center md:justify-start w-full min-h-[44px] p-2 md:py-3 md:px-4 md:w-full rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-all group"
                 routerLink="/auth/login" routerLinkActive="text-emerald-600 dark:text-emerald-400 font-bold md:bg-emerald-50 md:dark:bg-emerald-900/20"
                 #rlaLogin="routerLinkActive">
