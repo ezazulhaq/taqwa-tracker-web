@@ -1,3 +1,5 @@
+export type JourneyEra = 'early' | 'patriarchs' | 'kingdoms' | 'final';
+
 export interface Choice {
     text: string;
     nextSceneId: string;
@@ -10,8 +12,10 @@ export interface Scene {
     title: string;
     text: string;
     choices: Choice[];
-    themeColor?: string; // e.g., 'primary', 'amber', 'rose'
-    imageHint?: string; // Optional icon or emoji
+    themeColor?: string;
+    imageHint?: string;
+    quranRef?: string;
+    moralLesson?: string;
 }
 
 export interface Journey {
@@ -21,7 +25,15 @@ export interface Journey {
     description: string;
     icon: string;
     themeColor: string;
+    era: JourneyEra;
+    keyLessons: string[];
     scenes: Scene[];
+}
+
+export interface JourneyHistoryStep {
+    sceneId: string;
+    wisdomPoints: number;
+    feedbackMessage: string | null;
 }
 
 export interface JourneyState {
@@ -29,5 +41,17 @@ export interface JourneyState {
     currentSceneId: string;
     wisdomPoints: number;
     hasVisited: string[];
+    historyStack: JourneyHistoryStep[];
     isFinished: boolean;
+}
+
+export interface JourneyProgressRecord {
+    currentSceneId: string;
+    wisdomPoints: number;
+    hasVisited: string[];
+    historyStack: JourneyHistoryStep[];
+    isFinished: boolean;
+    completed: boolean;
+    bestScore: number;
+    lastPlayedAt: string;
 }
