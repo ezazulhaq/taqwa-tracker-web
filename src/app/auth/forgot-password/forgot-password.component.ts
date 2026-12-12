@@ -1,8 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { FormGroup, FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
-import { Router, ActivatedRoute, RouterLink } from '@angular/router';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { AuthService } from '../../service/auth.service';
-
 
 @Component({
   selector: 'app-forgot-password',
@@ -14,49 +13,58 @@ import { AuthService } from '../../service/auth.service';
   styleUrl: './forgot-password.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    class: "app-bg"
+    class: 'app-bg'
   }
 })
 export class ForgotPasswordComponent {
   forgotPasswordForm: FormGroup;
   error = signal('');
   loading = signal(false);
-  returnUrl: string;
+  submitted = signal(false);
   resetEmailSent = signal(false);
+  submittedEmail = signal('');
 
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
-  private router = inject(Router);
-  private route = inject(ActivatedRoute);
 
   constructor() {
     this.forgotPasswordForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]]
     });
+  }
 
-    // Get return URL from route parameters or default to home
-    this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/home';
+  showEmailError(): boolean {
+    const control = this.forgotPasswordForm.get('email');
+    return !!(control && control.invalid && (control.touched || this.submitted()));
+  }
+
+  tryAnotherEmail(): void {
+    this.resetEmailSent.set(false);
+    this.error.set('');
+    this.submitted.set(false);
   }
 
   onForgotPasswordSubmit(): void {
+    this.submitted.set(true);
+
     if (this.forgotPasswordForm.invalid) {
+      this.forgotPasswordForm.markAllAsTouched();
       return;
     }
 
+    const email = String(this.forgotPasswordForm.controls['email'].value).trim();
+    this.submittedEmail.set(email);
     this.loading.set(true);
     this.error.set('');
 
-    const email = this.forgotPasswordForm.controls['email'].value;
-
     this.authService.forgotPassword(email).subscribe({
       next: () => {
+        this.loading.set(false);
         this.resetEmailSent.set(true);
       },
       error: (err) => {
-        this.error.set(err.message || 'Forgot password failed');
-      },
-      complete: () => {
         this.loading.set(false);
+        this.error.set(err?.message || 'Unable to send a reset email right now.');
       }
     });
   }

@@ -1,9 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { FormGroup, FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
-import { Router, ActivatedRoute, RouterLink } from '@angular/router';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { LoginCredentials } from '../../model/auth.model';
 import { AuthService } from '../../service/auth.service';
-
 
 @Component({
   selector: 'app-login',
@@ -15,13 +14,15 @@ import { AuthService } from '../../service/auth.service';
   styleUrl: './login.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    class: "app-bg"
+    class: 'app-bg'
   }
 })
 export class LoginComponent {
   loginForm: FormGroup;
   error = signal('');
   loading = signal(false);
+  submitted = signal(false);
+  showPassword = signal(false);
   returnUrl: string;
 
   private fb = inject(FormBuilder);
@@ -35,12 +36,23 @@ export class LoginComponent {
       password: ['', [Validators.required, Validators.minLength(6)]]
     });
 
-    // Get return URL from route parameters or default to home
     this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/home';
   }
 
+  togglePasswordVisibility(): void {
+    this.showPassword.update(visible => !visible);
+  }
+
+  showFieldError(fieldName: 'email' | 'password'): boolean {
+    const control = this.loginForm.get(fieldName);
+    return !!(control && control.invalid && (control.touched || this.submitted()));
+  }
+
   onSubmit(): void {
+    this.submitted.set(true);
+
     if (this.loginForm.invalid) {
+      this.loginForm.markAllAsTouched();
       return;
     }
 
@@ -48,8 +60,8 @@ export class LoginComponent {
     this.error.set('');
 
     const credentials: LoginCredentials = {
-      email: this.loginForm.controls['email'].value,
-      password: this.loginForm.controls['password'].value
+      email: String(this.loginForm.controls['email'].value).trim(),
+      password: String(this.loginForm.controls['password'].value)
     };
 
     this.authService.login(credentials).subscribe({
@@ -57,7 +69,7 @@ export class LoginComponent {
         this.router.navigate([this.returnUrl]);
       },
       error: (err) => {
-        this.error.set(err.message || 'Login failed');
+        this.error.set(err?.message || 'Unable to sign in. Please check your credentials.');
         this.loading.set(false);
       }
     });
