@@ -11,9 +11,18 @@
   /* This helps with font loading behavior */
 }
 
+@layer base {
+  *,
+  *::before,
+  *::after {
+    touch-action: manipulation;
+  }
+}
+
 html,
 body {
   @apply bg-white dark:bg-slate-800 min-h-screen;
+  touch-action: manipulation;
 }
 
 :root {
