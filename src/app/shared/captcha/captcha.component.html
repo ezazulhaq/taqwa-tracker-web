@@ -1,64 +1,91 @@
-<div class="w-full mx-auto flex flex-col justify-items-center items-center p-4 space-y-3">
-    <div class="flex flex-row justify-items-stretch items-center space-x-3">
-        <!-- CAPTCHA Image -->
-        <div class="captcha-image-container bg-white border border-gray-200 rounded p-2">
-            @if (currentChallenge) {
-            <img [src]="currentChallenge.imageUrl" alt="CAPTCHA Challenge" class="block w-48 h-20 object-contain" />
-            } @else {
-            <div class="w-48 h-20 bg-gray-100 flex items-center justify-center text-gray-500 text-sm">
-                Loading CAPTCHA...
-            </div>
-            }
-        </div>
+<div class="w-full space-y-3 text-left">
+  <!-- Header Row & Type Switcher -->
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <span class="text-xs font-medium text-stone-700 dark:text-slate-200">
+      Human verification
+    </span>
 
-        <!-- Refresh Button -->
-        <button type="button" (click)="refreshCaptcha()"
-            class="flex items-center justify-center w-10 h-10 bg-blue-500 hover:bg-blue-600 text-white rounded-full transition-colors duration-200"
-            title="Refresh CAPTCHA">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-            </svg>
-        </button>
-    </div>
-
-    <!-- Challenge Question and Input -->
-    @if (currentChallenge) {
-    <div class="space-y-2">
-        <div class="flex space-x-2">
-            <input [formControl]="answerControl" type="text"
-                class="flex-1 px-3 py-2 text-slate-700 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-slate-600 focus:border-slate-600 text-sm"
-                [class.border-red-500]="hasError" [class.border-green-500]="isVerified"
-                [placeholder]="currentChallenge.question" autocomplete="off" />
-            <button type="button" (click)="verify()" [disabled]="!answerControl.value || isVerifying"
-                class="px-4 py-2 bg-green-500 hover:bg-green-600 disabled:bg-gray-300 disabled:cursor-not-allowed text-white rounded-md text-sm font-medium transition-colors duration-200">
-                {{ isVerifying ? 'Verifying...' : 'Verify' }}
-            </button>
-        </div>
+    @if (showTypeSelector && !isVerified()) {
+    <div role="group" aria-label="Verification type"
+      class="inline-flex items-center p-0.5 rounded-lg bg-stone-200/70 dark:bg-slate-900/80 border border-stone-200 dark:border-slate-700">
+      <button type="button" (click)="setChallengeType('text')"
+        [class]="activeType() === 'text'
+          ? 'min-h-[32px] px-2.5 py-1 rounded-md text-xs font-semibold bg-white dark:bg-slate-800 text-stone-900 dark:text-slate-100 shadow-sm transition-colors whitespace-nowrap'
+          : 'min-h-[32px] px-2.5 py-1 rounded-md text-xs font-medium text-stone-600 dark:text-slate-400 hover:text-stone-900 dark:hover:text-slate-200 transition-colors whitespace-nowrap'">
+        Text Code
+      </button>
+      <button type="button" (click)="setChallengeType('math')"
+        [class]="activeType() === 'math'
+          ? 'min-h-[32px] px-2.5 py-1 rounded-md text-xs font-semibold bg-white dark:bg-slate-800 text-stone-900 dark:text-slate-100 shadow-sm transition-colors whitespace-nowrap'
+          : 'min-h-[32px] px-2.5 py-1 rounded-md text-xs font-medium text-stone-600 dark:text-slate-400 hover:text-stone-900 dark:hover:text-slate-200 transition-colors whitespace-nowrap'">
+        Quick Math
+      </button>
     </div>
     }
+  </div>
 
-    <!-- Status Messages -->
-    @if (hasError && errorMessage) {
-    <div class="text-red-600 text-sm flex items-center space-x-1">
-        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-            <path fill-rule="evenodd"
-                d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
-                clip-rule="evenodd" />
-        </svg>
-        <span>{{ errorMessage }}</span>
+  @if (isVerified()) {
+  <!-- Verified Summary Banner -->
+  <div
+    class="rounded-xl border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50 dark:bg-emerald-950/35 px-3.5 py-3 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5 text-sm font-medium text-emerald-800 dark:text-emerald-300">
+      <svg class="size-5 shrink-0 text-emerald-600 dark:text-emerald-400" fill="none" viewBox="0 0 24 24"
+        stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+      <span>Verification complete</span>
     </div>
-    }
-
-    @if (isVerified) {
-    <div class="text-green-600 text-sm flex items-center space-x-1">
-        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-            <path fill-rule="evenodd"
-                d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                clip-rule="evenodd" />
-        </svg>
-        <span>CAPTCHA verified successfully!</span>
+    <button type="button" (click)="refreshCaptcha()"
+      class="text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:underline underline-offset-2 whitespace-nowrap min-h-[36px] px-2">
+      Reset
+    </button>
+  </div>
+  } @else {
+  <!-- Challenge Row -->
+  <div class="flex items-center gap-2.5">
+    <div
+      class="flex-1 min-h-[76px] rounded-xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 p-2 flex items-center justify-center overflow-hidden">
+      @if (currentChallenge(); as challenge) {
+      <img [src]="challenge.imageUrl" alt="Security verification challenge"
+        class="block h-16 w-auto max-w-full object-contain rounded" />
+      } @else {
+      <div class="h-16 flex items-center justify-center text-stone-400 dark:text-slate-500 text-xs">
+        Preparing challenge...
+      </div>
+      }
     </div>
-    }
 
+    <button type="button" (click)="refreshCaptcha()" aria-label="Load a new verification challenge"
+      title="Load new challenge"
+      class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl border border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-stone-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-700 hover:text-stone-900 dark:hover:text-white transition-colors shrink-0">
+      <svg class="size-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8">
+        <path stroke-linecap="round" stroke-linejoin="round"
+          d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- Answer Input + Verify Action -->
+  @if (currentChallenge(); as challenge) {
+  <div class="flex items-stretch gap-2">
+    <input [formControl]="answerControl" type="text" (keydown.enter)="onAnswerEnter($event)"
+      [attr.inputmode]="activeType() === 'math' ? 'numeric' : 'text'"
+      [attr.aria-invalid]="hasError()" autocomplete="off"
+      [placeholder]="activeType() === 'math' ? 'Enter answer (e.g. 12)' : 'Type characters shown above'"
+      [class]="hasError()
+        ? 'flex-1 min-w-0 min-h-[44px] px-3.5 py-2 rounded-xl border border-rose-500 dark:border-rose-400 bg-white dark:bg-slate-800 text-stone-900 dark:text-slate-100 placeholder-stone-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-rose-500/25 text-sm'
+        : 'flex-1 min-w-0 min-h-[44px] px-3.5 py-2 rounded-xl border border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-stone-900 dark:text-slate-100 placeholder-stone-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-600 dark:focus:border-emerald-400 text-sm'" />
+    <button type="button" (click)="verify()" [disabled]="!hasAnswer() || isVerifying()"
+      class="min-h-[44px] px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 dark:bg-slate-100 dark:hover:bg-white text-white dark:text-slate-900 text-sm font-semibold transition-colors disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap shrink-0">
+      {{ isVerifying() ? 'Checking...' : 'Verify' }}
+    </button>
+  </div>
+  }
+
+  @if (hasError() && errorMessage()) {
+  <p role="alert" class="text-xs font-medium text-rose-600 dark:text-rose-400">
+    {{ errorMessage() }}
+  </p>
+  }
+  }
 </div>

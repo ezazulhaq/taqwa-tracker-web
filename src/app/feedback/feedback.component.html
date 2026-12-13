@@ -1,129 +1,203 @@
-<div class="px-4 md:px-6 lg:px-8 pb-8">
-    <app-title [title]="'Feedback'" [routerLink]="'/home'"></app-title>
+<div class="min-h-screen flex flex-col justify-center py-6 sm:py-10 px-4 sm:px-6 text-left">
+  <div class="max-w-lg w-full mx-auto space-y-5">
+    <!-- Top Utility Bar -->
+    <div class="flex items-center justify-between gap-3">
+      <a routerLink="/home"
+        class="inline-flex items-center gap-1.5 min-h-[44px] px-2.5 -ml-2.5 rounded-lg text-sm font-medium text-stone-600 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-400 hover:bg-stone-100/80 dark:hover:bg-slate-800/80 transition-colors whitespace-nowrap">
+        <svg class="size-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+        </svg>
+        <span>Back to Home</span>
+      </a>
+      <span class="font-indopak text-sm text-emerald-700 dark:text-emerald-400 whitespace-nowrap">بارك الله فيكم</span>
+    </div>
 
-    @if(submitSuccess()){
-    <app-success [success]="submitSuccess()" (successChange)="this.submitSuccess.set($event)"></app-success>
-    }
-    @else{
-    <form class="mx-4" [formGroup]="feedbackForm" (ngSubmit)="onSubmit()">
-        <div class="space-y-6">
-            @if(submitError()){
-            <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-3">
-                <div class="flex items-center">
-                    <svg class="size-4 text-red-500 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                        <path fill-rule="evenodd"
-                            d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
-                            clip-rule="evenodd" />
-                    </svg>
-                    <div class="text-red-700 dark:text-red-300 text-sm">
-                        {{ submitError() }}
-                    </div>
-                </div>
-            </div>
+    <!-- Compact Editorial Header -->
+    <div class="px-1">
+      <h1 class="font-app-serif text-2xl sm:text-3xl font-bold text-stone-900 dark:text-slate-100 leading-tight">
+        Share Your Feedback
+      </h1>
+      <p class="mt-1 text-sm text-stone-600 dark:text-slate-400">
+        We read every note to keep The Taqwa Tracker accurate, calm, and reliable.
+      </p>
+    </div>
+
+    @if (receipt(); as currentReceipt) {
+    <app-success [receipt]="currentReceipt" (submitAnother)="onSubmitAnother()"></app-success>
+    } @else {
+    <!-- Main Feedback Card -->
+    <div
+      class="w-full bg-white dark:bg-slate-900/95 rounded-2xl border border-stone-200/90 dark:border-slate-700/80 shadow-sm p-5 sm:p-7">
+      @if (submitError()) {
+      <div role="alert"
+        class="mb-5 rounded-xl border border-rose-200 dark:border-rose-800/70 bg-rose-50 dark:bg-rose-950/40 px-3.5 py-3 flex items-start gap-2.5 text-sm text-rose-700 dark:text-rose-300">
+        <svg class="size-4 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd"
+            d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
+            clip-rule="evenodd" />
+        </svg>
+        <span>{{ submitError() }}</span>
+      </div>
+      }
+
+      <form class="space-y-5" [formGroup]="feedbackForm" (ngSubmit)="onSubmit()" novalidate>
+        <!-- Interactive Category Cards (2x2) -->
+        <div>
+          <span class="block text-sm font-medium text-stone-700 dark:text-slate-200 mb-2">
+            What is this about?
+          </span>
+          <div role="radiogroup" aria-label="Feedback category" class="grid grid-cols-2 gap-2.5">
+            @for (cat of categories; track cat.id) {
+            <button type="button" role="radio" [attr.aria-checked]="selectedCategory() === cat.id"
+              (click)="selectCategory(cat.id)"
+              [class]="selectedCategory() === cat.id
+                ? 'min-h-[68px] p-3 rounded-xl border border-emerald-600 dark:border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/35 text-left transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500/30'
+                : 'min-h-[68px] p-3 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50/60 dark:bg-slate-800/50 hover:border-stone-300 dark:hover:border-slate-600 text-left transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500/30'">
+              <div class="flex items-center justify-between gap-2">
+                <span
+                  [class]="selectedCategory() === cat.id
+                    ? 'text-sm font-semibold text-emerald-900 dark:text-emerald-200'
+                    : 'text-sm font-semibold text-stone-800 dark:text-slate-200'">
+                  {{ cat.label }}
+                </span>
+                @if (selectedCategory() === cat.id) {
+                <svg class="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" fill="none" viewBox="0 0 24 24"
+                  stroke="currentColor" stroke-width="2.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                </svg>
+                }
+              </div>
+              <p class="mt-0.5 text-xs text-stone-500 dark:text-slate-400 leading-snug">
+                {{ cat.description }}
+              </p>
+            </button>
             }
-
-            <div class="space-y-4">
-                <div>
-                    <label class="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-2" for="category">
-                        Category
-                    </label>
-                    <select formControlName="category" id="category"
-                        class="w-full px-4 py-3 border border-stone-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-stone-500 dark:focus:ring-stone-400 focus:border-transparent transition-colors cursor-pointer">
-                        <option value="General">General</option>
-                        <option value="Bug">Bug Report</option>
-                        <option value="Feature">Feature Request</option>
-                        <option value="Question">Question</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label class="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-2" for="email">
-                        Email Address
-                    </label>
-                    <input formControlName="email" id="email" type="email"
-                        class="w-full px-4 py-3 border border-stone-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-stone-900 dark:text-stone-100 placeholder-stone-500 dark:placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-stone-500 dark:focus:ring-stone-400 focus:border-transparent transition-colors"
-                        placeholder="Enter your email address" />
-                    @if(feedbackForm.get('email')?.invalid && feedbackForm.get('email')?.touched){
-                    <div
-                        class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-2 mt-2">
-                        <div class="flex items-center">
-                            <svg class="size-3 text-red-500 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                                <path fill-rule="evenodd"
-                                    d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
-                                    clip-rule="evenodd" />
-                            </svg>
-                            <div class="text-red-700 dark:text-red-300 text-xs">
-                                Enter valid Email Address.
-                            </div>
-                        </div>
-                    </div>
-                    }
-                </div>
-
-                <div>
-                    <label class="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-2" for="content">
-                        Your Feedback
-                    </label>
-                    <textarea formControlName="content" id="content" rows="4"
-                        class="w-full px-4 py-3 border border-stone-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-stone-900 dark:text-stone-100 placeholder-stone-500 dark:placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-stone-500 dark:focus:ring-stone-400 focus:border-transparent transition-colors resize-vertical"
-                        placeholder="Please share your thoughts and feedback..."></textarea>
-                    @if(feedbackForm.get('content')?.invalid && feedbackForm.get('content')?.touched){
-                    <div
-                        class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-2 mt-2">
-                        <div class="flex items-center">
-                            <svg class="size-3 text-red-500 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                                <path fill-rule="evenodd"
-                                    d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
-                                    clip-rule="evenodd" />
-                            </svg>
-                            <div class="text-red-700 dark:text-red-300 text-xs">
-                                Feedback must be at least 10 characters long.
-                            </div>
-                        </div>
-                    </div>
-                    }
-                </div>
-
-                <!-- CAPTCHA Section -->
-                @if (showCaptcha) {
-                <div class="border border-stone-200 dark:border-slate-600 rounded-lg p-4 bg-stone-50 dark:bg-slate-700">
-                    <app-captcha [showTypeSelector]="true" [challengeType]="'text'"
-                        (verified)="onCaptchaVerified($event)">
-                    </app-captcha>
-                </div>
-                }
-
-                <button type="submit" [disabled]="!isFormValid || isSubmitting()"
-                    class="w-full flex justify-center items-center bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-semibold py-3 px-4 rounded-lg transition-all duration-200 shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed">
-                    @if (isSubmitting()) {
-                    <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg"
-                        fill="none" viewBox="0 0 24 24">
-                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
-                        </circle>
-                        <path class="opacity-75" fill="currentColor"
-                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
-                        </path>
-                    </svg>
-                    Submitting...
-                    } @else {
-                    <svg class="size-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                        <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
-                        <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
-                    </svg>
-                    Submit Feedback
-                    }
-                </button>
-
-                <!-- CAPTCHA Status Info -->
-                @if (showCaptcha && !captchaVerified()) {
-                <div class="text-center">
-                    <p class="text-xs text-stone-500 dark:text-stone-400">
-                        Please complete the CAPTCHA verification above to continue
-                    </p>
-                </div>
-                }
-            </div>
+          </div>
         </div>
-    </form>
+
+        <!-- Email Address Field -->
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <label for="feedback-email" class="block text-sm font-medium text-stone-700 dark:text-slate-200">
+              Email address
+            </label>
+            @if (hasAccountEmail()) {
+            <span class="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+              <svg class="size-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+              </svg>
+              <span>Account email</span>
+            </span>
+            }
+          </div>
+          <input id="feedback-email" name="email" type="email" formControlName="email" autocomplete="email"
+            inputmode="email" [attr.aria-invalid]="showFieldError('email')" aria-describedby="feedback-email-error"
+            [class]="showFieldError('email')
+              ? 'w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border border-rose-500 dark:border-rose-400 bg-white dark:bg-slate-800 text-stone-900 dark:text-slate-100 placeholder-stone-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-rose-500/25 transition-colors text-sm'
+              : 'w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-stone-900 dark:text-slate-100 placeholder-stone-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-600 dark:focus:border-emerald-400 transition-colors text-sm'"
+            placeholder="you@example.com">
+          @if (showFieldError('email')) {
+          <p id="feedback-email-error" class="mt-1.5 text-xs font-medium text-rose-600 dark:text-rose-400">
+            @if (feedbackForm.get('email')?.errors?.['required']) {
+              Please enter your email address.
+            } @else if (feedbackForm.get('email')?.errors?.['email']) {
+              Please enter a valid email address.
+            }
+          </p>
+          }
+        </div>
+
+        <!-- Message Field + Character Progress -->
+        <div>
+          <label for="feedback-content" class="block text-sm font-medium text-stone-700 dark:text-slate-200 mb-1">
+            Your message
+          </label>
+          <p class="text-xs text-stone-500 dark:text-slate-400 mb-2">
+            {{ activeCategoryMeta().hint }}
+          </p>
+          <textarea id="feedback-content" name="content" rows="4" formControlName="content"
+            [attr.aria-invalid]="showFieldError('content')" aria-describedby="feedback-content-meta"
+            [placeholder]="activeCategoryMeta().placeholder"
+            [class]="showFieldError('content')
+              ? 'w-full min-h-[128px] px-3.5 py-3 rounded-xl border border-rose-500 dark:border-rose-400 bg-white dark:bg-slate-800 text-stone-900 dark:text-slate-100 placeholder-stone-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-rose-500/25 transition-colors text-sm resize-y'
+              : 'w-full min-h-[128px] px-3.5 py-3 rounded-xl border border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-stone-900 dark:text-slate-100 placeholder-stone-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-600 dark:focus:border-emerald-400 transition-colors text-sm resize-y'">
+          </textarea>
+
+          <!-- Minimum 10-Char Progress Row -->
+          <div id="feedback-content-meta" class="mt-2 space-y-1.5">
+            <div class="w-full h-1 rounded-full bg-stone-200 dark:bg-slate-700 overflow-hidden" aria-hidden="true">
+              <div
+                [class]="minCharsMet()
+                  ? 'h-full bg-emerald-600 dark:bg-emerald-500 transition-all duration-200'
+                  : 'h-full bg-amber-500 dark:bg-amber-400 transition-all duration-200'"
+                [style.width.%]="progressPercent()">
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 text-xs">
+              @if (minCharsMet()) {
+              <span class="inline-flex items-center gap-1 font-medium text-emerald-700 dark:text-emerald-400">
+                <svg class="size-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                </svg>
+                <span>Ready to send</span>
+              </span>
+              } @else {
+              <span class="text-stone-500 dark:text-slate-400 tabular-nums">
+                {{ remainingChars() }} more {{ remainingChars() === 1 ? 'character' : 'characters' }} needed
+              </span>
+              }
+              <span class="text-stone-400 dark:text-slate-500 tabular-nums">
+                {{ contentLength() }} chars
+              </span>
+            </div>
+          </div>
+
+          @if (showFieldError('content')) {
+          <p class="mt-1.5 text-xs font-medium text-rose-600 dark:text-rose-400">
+            @if (feedbackForm.get('content')?.errors?.['required']) {
+              Please enter your feedback message.
+            } @else if (feedbackForm.get('content')?.errors?.['minlength']) {
+              Please share at least 10 characters so we have enough context.
+            }
+          </p>
+          }
+        </div>
+
+        <!-- Human Verification Panel -->
+        <div
+          class="rounded-xl border border-stone-200/90 dark:border-slate-700 bg-stone-50/80 dark:bg-slate-800/60 p-4">
+          <app-captcha [showTypeSelector]="true" [challengeType]="'text'"
+            (verified)="onCaptchaVerified($event)">
+          </app-captcha>
+        </div>
+
+        @if (submitted() && !captchaVerified()) {
+        <p class="-mt-2 text-xs font-medium text-rose-600 dark:text-rose-400">
+          Please verify the challenge above before submitting.
+        </p>
+        }
+
+        <!-- Submit Button -->
+        <button type="submit" [disabled]="isSubmitting()"
+          class="w-full min-h-[48px] flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 dark:bg-emerald-500 dark:hover:bg-emerald-400 dark:text-slate-950 text-white font-semibold text-sm px-4 py-3 shadow-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed whitespace-nowrap">
+          @if (isSubmitting()) {
+          <svg class="animate-spin size-4 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor"
+              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+            </path>
+          </svg>
+          <span>Sending Feedback...</span>
+          } @else {
+          <svg class="size-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
+          </svg>
+          <span>Submit Feedback</span>
+          }
+        </button>
+      </form>
+    </div>
     }
+  </div>
 </div>

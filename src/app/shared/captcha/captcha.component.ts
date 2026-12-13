@@ -1,15 +1,29 @@
-import { Component, EventEmitter, forwardRef, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  EventEmitter,
+  Input,
+  OnInit,
+  Output,
+  PLATFORM_ID,
+  forwardRef,
+  inject,
+  signal
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ControlValueAccessor, FormControl, NG_VALUE_ACCESSOR, ReactiveFormsModule } from '@angular/forms';
-import { Subscription } from 'rxjs';
 import { CaptchaChallenge } from '../../model/captcha.model';
 import { CaptchaService } from '../../service/captcha.service';
 
+export type CaptchaChallengeType = 'math' | 'text';
 
 @Component({
   selector: 'app-captcha',
   imports: [
     ReactiveFormsModule
-],
+  ],
   providers: [
     {
       provide: NG_VALUE_ACCESSOR,
@@ -18,44 +32,75 @@ import { CaptchaService } from '../../service/captcha.service';
     }
   ],
   templateUrl: './captcha.component.html',
-  styleUrl: './captcha.component.css'
+  styleUrl: './captcha.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class CaptchaComponent implements OnInit, OnDestroy, ControlValueAccessor {
-
+export class CaptchaComponent implements OnInit, ControlValueAccessor {
   @Input() showTypeSelector = false;
-  @Input() challengeType: 'math' | 'text' = 'math';
+  @Input() set challengeType(value: CaptchaChallengeType) {
+    this.activeType.set(value || 'text');
+  }
+  get challengeType(): CaptchaChallengeType {
+    return this.activeType();
+  }
+
   @Output() verified = new EventEmitter<boolean>();
 
-  currentChallenge: CaptchaChallenge | null = null;
+  activeType = signal<CaptchaChallengeType>('text');
+  currentChallenge = signal<CaptchaChallenge | null>(null);
+  isVerified = signal(false);
+  hasError = signal(false);
+  errorMessage = signal('');
+  isVerifying = signal(false);
+  hasAnswer = signal(false);
+
   answerControl = new FormControl('');
-  isVerified = false;
-  hasError = false;
-  errorMessage = '';
-  isVerifying = false;
 
-  private subscription = new Subscription();
-  private onChange = (value: boolean) => { };
-  private onTouched = () => { };
+  private captchaService = inject(CaptchaService);
+  private destroyRef = inject(DestroyRef);
+  private platformId = inject(PLATFORM_ID);
 
-  constructor(private captchaService: CaptchaService) { }
+  private verifyTimer: ReturnType<typeof setTimeout> | null = null;
+  private retryTimer: ReturnType<typeof setTimeout> | null = null;
+  private onChange: (value: boolean) => void = () => {};
+  private onTouched: () => void = () => {};
 
-  ngOnInit() {
+  constructor() {
+    this.answerControl.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe(value => {
+        this.hasAnswer.set(String(value ?? '').trim().length > 0);
+        if (this.hasError()) {
+          this.hasError.set(false);
+          this.errorMessage.set('');
+        }
+      });
+
+    this.destroyRef.onDestroy(() => {
+      this.clearTimers();
+    });
+  }
+
+  ngOnInit(): void {
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+
+    this.captchaService.currentChallenge$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(challenge => {
+        this.currentChallenge.set(challenge);
+      });
+
     this.generateNewChallenge();
-
-    this.subscription.add(
-      this.captchaService.currentChallenge$.subscribe(challenge => {
-        this.currentChallenge = challenge;
-      })
-    );
   }
 
-  ngOnDestroy() {
-    this.subscription.unsubscribe();
-  }
-
-  // ControlValueAccessor implementation
   writeValue(value: boolean): void {
-    this.isVerified = value || false;
+    this.isVerified.set(!!value);
+    if (!value) {
+      this.answerControl.setValue('', { emitEvent: false });
+      this.hasAnswer.set(false);
+    }
   }
 
   registerOnChange(fn: (value: boolean) => void): void {
@@ -68,62 +113,95 @@ export class CaptchaComponent implements OnInit, OnDestroy, ControlValueAccessor
 
   setDisabledState(isDisabled: boolean): void {
     if (isDisabled) {
-      this.answerControl.disable();
+      this.answerControl.disable({ emitEvent: false });
     } else {
-      this.answerControl.enable();
+      this.answerControl.enable({ emitEvent: false });
     }
   }
 
-  generateNewChallenge() {
-    this.captchaService.refreshChallenge(this.challengeType);
-    this.resetState();
-  }
-
-  refreshCaptcha() {
+  setChallengeType(type: CaptchaChallengeType): void {
+    if (this.activeType() === type) {
+      return;
+    }
+    this.activeType.set(type);
     this.generateNewChallenge();
   }
 
-  verify() {
-    if (!this.currentChallenge || !this.answerControl.value) {
+  generateNewChallenge(): void {
+    this.clearTimers();
+    if (isPlatformBrowser(this.platformId)) {
+      this.captchaService.refreshChallenge(this.activeType());
+    }
+    this.resetState();
+  }
+
+  refreshCaptcha(): void {
+    this.generateNewChallenge();
+  }
+
+  onAnswerEnter(event: Event): void {
+    event.preventDefault();
+    if (!this.isVerified()) {
+      this.verify();
+    }
+  }
+
+  verify(): void {
+    const challenge = this.currentChallenge();
+    const rawAnswer = String(this.answerControl.value ?? '').trim();
+
+    if (!challenge || !rawAnswer || this.isVerifying()) {
       return;
     }
 
-    this.isVerifying = true;
-    this.hasError = false;
-    this.errorMessage = '';
+    this.clearTimers();
+    this.isVerifying.set(true);
+    this.hasError.set(false);
+    this.errorMessage.set('');
 
-    // Simulate network delay for better UX
-    setTimeout(() => {
+    this.verifyTimer = setTimeout(() => {
       const isValid = this.captchaService.verifyCaptcha({
-        challengeId: this.currentChallenge!.id,
-        answer: this.answerControl.value!.trim()
+        challengeId: challenge.id,
+        answer: rawAnswer
       });
 
       if (isValid) {
-        this.isVerified = true;
-        this.hasError = false;
+        this.isVerified.set(true);
+        this.hasError.set(false);
         this.onChange(true);
         this.verified.emit(true);
       } else {
-        this.hasError = true;
-        this.errorMessage = 'Incorrect answer. Please try again.';
-        this.isVerified = false;
+        this.hasError.set(true);
+        this.errorMessage.set('Incorrect answer — loading a fresh challenge.');
+        this.isVerified.set(false);
         this.onChange(false);
         this.verified.emit(false);
-        // Generate new challenge after wrong answer
-        setTimeout(() => this.generateNewChallenge(), 1500);
+        this.retryTimer = setTimeout(() => this.generateNewChallenge(), 1400);
       }
 
-      this.isVerifying = false;
+      this.isVerifying.set(false);
       this.onTouched();
-    }, 500);
+    }, 350);
   }
 
-  private resetState() {
-    this.isVerified = false;
-    this.hasError = false;
-    this.errorMessage = '';
-    this.answerControl.setValue('');
+  private resetState(): void {
+    this.isVerified.set(false);
+    this.hasError.set(false);
+    this.errorMessage.set('');
+    this.hasAnswer.set(false);
+    this.answerControl.setValue('', { emitEvent: false });
     this.onChange(false);
+    this.verified.emit(false);
+  }
+
+  private clearTimers(): void {
+    if (this.verifyTimer) {
+      clearTimeout(this.verifyTimer);
+      this.verifyTimer = null;
+    }
+    if (this.retryTimer) {
+      clearTimeout(this.retryTimer);
+      this.retryTimer = null;
+    }
   }
 }

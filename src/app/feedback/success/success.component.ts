@@ -1,18 +1,39 @@
-import { ChangeDetectionStrategy, Component, input, model, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+
+export interface FeedbackReceipt {
+  id: string;
+  message: string;
+  emailSent: boolean;
+  category: string;
+  email: string;
+}
 
 @Component({
   selector: 'app-success',
-  imports: [],
+  imports: [RouterLink],
   templateUrl: './success.component.html',
   styleUrl: './success.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class SuccessComponent {
+  receipt = input.required<FeedbackReceipt>();
+  submitAnother = output<void>();
 
-  success= input.required<boolean>();
-  successChange = output<boolean>();
+  copied = signal(false);
 
-  anotherRequest() {
-    this.successChange.emit(!this.success);
+  onSubmitAnother(): void {
+    this.submitAnother.emit();
+  }
+
+  copyReferenceId(): void {
+    const id = this.receipt().id;
+    if (!id || typeof navigator === 'undefined' || !navigator.clipboard) {
+      return;
+    }
+    navigator.clipboard.writeText(id).then(() => {
+      this.copied.set(true);
+      setTimeout(() => this.copied.set(false), 1800);
+    }).catch(() => {});
   }
 }
