@@ -76,17 +76,18 @@
             <div class="flex justify-start">
                 <article
                     class="max-w-[92%] sm:max-w-[82%] rounded-2xl rounded-bl-sm px-4 py-3.5 bg-stone-50 dark:bg-slate-900/75 border border-stone-200/90 dark:border-slate-700/80 shadow-sm text-left">
-                    <div class="flex items-center justify-between gap-3 mb-2 pb-1.5 border-b border-stone-200/60 dark:border-slate-800">
-                        <div class="flex items-center gap-1.5 text-xs text-stone-500 dark:text-slate-400">
-                            <span class="font-semibold text-emerald-700 dark:text-emerald-400">Islamic Guidance</span>
+                    <div class="text-stone-800 dark:text-stone-200 chat-message-content" [innerHTML]="message.content">
+                    </div>
+
+                    <div class="flex items-center justify-between gap-3 mt-2.5 pt-1.5 border-t border-stone-200/60 dark:border-slate-800">
+                        <div class="text-xs text-stone-500 dark:text-slate-400 tabular-nums">
                             @if (message.created_at) {
-                            <span aria-hidden="true">·</span>
-                            <span class="tabular-nums">{{ message.created_at | date:'shortTime' }}</span>
+                            <span>{{ message.created_at | date:'shortTime' }}</span>
                             }
                         </div>
                         <button type="button" (click)="copyMessage($index, message.content)"
                             [attr.aria-label]="copiedMessageIndex() === $index ? 'Copied response' : 'Copy response'"
-                            class="min-h-[32px] px-2 rounded-lg text-xs font-medium text-stone-500 dark:text-slate-400 hover:text-emerald-700 dark:hover:text-emerald-300 hover:bg-stone-200/70 dark:hover:bg-slate-800 inline-flex items-center gap-1 whitespace-nowrap transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                            class="min-h-[32px] px-2 -mr-1 rounded-lg text-xs font-medium text-stone-500 dark:text-slate-400 hover:text-emerald-700 dark:hover:text-emerald-300 hover:bg-stone-200/70 dark:hover:bg-slate-800 inline-flex items-center gap-1 whitespace-nowrap transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
                             @if (copiedMessageIndex() === $index) {
                             <svg class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
@@ -100,9 +101,6 @@
                             <span>Copy</span>
                             }
                         </button>
-                    </div>
-
-                    <div class="text-stone-800 dark:text-stone-200 chat-message-content" [innerHTML]="message.content">
                     </div>
                 </article>
             </div>
