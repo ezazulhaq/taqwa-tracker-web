@@ -1,62 +1,76 @@
-import { ChangeDetectionStrategy, Component, effect, inject, linkedSignal, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { HeaderService } from '../header.service';
-import { AuthService } from '../../service/auth.service';
-import { version } from '../../../../package.json'
 import { TitleCasePipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, linkedSignal, signal } from '@angular/core';
+import { RouterLink, RouterLinkActive } from '@angular/router';
+import { version } from '../../../../package.json';
+import { AuthService } from '../../service/auth.service';
 import { OnboardingTourService } from '../../service/onboarding-tour.service';
+import { HeaderService } from '../header.service';
 
 @Component({
   selector: 'app-menu',
   imports: [
     RouterLink,
-    TitleCasePipe,
+    RouterLinkActive,
+    TitleCasePipe
   ],
   templateUrl: './menu.component.html',
   styleUrl: './menu.component.css',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '(document:keydown.escape)': 'onEscapeKey()'
+  }
 })
 export class MenuComponent {
-
   headerService = inject(HeaderService);
   authService = inject(AuthService);
   private readonly onboardingTour = inject(OnboardingTourService);
 
-  userName = linkedSignal(
-    () => this.authService.isAuthenticated()
-      ? this.authService.userMetaData()?.username
-      : "guest user"
+  userName = linkedSignal(() =>
+    this.authService.isAuthenticated()
+      ? (this.authService.userMetaData()?.username || 'User')
+      : 'Guest User'
   );
 
-  protected localMenuVisible = signal(false);
+  userInitials = computed(() => {
+    const raw = (this.userName() || 'G').trim();
+    const parts = raw.split(/\s+/).filter(Boolean);
+    if (parts.length >= 2) {
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+    return raw.slice(0, 2).toUpperCase();
+  });
 
+  protected localMenuVisible = signal(false);
   protected readonly appVersion: string = version;
 
   constructor() {
-    effect(
-      () => {
-        this.localMenuVisible.set(this.headerService.isMenuVisible());
-      }
-    );
+    effect(() => {
+      this.localMenuVisible.set(this.headerService.isMenuVisible());
+    });
   }
 
-  onMenuItemClick() {
+  onEscapeKey(): void {
+    if (this.localMenuVisible()) {
+      this.onMenuItemClick();
+    }
+  }
+
+  onMenuItemClick(): void {
     this.headerService.closeMenu();
   }
 
-  onReplayTour() {
+  onReplayTour(): void {
     this.onboardingTour.replayFromAnywhere();
   }
 
-  onLogOut() {
+  onLogOut(): void {
     this.authService.logout().subscribe({
       next: () => {
         this.onMenuItemClick();
       },
       error: (err) => {
-        console.log(err);
+        console.error('Logout error:', err);
       }
     });
   }
-
 }

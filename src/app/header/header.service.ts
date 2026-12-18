@@ -13,11 +13,19 @@ export class HeaderService {
   constructor() { }
 
   toggleMenu() {
-    this.isMenuVisible.update(value => !value);
+    const next = !this.isMenuVisible();
+    if (next) {
+      this.isSettingsVisible.set(false);
+    }
+    this.isMenuVisible.set(next);
   }
 
   toggleSettings() {
-    this.isSettingsVisible.update(value => !value);
+    const next = !this.isSettingsVisible();
+    if (next) {
+      this.isMenuVisible.set(false);
+    }
+    this.isSettingsVisible.set(next);
   }
 
   closeMenu() {

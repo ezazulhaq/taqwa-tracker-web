@@ -1,200 +1,322 @@
-@if(localMenuVisible()){
-<div (click)="onMenuItemClick()"
-    class="fixed z-[100] top-0 right-0 w-full h-full bg-gray-500/60 flex items-center justify-center"></div>
+@if (localMenuVisible()) {
+<div (click)="onMenuItemClick()" aria-hidden="true"
+  class="fixed inset-0 z-[100] bg-slate-950/45 backdrop-blur-[2px] transition-opacity"></div>
 }
-<div class="relative app-settings-right" [class.translate-x-0]="localMenuVisible()"
-    [class.translate-x-full]="!localMenuVisible()">
-    <!-- Menu Close Button -->
-    <div class="md:hidden absolute top-2 right-2">
-        <button class="app-menu-close-btn" (click)="onMenuItemClick()">
-            <svg class="size-5 fill-gray-300 hover:fill-gray-200" xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 384 512">
-                <path
-                    d="M342.6 150.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192 210.7 86.6 105.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L146.7 256 41.4 361.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192 301.3 297.4 406.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.3 256 342.6 150.6z" />
+
+<aside aria-label="Settings drawer" [attr.aria-hidden]="!localMenuVisible()"
+  class="fixed top-0 right-0 bottom-0 z-[110] w-full md:max-w-sm h-[100dvh] flex flex-col bg-stone-50 dark:bg-slate-900 border-l border-stone-200 dark:border-slate-800 shadow-2xl transform transition-transform duration-300 ease-out text-left"
+  [class]="localMenuVisible() ? 'translate-x-0' : 'translate-x-full pointer-events-none'">
+
+  <!-- Sticky Header -->
+  <div
+    class="shrink-0 flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 pt-safe-top bg-white/90 dark:bg-slate-900/95 border-b border-stone-200/80 dark:border-slate-800">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div
+        class="size-8 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
+        <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M10.343 3.94c.09-.542.56-.94 1.11-.94h1.093c.55 0 1.02.398 1.11.94l.149.894c.07.424.384.764.78.93.398.164.855.142 1.205-.108l.737-.527a1.125 1.125 0 011.45.12l.773.774c.39.389.44 1.002.12 1.45l-.527.737c-.25.35-.272.806-.107 1.204.165.397.505.71.93.78l.893.15c.543.09.94.56.94 1.109v1.094c0 .55-.397 1.02-.94 1.11l-.893.149c-.425.07-.765.383-.93.78-.165.398-.143.854.107 1.204l.527.738c.32.447.269 1.06-.12 1.45l-.774.773a1.125 1.125 0 01-1.449.12l-.738-.527c-.35-.25-.806-.272-1.203-.107-.397.165-.71.505-.781.929l-.149.894c-.09.542-.56.94-1.11.94h-1.094c-.55 0-1.019-.398-1.11-.94l-.148-.894c-.071-.424-.384-.764-.781-.93-.398-.164-.854-.142-1.204.108l-.738.527c-.447.32-1.06.269-1.45-.12l-.773-.774a1.125 1.125 0 01-.12-1.45l.527-.737c.25-.35.273-.806.108-1.204-.165-.397-.505-.71-.93-.78l-.894-.15c-.542-.09-.94-.56-.94-1.109v-1.094c0-.55.398-1.02.94-1.11l.894-.149c.424-.07.765-.383.93-.78.165-.398.143-.854-.107-1.204l-.527-.738a1.125 1.125 0 01.12-1.45l.773-.773a1.125 1.125 0 011.45-.12l.737.527c.35.25.807.272 1.204.107.397-.165.71-.505.78-.929l.15-.894z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+      </div>
+      <h2 class="font-app-serif text-lg font-bold text-stone-900 dark:text-slate-100 truncate">
+        Settings
+      </h2>
+    </div>
+    <button type="button" (click)="onMenuItemClick()" aria-label="Close settings"
+      class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-100/80 dark:bg-slate-800 text-stone-600 dark:text-slate-300 hover:bg-stone-200/70 dark:hover:bg-slate-700 hover:text-stone-900 dark:hover:text-white transition-colors shrink-0">
+      <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- Scrollable Sections -->
+  <div class="flex-1 overflow-y-auto px-4 sm:px-5 py-4 space-y-5">
+
+    <!-- Section 1: Appearance -->
+    <section aria-labelledby="settings-appearance-heading" class="space-y-1.5">
+      <h3 id="settings-appearance-heading" class="px-1 text-xs font-semibold text-stone-500 dark:text-slate-400">
+        Appearance
+      </h3>
+      <div
+        class="rounded-2xl bg-white dark:bg-slate-800/75 border border-stone-200/90 dark:border-slate-700/80 p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-sm font-semibold text-stone-800 dark:text-slate-100">Color Theme</span>
+          <span class="text-xs text-stone-500 dark:text-slate-400">
+            {{ isThemeDark() ? 'Dark mode' : 'Light mode' }}
+          </span>
+        </div>
+
+        <div role="group" aria-label="Color theme"
+          class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-stone-100 dark:bg-slate-900 border border-stone-200/70 dark:border-slate-700">
+          <button type="button" (click)="setLightTheme()" [attr.aria-pressed]="!isThemeDark()"
+            [class]="!isThemeDark()
+              ? 'min-h-[44px] flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold bg-white text-stone-900 shadow-sm transition-colors whitespace-nowrap'
+              : 'min-h-[44px] flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-slate-400 hover:text-slate-200 transition-colors whitespace-nowrap'">
+            <svg class="size-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
             </svg>
-        </button>
-    </div>
+            <span>Light</span>
+          </button>
 
-    <!-- Menu Items -->
-    <!-- Theme Menu Item -->
-    <div class="group app-settings-item">
-        <div
-            class="text-slate-700 dark:text-gray-400 group-hover:text-slate-900 dark:group-hover:text-gray-200 text-lg font-semibold">
-            Theme
-        </div>
-
-        <!-- Dark/Light Mode Button -->
-        <button (click)="switchTheme()" class="app-theme">
-            @if (!isThemeDark()) {
-            <!-- Dark SVG Icon -->
-            <svg class="size-5 md:size-6" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-                <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
+          <button type="button" (click)="setDarkTheme()" [attr.aria-pressed]="isThemeDark()"
+            [class]="isThemeDark()
+              ? 'min-h-[44px] flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold bg-slate-800 text-slate-100 shadow-sm transition-colors whitespace-nowrap'
+              : 'min-h-[44px] flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-stone-600 hover:text-stone-900 transition-colors whitespace-nowrap'">
+            <svg class="size-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
             </svg>
-            }
-            @else {
-            <!-- Light SVG Icon -->
-            <svg class="size-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-                <path
-                    d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z"
-                    fill-rule="evenodd" clip-rule="evenodd"></path>
-            </svg>
-            }
-        </button>
-    </div>
-
-    @if (authService.isAuthenticated()) {
-    <!-- Quran Translator Menu Item -->
-    <div class="app-settings-item">
-        <div
-            class="text-slate-700 dark:text-gray-400 group-hover:text-slate-900 dark:group-hover:text-gray-200 text-lg font-semibold">
-            Quran Translator
+            <span>Dark</span>
+          </button>
         </div>
+      </div>
+    </section>
 
-        @defer (when quranTranslators().length > 0) {
-        <select (change)="onQuranTranslatorChange($event)"
-            class="p-2 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-slate-500 focus:border-slate-500 appearance-none bg-none">
-            @for (translator of quranTranslators(); track $index) {
-            <option [value]="translator.name" [selected]="translator.name === selectedTranslator()">
-                {{translator.full_name}}
-            </option>
-            }
-        </select>
-        }
-        @placeholder {
-        <div class="animate-pulse h-10 w-32 bg-gray-600 dark:bg-slate-200 rounded"></div>
-        }
-    </div>
-
-    <!-- Hadith Source Menu Item -->
-    <div class="app-settings-item">
-        <div
-            class="text-slate-700 dark:text-gray-400 group-hover:text-slate-900 dark:group-hover:text-gray-200 text-lg font-semibold">
-            Hadith Source
-        </div>
-
-        @defer (when quranTranslators().length > 0) {
-        <select (change)="onHadithSourceChange($event)"
-            class="p-2 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-slate-500 focus:border-slate-500 appearance-none bg-none">
-            @for (source of hadithSources(); track $index) {
-            <option [value]="source" [selected]="source === selectedSource()">
-                {{source}}
-            </option>
-            }
-        </select>
-        }
-        @placeholder {
-        <div class="animate-pulse h-10 w-32 bg-gray-600 dark:bg-slate-200 rounded"></div>
-        }
-    </div>
-    }
-
-    <!-- Hanafi Switch -->
-    <div class="group app-settings-item">
-        <div
-            class="text-slate-700 dark:text-gray-400 group-hover:text-slate-900 dark:group-hover:text-gray-200 text-lg font-semibold">
-            Hanafi (Asr)
-        </div>
-        <button type="button" role="switch" [attr.aria-checked]="prayerService.isHanafi()" (click)="toggleHanafi()"
-            [ngClass]="prayerService.isHanafi() ? 'bg-emerald-600 dark:bg-emerald-500' : 'bg-stone-300 dark:bg-slate-600'"
-            class="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2">
-            <span [ngClass]="prayerService.isHanafi() ? 'translate-x-5' : 'translate-x-0'"
-                class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out">
-            </span>
-        </button>
-    </div>
-
-    <!-- Salah Alert Switch -->
-    <div class="group app-settings-item">
-        <div
-            class="text-slate-700 dark:text-gray-400 group-hover:text-slate-900 dark:group-hover:text-gray-200 text-lg font-semibold">
-            Salah Alert
-        </div>
-        <button type="button" role="switch"
-            [attr.aria-checked]="notificationService.notificationsEnabled() && notificationService.userNotificationsEnabled()"
-            (click)="toggleNotifications()"
-            [ngClass]="(notificationService.notificationsEnabled() && notificationService.userNotificationsEnabled()) ? 'bg-emerald-600 dark:bg-emerald-500' : 'bg-stone-300 dark:bg-slate-600'"
-            class="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2">
+    <!-- Section 2: Prayer & Calendar -->
+    <section aria-labelledby="settings-prayer-heading" class="space-y-1.5">
+      <h3 id="settings-prayer-heading" class="px-1 text-xs font-semibold text-stone-500 dark:text-slate-400">
+        Prayer &amp; Calendar
+      </h3>
+      <div
+        class="rounded-2xl bg-white dark:bg-slate-800/75 border border-stone-200/90 dark:border-slate-700/80 divide-y divide-stone-100 dark:divide-slate-700/60">
+        <!-- Hanafi Switch -->
+        <div class="p-3.5 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-sm font-semibold text-stone-800 dark:text-slate-100">Hanafi Asr Method</p>
+            <p class="text-xs text-stone-500 dark:text-slate-400 mt-0.5 leading-snug">
+              {{ prayerService.isHanafi()
+                ? '2× shadow length for later Asr & Abyad twilight.'
+                : 'Standard 1× shadow length for Asr.' }}
+            </p>
+          </div>
+          <button type="button" role="switch" aria-label="Hanafi Asr Method"
+            [attr.aria-checked]="prayerService.isHanafi()" (click)="toggleHanafi()"
+            [class]="prayerService.isHanafi()
+              ? 'relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full bg-emerald-600 dark:bg-emerald-500 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500/40'
+              : 'relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full bg-stone-300 dark:bg-slate-600 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500/40'">
             <span
-                [ngClass]="(notificationService.notificationsEnabled() && notificationService.userNotificationsEnabled()) ? 'translate-x-5' : 'translate-x-0'"
-                class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out">
+              [class]="prayerService.isHanafi()
+                ? 'pointer-events-none inline-block size-5 transform rounded-full bg-white shadow transition-transform duration-200 translate-x-6'
+                : 'pointer-events-none inline-block size-5 transform rounded-full bg-white shadow transition-transform duration-200 translate-x-1'">
             </span>
-        </button>
-    </div>
-    <!-- Ayah Font Size adjustment -->
-    <div class="group app-settings-item">
-        <div
-            class="text-slate-700 dark:text-gray-400 group-hover:text-slate-900 dark:group-hover:text-gray-200 text-lg font-semibold">
-            Ayah Font Size
+          </button>
         </div>
-        <div class="flex items-center space-x-4">
-            <button (click)="decreaseFontSize()"
-                class="p-2 rounded-lg bg-stone-100 dark:bg-slate-700 hover:bg-stone-200 dark:hover:bg-slate-600 transition-colors">
-                <svg class="size-4 text-stone-600 dark:text-stone-300" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z"
-                        clip-rule="evenodd" />
-                </svg>
+
+        <!-- Hijri Offset Stepper -->
+        <div class="p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <p class="text-sm font-semibold text-stone-800 dark:text-slate-100">Hijri Date Offset</p>
+              <p class="text-xs text-stone-500 dark:text-slate-400 mt-0.5">
+                Adjust moon-sighting calendar date (±2 days)
+              </p>
+            </div>
+            @if (prayerService.hijriOffset() !== 0) {
+            <button type="button" (click)="resetHijriOffset()"
+              class="min-h-[32px] px-2.5 py-1 rounded-lg text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-colors whitespace-nowrap shrink-0">
+              Reset
             </button>
-            <span class="text-stone-800 dark:text-stone-200 font-medium min-w-[3ch] text-center text-lg">
-                {{ quranService.ayahFontSize() }}
-            </span>
-            <button (click)="increaseFontSize()"
-                class="p-2 rounded-lg bg-stone-100 dark:bg-slate-700 hover:bg-stone-200 dark:hover:bg-slate-600 transition-colors">
-                <svg class="size-4 text-stone-600 dark:text-stone-300" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd"
-                        d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
-                        clip-rule="evenodd" />
-                </svg>
-            </button>
-        </div>
-    </div>
-
-    <!-- Hijri Adjustment -->
-    <div class="group app-settings-item">
-        <div
-            class="text-slate-700 dark:text-gray-400 group-hover:text-slate-900 dark:group-hover:text-gray-200 text-lg font-semibold">
-            Hijri Adjustment
-        </div>
-
-        <select (change)="updateHijriOffset($event)"
-            class="p-2 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-slate-500 focus:border-slate-500 appearance-none bg-none">
-            <option value="-2" [selected]="prayerService.hijriOffset() === -2">-2 Days</option>
-            <option value="-1" [selected]="prayerService.hijriOffset() === -1">-1 Day</option>
-            <option value="0" [selected]="prayerService.hijriOffset() === 0">0 Days</option>
-            <option value="1" [selected]="prayerService.hijriOffset() === 1">+1 Day</option>
-            <option value="2" [selected]="prayerService.hijriOffset() === 2">+2 Days</option>
-        </select>
-    </div>
-
-    <!-- Save Button -->
-    @if (authService.isAuthenticated()) {
-    <div class="px-5 pb-6 pt-2">
-        <button (click)="savePreferences()" [disabled]="isSaving()"
-            class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition-all shadow-lg hover:shadow-emerald-500/30 flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed">
-            @if (isSaving()) {
-            <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none"
-                viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                <path class="opacity-75" fill="currentColor"
-                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
-                </path>
-            </svg>
-            <span>Saving...</span>
-            } @else {
-            <svg class="size-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
-            </svg>
-            <span>Save Settings</span>
             }
-        </button>
-        @if (saveMessage()) {
-        <p class="mt-3 text-center text-sm font-bold animate-fade-in"
-            [class.text-emerald-600]="saveMessage().includes('success')"
-            [class.text-red-500]="saveMessage().includes('Error')">
-            {{ saveMessage() }}
-        </p>
-        }
-    </div>
-    }
+          </div>
 
-</div>
+          <div class="flex items-center justify-between gap-2 pt-0.5">
+            <button type="button" (click)="stepHijriOffset(-1)" [disabled]="prayerService.hijriOffset() <= -2"
+              aria-label="Decrease Hijri offset by 1 day"
+              class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-900 hover:bg-stone-100 dark:hover:bg-slate-700 text-stone-700 dark:text-slate-200 transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+              <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14" />
+              </svg>
+            </button>
+
+            <div class="flex-1 text-center">
+              <span class="text-sm font-semibold text-stone-900 dark:text-slate-100 tabular-nums">
+                {{ hijriOffsetLabel() }}
+              </span>
+            </div>
+
+            <button type="button" (click)="stepHijriOffset(1)" [disabled]="prayerService.hijriOffset() >= 2"
+              aria-label="Increase Hijri offset by 1 day"
+              class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-900 hover:bg-stone-100 dark:hover:bg-slate-700 text-stone-700 dark:text-slate-200 transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+              <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Quran & Hadith -->
+    <section aria-labelledby="settings-reading-heading" class="space-y-1.5">
+      <h3 id="settings-reading-heading" class="px-1 text-xs font-semibold text-stone-500 dark:text-slate-400">
+        Quran &amp; Hadith
+      </h3>
+      <div
+        class="rounded-2xl bg-white dark:bg-slate-800/75 border border-stone-200/90 dark:border-slate-700/80 divide-y divide-stone-100 dark:divide-slate-700/60">
+        <!-- Ayah Font Size + Live Preview -->
+        <div class="p-3.5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <p class="text-sm font-semibold text-stone-800 dark:text-slate-100">Ayah Font Size</p>
+              <p class="text-xs text-stone-500 dark:text-slate-400 mt-0.5">Arabic script reading scale</p>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" (click)="decreaseFontSize()" [disabled]="quranService.ayahFontSize() <= 16"
+                aria-label="Decrease Ayah font size"
+                class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-900 hover:bg-stone-100 dark:hover:bg-slate-700 text-stone-700 dark:text-slate-200 transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+                <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14" />
+                </svg>
+              </button>
+
+              <span class="min-w-[4.5ch] text-center text-sm font-semibold text-stone-900 dark:text-slate-100 tabular-nums">
+                {{ quranService.ayahFontSize() }}px
+              </span>
+
+              <button type="button" (click)="increaseFontSize()" [disabled]="quranService.ayahFontSize() >= 64"
+                aria-label="Increase Ayah font size"
+                class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-900 hover:bg-stone-100 dark:hover:bg-slate-700 text-stone-700 dark:text-slate-200 transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+                <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Live Arabic Preview -->
+          <div
+            class="rounded-xl bg-stone-50 dark:bg-slate-900/80 border border-stone-200/70 dark:border-slate-700/70 px-3.5 py-3 text-center overflow-hidden">
+            <p class="text-xs text-stone-400 dark:text-slate-500 mb-1.5">Live preview</p>
+            <p dir="rtl" lang="ar" [style.fontSize.px]="quranService.ayahFontSize()"
+              class="font-indopak leading-relaxed text-stone-900 dark:text-slate-100 break-words">
+              بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+            </p>
+          </div>
+        </div>
+
+        @if (authService.isAuthenticated()) {
+        <!-- Quran Translator -->
+        <div class="p-3.5 space-y-2">
+          <label for="settings-quran-translator" class="block text-sm font-semibold text-stone-800 dark:text-slate-100">
+            Quran Translator
+          </label>
+          @if (quranTranslators().length > 0) {
+          <select id="settings-quran-translator" (change)="onQuranTranslatorChange($event)"
+            class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm text-stone-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600">
+            @for (translator of quranTranslators(); track translator.name) {
+            <option [value]="translator.name" [selected]="translator.name === selectedTranslator()">
+              {{ translator.full_name }}
+            </option>
+            }
+          </select>
+          } @else {
+          <div class="animate-pulse h-11 w-full rounded-xl bg-stone-200 dark:bg-slate-700"></div>
+          }
+        </div>
+
+        <!-- Hadith Source -->
+        <div class="p-3.5 space-y-2">
+          <label for="settings-hadith-source" class="block text-sm font-semibold text-stone-800 dark:text-slate-100">
+            Hadith Collection
+          </label>
+          @if (hadithSources().length > 0) {
+          <select id="settings-hadith-source" (change)="onHadithSourceChange($event)"
+            class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm text-stone-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600">
+            @for (source of hadithSources(); track source) {
+            <option [value]="source" [selected]="source === selectedSource()">
+              {{ source }}
+            </option>
+            }
+          </select>
+          } @else {
+          <div class="animate-pulse h-11 w-full rounded-xl bg-stone-200 dark:bg-slate-700"></div>
+          }
+        </div>
+        }
+      </div>
+    </section>
+
+    <!-- Section 4: Alerts -->
+    <section aria-labelledby="settings-alerts-heading" class="space-y-1.5">
+      <h3 id="settings-alerts-heading" class="px-1 text-xs font-semibold text-stone-500 dark:text-slate-400">
+        Alerts
+      </h3>
+      <div
+        class="rounded-2xl bg-white dark:bg-slate-800/75 border border-stone-200/90 dark:border-slate-700/80 p-3.5 space-y-2">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-sm font-semibold text-stone-800 dark:text-slate-100">Salah Alerts</p>
+            <p class="text-xs text-stone-500 dark:text-slate-400 mt-0.5">
+              Browser notifications for upcoming prayers
+            </p>
+          </div>
+
+          <button type="button" role="switch" aria-label="Salah Alerts"
+            [attr.aria-checked]="isAlertsActive()"
+            (click)="toggleNotifications()"
+            [class]="isAlertsActive()
+              ? 'relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full bg-emerald-600 dark:bg-emerald-500 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500/40'
+              : 'relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full bg-stone-300 dark:bg-slate-600 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500/40'">
+            <span
+              [class]="isAlertsActive()
+                ? 'pointer-events-none inline-block size-5 transform rounded-full bg-white shadow transition-transform duration-200 translate-x-6'
+                : 'pointer-events-none inline-block size-5 transform rounded-full bg-white shadow transition-transform duration-200 translate-x-1'">
+            </span>
+          </button>
+        </div>
+
+        <p
+          [class]="notificationState() === 'blocked'
+            ? 'text-xs font-medium text-amber-700 dark:text-amber-400 leading-snug'
+            : notificationState() === 'active'
+              ? 'text-xs font-medium text-emerald-700 dark:text-emerald-400 leading-snug'
+              : 'text-xs text-stone-500 dark:text-slate-400 leading-snug'">
+          {{ notificationHint() }}
+        </p>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Sticky Footer -->
+  <div
+    class="shrink-0 border-t border-stone-200/80 dark:border-slate-800 bg-white/90 dark:bg-slate-900/95 px-4 sm:px-5 pt-3 pb-4 pb-safe-bottom">
+    @if (authService.isAuthenticated()) {
+    <button type="button" (click)="savePreferences()" [disabled]="isSaving()"
+      class="w-full min-h-[48px] flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-400 dark:text-slate-950 text-white font-semibold text-sm px-4 py-3 shadow-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed whitespace-nowrap">
+      @if (isSaving()) {
+      <svg class="animate-spin size-4 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+        <path class="opacity-75" fill="currentColor"
+          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+        </path>
+      </svg>
+      <span>Saving...</span>
+      } @else {
+      <svg class="size-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round"
+          d="M17 16v2a2 2 0 01-2 2H5a2 2 0 01-2-2v-7a2 2 0 012-2h2m3-4H9a2 2 0 00-2 2v7a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-1m-1 4l-3 3m0 0l-3-3m3 3V3" />
+      </svg>
+      <span>Save Settings</span>
+      }
+    </button>
+
+    @if (saveMessage()) {
+    <p role="status"
+      [class]="saveSuccess()
+        ? 'mt-2.5 text-center text-xs font-semibold text-emerald-700 dark:text-emerald-400'
+        : 'mt-2.5 text-center text-xs font-semibold text-rose-600 dark:text-rose-400'">
+      {{ saveMessage() }}
+    </p>
+    }
+    } @else {
+    <p class="text-center text-xs text-stone-500 dark:text-slate-400">
+      Changes are saved automatically on this device.
+    </p>
+    }
+  </div>
+</aside>
