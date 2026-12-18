@@ -16,12 +16,12 @@
                 </p>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" (click)="onNewChat()"
-                    class="min-h-[40px] px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600 text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
-                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                <button type="button" (click)="onNewChat()" aria-label="New chat" title="New chat"
+                    class="min-h-[44px] min-w-[44px] rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600 text-white flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
                     </svg>
-                    <span>New Chat</span>
                 </button>
                 <button type="button" (click)="onCloseDrawer()" aria-label="Close conversation history"
                     class="min-h-[44px] min-w-[44px] rounded-xl text-stone-500 dark:text-slate-400 hover:bg-stone-100 dark:hover:bg-slate-800 hover:text-stone-800 dark:hover:text-stone-100 flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
