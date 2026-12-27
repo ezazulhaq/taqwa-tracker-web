@@ -46,28 +46,50 @@ export class SettingsComponent {
     return offset > 0 ? `+${offset} ${unit}` : `${offset} ${unit}`;
   });
 
+  notificationMode = computed(() => this.notificationService.deliveryMode());
+
   isAlertsActive = computed(() =>
     this.notificationService.notificationsEnabled() &&
     this.notificationService.userNotificationsEnabled()
   );
 
-  notificationState = computed<'active' | 'blocked' | 'off'>(() => {
-    if (this.notificationService.permissionStatus() === 'denied') {
-      return 'blocked';
-    }
-    return this.isAlertsActive() ? 'active' : 'off';
+  canToggleAlerts = computed(() => {
+    const mode = this.notificationMode();
+    return mode !== 'unsupported' && mode !== 'ios-install-required';
+  });
+
+  notificationState = computed<'background' | 'foreground' | 'blocked' | 'ios' | 'off'>(() => {
+    const mode = this.notificationMode();
+    if (mode === 'background') return 'background';
+    if (mode === 'foreground-only') return 'foreground';
+    if (mode === 'blocked') return 'blocked';
+    if (mode === 'ios-install-required') return 'ios';
+    return 'off';
   });
 
   notificationHint = computed(() => {
-    const state = this.notificationState();
-    if (state === 'blocked') {
+    const mode = this.notificationMode();
+    if (mode === 'background') {
+      return 'Background push active — alerts arrive even when the app is closed.';
+    }
+    if (mode === 'foreground-only') {
+      return 'Open-app alerts active — closed-app delivery activates once the push server connects.';
+    }
+    if (mode === 'ios-install-required') {
+      return 'On iPhone or iPad, add this app to your Home Screen first to enable prayer notifications.';
+    }
+    if (mode === 'unsupported') {
+      return 'This browser does not support prayer notifications.';
+    }
+    if (mode === 'blocked') {
       return 'Blocked in browser settings — allow site notifications to turn alerts back on.';
     }
-    if (state === 'active') {
-      return 'Active — browser alerts will trigger at prayer times while open.';
-    }
-    return 'Off — enable the switch to allow daily Salah reminders.';
+    return 'Off — enable for daily Fajr, Dhuhr, Asr, Maghrib, and Isha alerts.';
   });
+
+  isTestingNotification = signal(false);
+  testNotificationMessage = signal('');
+  testNotificationSuccess = signal(false);
 
   isSaving = signal(false);
   saveMessage = signal('');
@@ -76,6 +98,7 @@ export class SettingsComponent {
   private translatorsLoaded = false;
   private sourcesLoaded = false;
   private saveResetTimer: ReturnType<typeof setTimeout> | null = null;
+  private testResetTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
     effect(() => {
@@ -96,6 +119,9 @@ export class SettingsComponent {
     this.destroyRef.onDestroy(() => {
       if (this.saveResetTimer) {
         clearTimeout(this.saveResetTimer);
+      }
+      if (this.testResetTimer) {
+        clearTimeout(this.testResetTimer);
       }
     });
   }
@@ -166,10 +192,37 @@ export class SettingsComponent {
   }
 
   toggleNotifications(): void {
+    if (!this.canToggleAlerts() || this.notificationService.isSyncingPush()) {
+      return;
+    }
+    this.testNotificationMessage.set('');
     if (this.notificationService.notificationsEnabled()) {
-      this.notificationService.toggleUserNotifications();
+      void this.notificationService.toggleUserNotifications();
     } else {
-      this.notificationService.requestPermission();
+      void this.notificationService.requestPermission();
+    }
+  }
+
+  async sendTestNotification(): Promise<void> {
+    if (this.isTestingNotification()) {
+      return;
+    }
+
+    if (this.testResetTimer) {
+      clearTimeout(this.testResetTimer);
+      this.testResetTimer = null;
+    }
+
+    this.isTestingNotification.set(true);
+    this.testNotificationMessage.set('');
+
+    try {
+      const result = await this.notificationService.sendTestNotification();
+      this.testNotificationSuccess.set(result.ok);
+      this.testNotificationMessage.set(result.message);
+      this.testResetTimer = setTimeout(() => this.testNotificationMessage.set(''), 5500);
+    } finally {
+      this.isTestingNotification.set(false);
     }
   }
 

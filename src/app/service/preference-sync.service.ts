@@ -63,14 +63,12 @@ export class PreferenceSyncService {
 
         // Apply Hanafi Preference
         if (prefs.hanafi !== undefined) {
-            this.prayerService.isHanafi.set(prefs.hanafi);
-            localStorage.setItem('hanafiPreference', prefs.hanafi.toString());
+            this.prayerService.setHanafiPreference(prefs.hanafi);
         }
 
         // Apply Notifications Preference
         if (prefs.salah_alerts !== undefined) {
-            this.notificationService.userNotificationsEnabled.set(prefs.salah_alerts);
-            localStorage.setItem('userNotificationsEnabled', prefs.salah_alerts.toString());
+            this.notificationService.applyRemotePreference(prefs.salah_alerts);
         }
 
         // Apply Font Size
