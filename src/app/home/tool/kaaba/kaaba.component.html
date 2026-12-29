@@ -130,6 +130,7 @@
 
         <!-- Rotating Precision Compass Rose -->
         <div class="compass-rose-layer"
+          [class.is-live]="hasLiveSensor()"
           [style.transform]="'rotate(' + dialRotation() + 'deg)'">
           <svg class="w-full h-full" viewBox="0 0 360 360" role="img"
             [attr.aria-label]="'Qibla compass dial showing bearing ' + (formattedQiblaBearing() ?? 'calculating') + ' degrees'">
