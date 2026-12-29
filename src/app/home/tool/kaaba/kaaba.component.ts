@@ -30,6 +30,15 @@ const KAABA_LATITUDE = 21.422487;
 const KAABA_LONGITUDE = 39.826206;
 const EARTH_RADIUS_KM = 6371;
 const ALIGNMENT_TOLERANCE_DEG = 5;
+const HEADING_SMOOTHING_FACTOR = 0.32;
+
+function normalizeAngle(deg: number): number {
+  return ((deg % 360) + 360) % 360;
+}
+
+function shortestAngleDelta(fromDeg: number, toDeg: number): number {
+  return normalizeAngle(toDeg - fromDeg + 180) - 180;
+}
 
 const CARDINAL_ANGLES: Record<number, string> = {
   0: 'N',
@@ -79,8 +88,8 @@ export class KaabaComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly isBrowser = isPlatformBrowser(this.platformId);
 
-  private orientationListener?: (event: ExtendedDeviceOrientationEvent) => void;
-  private orientationEventType?: string;
+  private orientationListeners: Array<{ type: string; listener: EventListener }> = [];
+  private hasAbsoluteReading = false;
   private lastDialAngle: number | null = null;
   private wasAligned = false;
 
@@ -105,20 +114,20 @@ export class KaabaComponent implements OnInit {
 
   readonly formattedQiblaBearing = computed(() => {
     const bearing = this.qiblaBearing();
-    return bearing === null ? null : Math.round((bearing % 360 + 360) % 360);
+    return bearing === null ? null : Math.round(normalizeAngle(bearing)) % 360;
   });
 
   readonly qiblaSector = computed(() => {
     const bearing = this.qiblaBearing();
     if (bearing === null) return '';
     const dirs = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
-    const idx = Math.round(((bearing % 360 + 360) % 360) / 22.5) % 16;
+    const idx = Math.round(normalizeAngle(bearing) / 22.5) % 16;
     return dirs[idx];
   });
 
   readonly formattedHeading = computed(() => {
     const heading = this.deviceHeading();
-    return heading === null ? null : Math.round((heading % 360 + 360) % 360);
+    return heading === null ? null : Math.round(normalizeAngle(heading)) % 360;
   });
 
   readonly distanceToKaabaKm = computed(() => {
@@ -151,7 +160,7 @@ export class KaabaComponent implements OnInit {
     if (!this.hasLiveSensor() || bearing === null || heading === null) {
       return null;
     }
-    return ((bearing - heading + 540) % 360) - 180;
+    return shortestAngleDelta(heading, bearing);
   });
 
   readonly isAligned = computed(() => {
@@ -223,26 +232,11 @@ export class KaabaComponent implements OnInit {
 
   constructor() {
     if (this.isBrowser) {
-      this.isIOS.set(/iPad|iPhone|iPod/.test(navigator.userAgent));
+      this.isIOS.set(
+        /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+      );
     }
-
-    // Smooth shortest-path rotation for the compass rose
-    effect(() => {
-      const target = this.hasLiveSensor() && this.deviceHeading() !== null
-        ? -(this.deviceHeading() as number)
-        : 0;
-
-      if (this.lastDialAngle === null) {
-        this.lastDialAngle = target;
-        this.dialRotation.set(target);
-        return;
-      }
-
-      const delta = ((target - this.lastDialAngle + 540) % 360) - 180;
-      const nextAngle = this.lastDialAngle + delta;
-      this.lastDialAngle = nextAngle;
-      this.dialRotation.set(nextAngle);
-    });
 
     // Gentle haptic cue when entering alignment zone
     effect(() => {
@@ -305,8 +299,11 @@ export class KaabaComponent implements OnInit {
   recheckSensors(): void {
     if (!this.isBrowser) return;
     this.detachOrientationListener();
+    this.hasAbsoluteReading = false;
     this.hasLiveSensor.set(false);
     this.deviceHeading.set(null);
+    this.lastDialAngle = null;
+    this.dialRotation.set(0);
     this.checkOrientationPermission();
   }
 
@@ -358,50 +355,109 @@ export class KaabaComponent implements OnInit {
     if (!this.isBrowser) return;
 
     const win = window as unknown as Record<string, unknown>;
-    if ('DeviceOrientationEvent' in win || 'ondeviceorientationabsolute' in win) {
-      this.detachOrientationListener();
+    if (!('DeviceOrientationEvent' in win) && !('ondeviceorientationabsolute' in win)) {
+      return;
+    }
 
-      this.orientationListener = (event: ExtendedDeviceOrientationEvent) => {
-        let rawHeading: number | null = null;
-        if (this.isIOS()) {
-          rawHeading = typeof event.webkitCompassHeading === 'number' && !Number.isNaN(event.webkitCompassHeading)
-            ? event.webkitCompassHeading
-            : null;
-        } else if (typeof event.alpha === 'number' && !Number.isNaN(event.alpha)) {
-          rawHeading = (360 - event.alpha) % 360;
-        }
+    this.detachOrientationListener();
+    this.hasAbsoluteReading = false;
 
+    const hasAbsoluteSupport = !this.isIOS() && 'ondeviceorientationabsolute' in win;
+
+    const register = (type: string, isAbsoluteStream: boolean) => {
+      const listener: EventListener = (rawEvent: Event) => {
+        const rawHeading = this.extractHeading(
+          rawEvent as ExtendedDeviceOrientationEvent,
+          isAbsoluteStream,
+          hasAbsoluteSupport
+        );
         if (rawHeading !== null) {
-          this.hasLiveSensor.set(true);
-          const normalized = (rawHeading + 360) % 360;
-          const prev = this.deviceHeading();
-          if (prev === null) {
-            this.deviceHeading.set(normalized);
-          } else {
-            const diff = ((normalized - prev + 540) % 360) - 180;
-            this.deviceHeading.set((prev + diff * 0.32 + 360) % 360);
-          }
+          this.applyHeading(rawHeading);
         }
       };
+      this.orientationListeners.push({ type, listener });
+      window.addEventListener(type, listener, true);
+    };
 
-      if (this.isIOS()) {
-        this.orientationEventType = 'deviceorientation';
-      } else if ('ondeviceorientationabsolute' in win) {
-        this.orientationEventType = 'deviceorientationabsolute';
-      } else {
-        this.orientationEventType = 'deviceorientation';
-      }
-
-      window.addEventListener(this.orientationEventType, this.orientationListener as EventListener, true);
+    if (this.isIOS()) {
+      register('deviceorientation', false);
+    } else if (hasAbsoluteSupport) {
+      register('deviceorientationabsolute', true);
+      // Fallback for browsers exposing ondeviceorientationabsolute while delivering absolute readings on deviceorientation
+      register('deviceorientation', false);
+    } else {
+      register('deviceorientation', false);
     }
   }
 
-  private detachOrientationListener(): void {
-    if (this.isBrowser && this.orientationListener && this.orientationEventType) {
-      window.removeEventListener(this.orientationEventType, this.orientationListener as EventListener, true);
-      this.orientationListener = undefined;
-      this.orientationEventType = undefined;
+  private extractHeading(
+    event: ExtendedDeviceOrientationEvent,
+    isAbsoluteStream: boolean,
+    hasAbsoluteSupport: boolean
+  ): number | null {
+    if (
+      typeof event.webkitCompassHeading === 'number' &&
+      Number.isFinite(event.webkitCompassHeading) &&
+      event.webkitCompassHeading >= 0
+    ) {
+      return event.webkitCompassHeading;
     }
+
+    if (this.isIOS()) {
+      return null;
+    }
+
+    if (typeof event.alpha !== 'number' || !Number.isFinite(event.alpha)) {
+      return null;
+    }
+
+    if (isAbsoluteStream) {
+      this.hasAbsoluteReading = true;
+      return normalizeAngle(360 - event.alpha);
+    }
+
+    if (this.hasAbsoluteReading) {
+      return null;
+    }
+
+    if (!hasAbsoluteSupport || event.absolute === true) {
+      if (event.absolute === true) {
+        this.hasAbsoluteReading = true;
+      }
+      return normalizeAngle(360 - event.alpha);
+    }
+
+    return null;
+  }
+
+  private applyHeading(rawHeading: number): void {
+    if (!Number.isFinite(rawHeading)) return;
+
+    const normalized = normalizeAngle(rawHeading);
+    const prevHeading = this.deviceHeading();
+    const nextHeading = prevHeading === null
+      ? normalized
+      : normalizeAngle(prevHeading + shortestAngleDelta(prevHeading, normalized) * HEADING_SMOOTHING_FACTOR);
+
+    const targetDialAngle = -nextHeading;
+    const nextDialAngle = this.lastDialAngle === null
+      ? shortestAngleDelta(0, targetDialAngle)
+      : this.lastDialAngle + shortestAngleDelta(this.lastDialAngle, targetDialAngle);
+
+    this.lastDialAngle = nextDialAngle;
+    const roundedDialAngle = Math.round(nextDialAngle * 100) / 100;
+
+    this.hasLiveSensor.set(true);
+    this.deviceHeading.set(nextHeading);
+    this.dialRotation.set(roundedDialAngle);
+  }
+
+  private detachOrientationListener(): void {
+    if (!this.isBrowser) return;
+    for (const { type, listener } of this.orientationListeners) {
+      window.removeEventListener(type, listener, true);
+    }
+    this.orientationListeners = [];
   }
 
   getCardinalLabel(deg: number): string {

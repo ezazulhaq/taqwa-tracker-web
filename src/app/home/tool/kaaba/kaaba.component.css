@@ -1,7 +1,12 @@
 .compass-rose-layer {
   @apply absolute inset-2 w-[calc(100%-1rem)] h-[calc(100%-1rem)];
+  transform-origin: center center;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.compass-rose-layer.is-live {
   will-change: transform;
-  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: none;
 }
 
 .compass-face-fill {
