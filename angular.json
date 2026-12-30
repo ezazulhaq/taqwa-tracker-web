@@ -53,12 +53,7 @@
                 }
               ],
               "outputHashing": "all",
-              "serviceWorker": "ngsw-config.json",
-              "optimization": {
-                "styles": {
-                  "inlineCritical": false
-                }
-              }
+              "serviceWorker": "ngsw-config.json"
             },
             "development": {
               "optimization": false,
