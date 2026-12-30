@@ -27,8 +27,17 @@
               }
             ],
             "styles": [
-              "node_modules/driver.js/dist/driver.css",
-              "src/styles.css"
+              "src/styles.css",
+              {
+                "input": "node_modules/driver.js/dist/driver.css",
+                "bundleName": "driver-tour",
+                "inject": false
+              },
+              {
+                "input": "src/driver-tour.css",
+                "bundleName": "driver-tour",
+                "inject": false
+              }
             ],
             "scripts": []
           },
@@ -43,8 +52,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "5MB",
-                  "maximumError": "10MB"
+                  "maximumWarning": "850kB",
+                  "maximumError": "1.2MB"
                 },
                 {
                   "type": "anyComponentStyle",
