@@ -4,7 +4,12 @@ import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { SalahAppService } from '../../service/salah-app.service';
 import { NamazTimes } from '../../model/namaz-time.model';
-import moment from 'moment-hijri';
+
+const HIJRI_FORMATTER = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {
+  month: 'long',
+  day: 'numeric',
+  year: 'numeric',
+});
 
 @Component({
   selector: 'app-prayer-times-widget',
@@ -65,8 +70,12 @@ export class PrayerTimesWidgetComponent {
 
   hijriDate = computed(() => {
     const offset = this.salahService.hijriOffset();
-    const adjustedDate = moment(this.currentDate()).add(offset, 'days');
-    return adjustedDate.format('iMMMM iD, iYYYY') + ' AH';
+    const adjustedDate = new Date(this.currentDate().getTime() + offset * 86_400_000);
+    const parts = HIJRI_FORMATTER.formatToParts(adjustedDate);
+    const month = parts.find(p => p.type === 'month')?.value ?? '';
+    const day = parts.find(p => p.type === 'day')?.value ?? '';
+    const year = parts.find(p => p.type === 'year')?.value ?? '';
+    return `${month} ${day}, ${year} AH`;
   });
 
   // Computed signal to process prayer times into a view model and determine the current prayer

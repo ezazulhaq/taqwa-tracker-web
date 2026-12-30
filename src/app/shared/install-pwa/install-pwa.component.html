@@ -5,7 +5,7 @@
         class="relative bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-emerald-100 dark:border-slate-700 p-4 pt-6 sm:p-4 flex flex-col sm:flex-row items-center gap-4 max-w-2xl mx-auto">
 
         <!-- Close Button (Top Right) -->
-        <button (click)="dismiss()"
+        <button type="button" (click)="dismiss()" aria-label="Dismiss install banner"
             class="absolute top-1 right-1 p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors z-10">
             <svg class="size-4" viewBox="0 0 20 20" fill="currentColor">
                 <path fill-rule="evenodd"
@@ -17,7 +17,7 @@
         <!-- App Icon/Brand -->
         <div
             class="flex-shrink-0 size-12 bg-emerald-100 dark:bg-emerald-900/30 rounded-xl flex items-center justify-center p-2">
-            <img src="icon.png" alt="The Taqwa Tracker" class="rounded-lg">
+            <img src="/icons/icon-96x96.png" alt="The Taqwa Tracker" class="rounded-lg">
         </div>
 
         <!-- Content -->

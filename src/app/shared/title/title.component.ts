@@ -1,11 +1,12 @@
-import { Component, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-title',
   imports: [],
   templateUrl: './title.component.html',
-  styleUrl: './title.component.css'
+  styleUrl: './title.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class TitleComponent {
 

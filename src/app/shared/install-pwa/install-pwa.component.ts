@@ -1,4 +1,4 @@
-import { Component, HostListener, OnInit, signal, inject, PLATFORM_ID } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, OnInit, signal, inject, PLATFORM_ID } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 
 @Component({
@@ -6,7 +6,8 @@ import { CommonModule, isPlatformBrowser } from '@angular/common';
     standalone: true,
     imports: [CommonModule],
     templateUrl: './install-pwa.component.html',
-    styleUrl: './install-pwa.component.css'
+    styleUrl: './install-pwa.component.css',
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class InstallPwaComponent implements OnInit {
     private platformId = inject(PLATFORM_ID);

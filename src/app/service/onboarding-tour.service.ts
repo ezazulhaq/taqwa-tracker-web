@@ -1,7 +1,7 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { driver, Driver, DriveStep } from 'driver.js';
+import type { Driver, DriveStep } from 'driver.js';
 import { AuthService } from './auth.service';
 import { HeaderService } from '../header/header.service';
 
@@ -18,6 +18,8 @@ export class OnboardingTourService {
   private readonly storageKey = 'showIntro';
   private activeDriver: Driver | null = null;
   private startTimeoutId: ReturnType<typeof setTimeout> | null = null;
+  private driverCssPromise: Promise<void> | null = null;
+  private startRequestId = 0;
 
   readonly isTourActive = signal<boolean>(false);
 
@@ -43,12 +45,12 @@ export class OnboardingTourService {
     this.startTimeoutId = setTimeout(() => {
       this.startTimeoutId = null;
       if (this.shouldAutoStart() && this.router.url.startsWith('/home')) {
-        this.startTour();
+        void this.startTour();
       }
     }, delayMs);
   }
 
-  startTour(options?: { force?: boolean }): void {
+  async startTour(options?: { force?: boolean }): Promise<void> {
     if (!isPlatformBrowser(this.platformId)) {
       return;
     }
@@ -58,11 +60,21 @@ export class OnboardingTourService {
 
     this.clearPendingStart();
     this.destroyTour(false);
+    const requestId = ++this.startRequestId;
 
     // Ensure nav overlays don't obscure targets and bottom mobile bar is visible
     this.headerService.closeMenu();
     this.headerService.closeSettings();
     this.headerService.isHeaderVisible.set(true);
+
+    const [{ driver }] = await Promise.all([
+      import('driver.js'),
+      this.ensureTourStylesLoaded(),
+    ]);
+
+    if (requestId !== this.startRequestId || !this.router.url.startsWith('/home')) {
+      return;
+    }
 
     const steps = this.buildSteps();
     if (steps.length === 0) {
@@ -124,6 +136,30 @@ export class OnboardingTourService {
     driverInstance.drive(0);
   }
 
+  private ensureTourStylesLoaded(): Promise<void> {
+    if (this.driverCssPromise) {
+      return this.driverCssPromise;
+    }
+
+    const existingLink = this.document.querySelector('link[data-driver-tour-css="true"]');
+    if (existingLink) {
+      this.driverCssPromise = Promise.resolve();
+      return this.driverCssPromise;
+    }
+
+    this.driverCssPromise = new Promise<void>((resolve) => {
+      const link = this.document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = 'driver-tour.css';
+      link.dataset['driverTourCss'] = 'true';
+      link.onload = () => resolve();
+      link.onerror = () => resolve();
+      this.document.head.appendChild(link);
+    });
+
+    return this.driverCssPromise;
+  }
+
   replayFromAnywhere(): void {
     if (!isPlatformBrowser(this.platformId)) {
       return;
@@ -149,6 +185,7 @@ export class OnboardingTourService {
   }
 
   destroyTour(persistDismissal = false): void {
+    this.startRequestId++;
     this.clearPendingStart();
     if (this.activeDriver) {
       const current = this.activeDriver;
