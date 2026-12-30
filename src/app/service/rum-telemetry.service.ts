@@ -135,7 +135,7 @@ export class RumTelemetryService {
       return;
     }
     if (!this.flushTimer) {
-      this.flushTimer = setTimeout(() => this.flush(), 2000);
+      this.flushTimer = setTimeout(() => this.flush(), 5000);
     }
   }
 
@@ -149,11 +149,18 @@ export class RumTelemetryService {
     }
 
     const batch = this.queue.splice(0, 25);
+    const body = JSON.stringify({ events: batch });
     try {
+      if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+        const blob = new Blob([body], { type: 'text/plain;charset=UTF-8' });
+        if (navigator.sendBeacon(this.endpoint, blob)) {
+          return;
+        }
+      }
       void fetch(this.endpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ events: batch }),
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body,
         keepalive: true,
       }).catch(() => {
         // Silently ignore telemetry delivery failures (e.g. offline PWA mode)

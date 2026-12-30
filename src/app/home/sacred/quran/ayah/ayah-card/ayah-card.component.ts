@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { Ayah, BookMarkedSurah } from '../../quran.model';
 import { AuthService } from '../../../../../service/auth.service';
 import { BookmarkService } from '../../../../../service/bookmark.service';
@@ -11,6 +11,7 @@ import { ToastService } from '../../../../../shared/toast/toast.service';
     imports: [],
     templateUrl: './ayah-card.component.html',
     styleUrl: './ayah-card.component.css',
+    changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
         class: 'w-full block'
     }

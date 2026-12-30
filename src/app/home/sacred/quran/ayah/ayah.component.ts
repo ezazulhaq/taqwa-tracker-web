@@ -1,4 +1,4 @@
-import { Component, computed, effect, ElementRef, HostListener, inject, signal, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, HostListener, inject, signal, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { BookmarkService } from '../../../../service/bookmark.service';
@@ -21,6 +21,7 @@ import { AyahCardComponent } from './ayah-card/ayah-card.component';
   ],
   templateUrl: './ayah.component.html',
   styleUrl: './ayah.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'app-bg',
   }

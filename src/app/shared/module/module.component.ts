@@ -1,4 +1,4 @@
-import { Component, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { IconComponent } from '../../shared/icon/icon.component';
 import { module_icons } from './module.contant';
 import { HomeIcons } from '../../model/home.model';
@@ -9,7 +9,8 @@ import { HomeIcons } from '../../model/home.model';
     IconComponent
   ],
   templateUrl: './module.component.html',
-  styleUrl: './module.component.css'
+  styleUrl: './module.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ModuleComponent {
 

@@ -1,11 +1,12 @@
-import { Component, inject, linkedSignal, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, linkedSignal, signal } from '@angular/core';
 import { AuthService } from '../../service/auth.service';
 
 @Component({
   selector: 'app-welcome',
   imports: [],
   templateUrl: './welcome.component.html',
-  styleUrl: './welcome.component.css'
+  styleUrl: './welcome.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class WelcomeComponent {
 
