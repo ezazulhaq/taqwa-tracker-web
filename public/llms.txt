@@ -1,0 +1,17 @@
+# The Taqwa Tracker
+
+> All-in-one Islamic companion Progressive Web App (PWA) providing prayer times, Qibla direction, Quran reader, Hadith search, Islamic calendar, Tasbih counter, Zakat calculator, reading streaks, Islamic library, and AI Islamic guidance.
+
+## Core Pages
+- [Home](https://thetaqwatracker.com/home): Dashboard with live prayer times countdown, Hijri date, quick tools, continue reading, and reading streak tracker.
+- [All Apps](https://thetaqwatracker.com/apps): Directory of all Islamic tools, sacred texts, and educational games.
+- [Prayer Times](https://thetaqwatracker.com/prayer): Detailed daily Salah schedule with Hanafi and Standard calculation modes.
+- [Qibla Compass](https://thetaqwatracker.com/kaaba): Direction and distance to the Kaaba from your current location.
+- [Quran Reader](https://thetaqwatracker.com/quran): Browse and read the Quran by Surah or Juz with translations.
+- [Hadith Browser](https://thetaqwatracker.com/hadith): Search and read authentic Hadith collections by book and chapter.
+- [Islamic Library](https://thetaqwatracker.com/library): Curated collection of Islamic books and literature.
+- [Islamic Calendar](https://thetaqwatracker.com/calendar): Hijri-Gregorian calendar with adjustable day offset and date converter.
+- [Zakat Calculator](https://thetaqwatracker.com/calculator): Calculate annual Zakat obligations across asset categories.
+- [Tasbih Counter](https://thetaqwatracker.com/tasbih): Digital dhikr counter with preset remembrances.
+- [AI Islamic Guidance](https://thetaqwatracker.com/chatbot): Ask devotional and spiritual questions powered by retrieval-augmented Hadith sources.
+- [Privacy Policy](https://thetaqwatracker.com/privacy-policy): Privacy practices and data handling details.
