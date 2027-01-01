@@ -399,7 +399,11 @@ export class AuthService {
   }
 
   savePreferences(preferences: UserPreferences): Observable<any> {
-    return this.http.post(`${this.API_BASE_URL}/auth/save-preferences`, preferences);
+    return this.http.post(`${this.API_BASE_URL}/auth/save-preferences`, preferences).pipe(
+      tap(() => {
+        this.authTokenService.updateCurrentUserPreferences(preferences);
+      })
+    );
   }
 
   // Get current user from API

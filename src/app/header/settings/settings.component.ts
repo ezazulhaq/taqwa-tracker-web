@@ -7,6 +7,7 @@ import { HeaderService } from '../../header/header.service';
 import { UserPreferences } from '../../model/auth.model';
 import { AuthService } from '../../service/auth.service';
 import { NotificationService } from '../../service/notification.service';
+import { PreferenceSyncService } from '../../service/preference-sync.service';
 import { SalahAppService } from '../../service/salah-app.service';
 import { ThemeSelectorService } from '../../service/theme.service';
 
@@ -28,6 +29,7 @@ export class SettingsComponent {
   private readonly hadithService = inject(HadithService);
   protected readonly prayerService = inject(SalahAppService);
   protected readonly notificationService = inject(NotificationService);
+  private readonly prefSyncService = inject(PreferenceSyncService);
   private readonly destroyRef = inject(DestroyRef);
 
   protected localMenuVisible = signal(false);
@@ -262,8 +264,10 @@ export class SettingsComponent {
       hijri_offset: this.prayerService.hijriOffset()
     };
 
+    this.prefSyncService.cancelPendingAutoSave();
     this.authService.savePreferences(preferences).subscribe({
       next: () => {
+        this.prefSyncService.notifyManualSave(preferences);
         this.isSaving.set(false);
         this.saveSuccess.set(true);
         this.saveMessage.set('Settings saved to your account.');

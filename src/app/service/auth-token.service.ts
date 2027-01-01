@@ -1,5 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-import { User, UserMetaData, ApiUser } from '../model/auth.model';
+import { User, UserMetaData, ApiUser, UserPreferences } from '../model/auth.model';
 
 @Injectable({
     providedIn: 'root'
@@ -30,6 +30,20 @@ export class AuthTokenService {
             phone_verified: false
         });
         this.isAuthenticated.set(true);
+    }
+
+    updateCurrentUserPreferences(preferences: UserPreferences): void {
+        const current = this.currentUser();
+        if (!current) {
+            return;
+        }
+        this.currentUser.set({
+            ...current,
+            preferences: {
+                ...(current.preferences ?? {}),
+                ...preferences
+            }
+        });
     }
 
     clearAuthState(): void {
