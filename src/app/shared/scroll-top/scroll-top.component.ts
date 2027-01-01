@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, HostListener, effect, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, computed, effect, inject, signal } from '@angular/core';
+import { HeaderService } from '../../header/header.service';
 
 @Component({
   selector: 'app-scroll-top',
@@ -8,6 +9,11 @@ import { ChangeDetectionStrategy, Component, HostListener, effect, signal } from
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ScrollTopComponent {
+
+  private headerService = inject(HeaderService);
+  isMobileNavVisible = computed(
+    () => this.headerService.isHeaderVisible() && !this.headerService.isMobileNavHidden()
+  );
 
   isVisible = signal<boolean>(false);
   private scrollThreshold = 300; // Show button after scrolling 300px
