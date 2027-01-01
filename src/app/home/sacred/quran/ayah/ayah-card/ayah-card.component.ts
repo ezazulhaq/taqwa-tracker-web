@@ -4,11 +4,12 @@ import { AuthService } from '../../../../../service/auth.service';
 import { BookmarkService } from '../../../../../service/bookmark.service';
 import { QuranService } from '../../quran.service';
 import { ToastService } from '../../../../../shared/toast/toast.service';
+import { TajweedTextComponent } from '../../tajweed-text/tajweed-text.component';
 
 @Component({
     selector: 'app-ayah-card',
     standalone: true,
-    imports: [],
+    imports: [TajweedTextComponent],
     templateUrl: './ayah-card.component.html',
     styleUrl: './ayah-card.component.css',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -29,6 +30,7 @@ export class AyahCardComponent {
     isTranslationVisible = input<boolean>(true);
     bookmarkContext = input<'surah' | 'juz'>('surah'); // Default context
     juzId = input<number | undefined>(undefined);
+    tajweedText = input<string | undefined>(undefined);
     onReadClick = output<Ayah>();
 
     isAuthenticated = computed(() => this.authService.isAuthenticated());

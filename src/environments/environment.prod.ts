@@ -11,5 +11,6 @@ export const environment = {
     api: {
         map: 'https://nominatim.openstreetmap.org/reverse'
     },
-    apiBaseUrl: isOfficialDomain ? 'https://api.thetaqwatracker.com' : '/api'
+    apiBaseUrl: isOfficialDomain ? 'https://api.thetaqwatracker.com' : '/api',
+    tajweedApiBaseUrl: 'https://api.alquran.cloud/v1'
 };

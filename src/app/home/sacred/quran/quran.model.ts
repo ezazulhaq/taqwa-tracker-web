@@ -49,3 +49,16 @@ export interface ReadingProgressEntry {
 }
 
 export type QuranReaderProgressMap = Record<string, ReadingProgressEntry>;
+
+export type TajweedClass = 'tj-ghunnah' | 'tj-idgham' | 'tj-ikhfa' | 'tj-qalqalah';
+
+export interface TajweedSegment {
+    text: string;
+    ruleClass: TajweedClass | null;
+}
+
+export interface TajweedLegendItem {
+    label: string;
+    ruleClass: TajweedClass;
+    swatchClass: string;
+}

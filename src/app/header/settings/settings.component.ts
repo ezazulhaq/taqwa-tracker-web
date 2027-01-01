@@ -234,6 +234,10 @@ export class SettingsComponent {
     this.quranService.ayahFontSize.update(size => Math.max(size - 2, 16));
   }
 
+  toggleTajweed(): void {
+    this.quranService.tajweedEnabled.update(enabled => !enabled);
+  }
+
   savePreferences(): void {
     if (!this.authService.isAuthenticated()) {
       return;
