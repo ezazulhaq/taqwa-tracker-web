@@ -198,6 +198,29 @@
           </div>
         </div>
 
+        <!-- Tajweed Colors Switch -->
+        <div class="p-3.5 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-sm font-semibold text-stone-800 dark:text-slate-100">Tajweed Colors</p>
+            <p class="text-xs text-stone-500 dark:text-slate-400 mt-0.5 leading-snug">
+              {{ quranService.tajweedEnabled()
+                ? 'Highlight Ghunnah, Idgham, Ikhfa, Qalqalah, Iqlab & Ikhfa Shafawi.'
+                : 'Plain Arabic text without color-coded Tajweed cues.' }}
+            </p>
+          </div>
+          <button type="button" role="switch" aria-label="Tajweed Colors"
+            [attr.aria-checked]="quranService.tajweedEnabled()" (click)="toggleTajweed()"
+            [class]="quranService.tajweedEnabled()
+              ? 'relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full bg-emerald-600 dark:bg-emerald-500 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500/40'
+              : 'relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full bg-stone-300 dark:bg-slate-600 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500/40'">
+            <span
+              [class]="quranService.tajweedEnabled()
+                ? 'pointer-events-none inline-block size-5 transform rounded-full bg-white shadow transition-transform duration-200 translate-x-6'
+                : 'pointer-events-none inline-block size-5 transform rounded-full bg-white shadow transition-transform duration-200 translate-x-1'">
+            </span>
+          </button>
+        </div>
+
         @if (authService.isAuthenticated()) {
         <!-- Quran Translator -->
         <div class="p-3.5 space-y-2">

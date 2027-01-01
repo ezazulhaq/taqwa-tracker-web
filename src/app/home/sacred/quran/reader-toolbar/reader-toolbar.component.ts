@@ -40,6 +40,7 @@ export class ReaderToolbarComponent {
     translators = input<Translator[]>([]);
     selectedTranslator = input<string>('ahmedraza');
     fontSize = input<number>(36);
+    tajweedEnabled = input<boolean>(true);
     canGoPrev = input<boolean>(false);
     canGoNext = input<boolean>(false);
     activeSurahLabel = input<{ ar: string; en: string } | null>(null);
@@ -53,6 +54,7 @@ export class ReaderToolbarComponent {
     translatorChange = output<string>();
     fontIncrease = output<void>();
     fontDecrease = output<void>();
+    tajweedToggle = output<boolean>();
     overlayStateChange = output<boolean>();
 
     readonly toolbarRoot = viewChild<ElementRef<HTMLElement>>('toolbarRoot');

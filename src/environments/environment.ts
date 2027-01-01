@@ -6,5 +6,6 @@ export const environment = {
     api: {
         map: 'https://nominatim.openstreetmap.org/reverse'
     },
-    apiBaseUrl: '/api'
+    apiBaseUrl: '/api',
+    tajweedApiBaseUrl: 'https://api.alquran.cloud/v1'
 };

@@ -14,12 +14,14 @@ export class QuranService {
     private readonly PROGRESS_STORAGE_KEY = 'taqwa_tracker_quran_progress';
     private readonly SURAH_MODE_KEY = 'quranSurahTranslationVisible';
     private readonly JUZ_MODE_KEY = 'quranJuzTranslationVisible';
+    private readonly TAJWEED_MODE_KEY = 'quranTajweedEnabled';
 
     quranTranslator = signal<string>(this.readStorage('quranTranslator') || 'ahmedraza');
     ayahFontSize = signal<number>(Number(this.readStorage('ayahFontSize')) || 36);
 
     surahTranslationVisible = signal<boolean>(this.readBooleanStorage(this.SURAH_MODE_KEY, true));
     juzTranslationVisible = signal<boolean>(this.readBooleanStorage(this.JUZ_MODE_KEY, false));
+    tajweedEnabled = signal<boolean>(this.readBooleanStorage(this.TAJWEED_MODE_KEY, true));
 
     readonly surahs = signal<Surah[]>([]);
     readonly juzList = signal<Juz[]>([]);
@@ -48,6 +50,9 @@ export class QuranService {
         });
         effect(() => {
             this.writeStorage(this.JUZ_MODE_KEY, String(this.juzTranslationVisible()));
+        });
+        effect(() => {
+            this.writeStorage(this.TAJWEED_MODE_KEY, String(this.tajweedEnabled()));
         });
     }
 

@@ -56,6 +56,19 @@
       }
     },
     {
+      "name": "tajweed-api",
+      "urls": [
+        "https://api.alquran.cloud/v1/*"
+      ],
+      "version": 1,
+      "cacheConfig": {
+        "strategy": "performance",
+        "maxSize": 150,
+        "maxAge": "30d",
+        "timeout": "10s"
+      }
+    },
+    {
       "name": "hadith-api",
       "urls": [
         "https://api.thetaqwatracker.com/hadith/*"

@@ -24,6 +24,9 @@ import { AyahSkeletonComponent } from '../../../../shared/skeleton/ayah-skeleton
 import { AyahCardComponent } from '../ayah/ayah-card/ayah-card.component';
 import { ReaderToolbarComponent } from '../reader-toolbar/reader-toolbar.component';
 import { CompletionTarget, ReaderCompletionComponent } from '../reader-completion/reader-completion.component';
+import { TajweedService } from '../tajweed.service';
+import { TajweedTextComponent } from '../tajweed-text/tajweed-text.component';
+import { TajweedLegendComponent } from '../tajweed-legend/tajweed-legend.component';
 
 export interface SurahGroup {
     surah_no: number;
@@ -39,7 +42,9 @@ export interface SurahGroup {
         AyahSkeletonComponent,
         AyahCardComponent,
         ReaderToolbarComponent,
-        ReaderCompletionComponent
+        ReaderCompletionComponent,
+        TajweedTextComponent,
+        TajweedLegendComponent
     ],
     templateUrl: './juz-ayah.component.html',
     styleUrl: './juz-ayah.component.css',
@@ -52,6 +57,7 @@ export interface SurahGroup {
 export class JuzAyahComponent {
     private readonly readStreakService = inject(ReadStreakService);
     protected readonly quranService = inject(QuranService);
+    private readonly tajweedService = inject(TajweedService);
     private readonly bookmarkService = inject(BookmarkService);
     private readonly route = inject(ActivatedRoute);
     private readonly router = inject(Router);
@@ -64,6 +70,7 @@ export class JuzAyahComponent {
     private surahObserver: IntersectionObserver | null = null;
     private observerTimer: ReturnType<typeof setTimeout> | null = null;
     private ayahsSub: Subscription | null = null;
+    private tajweedSub: Subscription | null = null;
     private longPressTimer: ReturnType<typeof setTimeout> | null = null;
     private singleClickTimer: ReturnType<typeof setTimeout> | null = null;
     private clickCount = 0;
@@ -83,6 +90,8 @@ export class JuzAyahComponent {
     ayahNoParam = signal<string>('');
 
     ayahs = signal<Ayah[]>([]);
+    tajweedMap = signal<Record<string, string>>({});
+    readonly hasTajweedData = computed(() => Object.keys(this.tajweedMap()).length > 0);
     isLoading = signal<boolean>(false);
     isToolbarOverlayOpen = signal<boolean>(false);
 
@@ -235,9 +244,18 @@ export class JuzAyahComponent {
             }
         });
 
+        effect(() => {
+            const juzNo = this.currentJuzId();
+            const enabled = this.quranService.tajweedEnabled();
+            if (juzNo > 0 && enabled) {
+                untracked(() => this.loadJuzTajweed(juzNo));
+            }
+        });
+
         this.destroyRef.onDestroy(() => {
             this.clearObservers();
             this.ayahsSub?.unsubscribe();
+            this.tajweedSub?.unsubscribe();
             if (this.longPressTimer) clearTimeout(this.longPressTimer);
             if (this.singleClickTimer) clearTimeout(this.singleClickTimer);
         });
@@ -442,6 +460,20 @@ export class JuzAyahComponent {
 
     toggleBookmark(bookMarkedSurah: BookMarkedSurah): void {
         this.bookmarkService.toggleBookmarkAyah(bookMarkedSurah);
+    }
+
+    onTajweedToggle(enabled: boolean): void {
+        this.quranService.tajweedEnabled.set(enabled);
+    }
+
+    private loadJuzTajweed(juzNo: number): void {
+        this.tajweedSub?.unsubscribe();
+        this.tajweedMap.set({});
+        this.tajweedSub = this.tajweedService.getJuzTajweedMap(juzNo).subscribe(map => {
+            if (this.currentJuzId() === juzNo) {
+                this.tajweedMap.set(map);
+            }
+        });
     }
 
     private loadJuzAyahs(juzNo: number, translator: string): void {

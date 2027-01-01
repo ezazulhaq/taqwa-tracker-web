@@ -4,11 +4,42 @@
 
 @font-face {
   font-family: 'IndoPak';
-  src: url('/fonts/al-qalam-quran-majeed-2.woff2') format('woff2');
+  src: url('/fonts/pdms-saleem-quran.woff2') format('woff2');
   font-weight: normal;
   font-style: normal;
   font-display: swap;
-  /* This helps with font loading behavior */
+}
+
+.tj-ghunnah {
+  color: #c2410c;
+}
+
+.tj-idgham {
+  color: #15803d;
+}
+
+.tj-ikhfa {
+  color: #0369a1;
+}
+
+.tj-qalqalah {
+  color: #be185d;
+}
+
+:root.dark .tj-ghunnah {
+  color: #fb923c;
+}
+
+:root.dark .tj-idgham {
+  color: #4ade80;
+}
+
+:root.dark .tj-ikhfa {
+  color: #38bdf8;
+}
+
+:root.dark .tj-qalqalah {
+  color: #f472b6;
 }
 
 @layer base {

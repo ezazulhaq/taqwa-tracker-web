@@ -364,6 +364,30 @@
             </div>
         </div>
 
+        <!-- Tajweed Colors Toggle -->
+        <div class="flex items-center justify-between gap-3 pt-1 border-t border-stone-100 dark:border-slate-700/70">
+            <div class="min-w-0">
+                <span class="block text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-slate-400">
+                    Tajweed Colors
+                </span>
+                <span class="block text-[11px] text-stone-500 dark:text-slate-400 mt-0.5">
+                    Color-coded pronunciation rules
+                </span>
+            </div>
+            <button type="button" role="switch" aria-label="Tajweed Colors"
+                [attr.aria-checked]="tajweedEnabled()"
+                (click)="tajweedToggle.emit(!tajweedEnabled())"
+                [class]="tajweedEnabled()
+                    ? 'relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full bg-emerald-600 dark:bg-emerald-500 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500/40'
+                    : 'relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full bg-stone-300 dark:bg-slate-600 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500/40'">
+                <span
+                    [class]="tajweedEnabled()
+                        ? 'pointer-events-none inline-block size-5 transform rounded-full bg-white shadow transition-transform duration-200 translate-x-6'
+                        : 'pointer-events-none inline-block size-5 transform rounded-full bg-white shadow transition-transform duration-200 translate-x-1'">
+                </span>
+            </button>
+        </div>
+
         <!-- Translator Picker -->
         <div>
             <label for="reader-translator-select"

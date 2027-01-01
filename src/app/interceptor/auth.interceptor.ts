@@ -3,8 +3,27 @@ import { inject, Injector } from "@angular/core";
 import { AuthTokenService } from "../service/auth-token.service";
 import { catchError, switchMap, throwError } from "rxjs";
 import { AuthService } from "../service/auth.service";
+import { environment } from "../../environments/environment";
+
+function isBackendApiRequest(url: string): boolean {
+    const base = environment.apiBaseUrl.replace(/\/+$/, '');
+    const matchesBase = (candidate: string): boolean =>
+        url === candidate || url.startsWith(`${candidate}/`) || url.startsWith(`${candidate}?`);
+
+    if (matchesBase(base)) {
+        return true;
+    }
+    if (base.startsWith('/') && typeof window !== 'undefined') {
+        return matchesBase(`${window.location.origin}${base}`);
+    }
+    return false;
+}
 
 export const authInterceptor: HttpInterceptorFn = (req: HttpRequest<unknown>, next: HttpHandlerFn) => {
+    if (!isBackendApiRequest(req.url)) {
+        return next(req);
+    }
+
     const authTokenService = inject(AuthTokenService);
     const injector = inject(Injector);
 
