@@ -1,5 +1,5 @@
 import { isPlatformBrowser } from '@angular/common';
-import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, PLATFORM_ID, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, PLATFORM_ID, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ZakatService } from '../../../service/zakat.service';
 import { AuthService } from '../../../service/auth.service';
@@ -92,7 +92,6 @@ export class CalculatorComponent {
   private readonly isBrowser = isPlatformBrowser(this.platformId);
 
   readonly resetPopup = viewChild<PopupComponent>('resetPopup');
-  readonly summarySection = viewChild<ElementRef<HTMLElement>>('summarySection');
 
   readonly isMobileNavVisible = computed(
     () => this.headerService.isHeaderVisible() && !this.headerService.isMobileNavHidden()
@@ -238,19 +237,6 @@ export class CalculatorComponent {
 
   setActiveTab(tab: CalculatorTab): void {
     this.activeTab.set(tab);
-  }
-
-  jumpToSummary(): void {
-    this.activeTab.set('summary');
-    if (!this.isBrowser) return;
-
-    const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-    requestAnimationFrame(() => {
-      this.summarySection()?.nativeElement.scrollIntoView({
-        behavior: prefersReducedMotion ? 'auto' : 'smooth',
-        block: 'start'
-      });
-    });
   }
 
   setAssetFilter(filter: AssetFilterMode): void {
