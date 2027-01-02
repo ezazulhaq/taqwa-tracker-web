@@ -1,6 +1,18 @@
-import { ChangeDetectionStrategy, Component, computed, effect, HostListener, inject, OnInit } from '@angular/core';
-import { HeaderService } from './header.service';
+import { isPlatformBrowser } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  NgZone,
+  OnDestroy,
+  OnInit,
+  PLATFORM_ID,
+  computed,
+  inject,
+  viewChild
+} from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { HeaderService } from './header.service';
 import { AuthService } from '../service/auth.service';
 
 @Component({
@@ -10,29 +22,63 @@ import { AuthService } from '../service/auth.service';
   styleUrl: './header.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class HeaderComponent implements OnInit {
+export class HeaderComponent implements OnInit, OnDestroy {
 
-  headerService = inject(HeaderService);
-  private authService = inject(AuthService);
+  readonly headerService = inject(HeaderService);
+  private readonly authService = inject(AuthService);
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly ngZone = inject(NgZone);
+  private readonly isBrowser = isPlatformBrowser(this.platformId);
+
+  readonly navBar = viewChild<ElementRef<HTMLElement>>('navBar');
 
   private lastScrollTop = 0;
-  private scrollThreshold = 10; // Minimum scroll distance to trigger hide/show
+  private readonly scrollThreshold = 12; // Minimum scroll distance to trigger hide/show
+  private rafId: number | null = null;
+  private readonly handleScroll = (): void => {
+    if (this.rafId !== null) return;
+    this.rafId = window.requestAnimationFrame(() => {
+      this.rafId = null;
+      this.updateHeaderVisibility();
+    });
+  };
 
   // Get signal from service
   isHeaderVisible = this.headerService.isHeaderVisible;
 
   isAuthenticated = computed(() => this.authService.isAuthenticated());
 
-  ngOnInit() {
-    this.lastScrollTop = window.scrollY || document.documentElement.scrollTop;
+  ngOnInit(): void {
+    if (!this.isBrowser) return;
+    this.lastScrollTop = this.getClampedScrollTop();
+    this.ngZone.runOutsideAngular(() => {
+      window.addEventListener('scroll', this.handleScroll, { passive: true });
+    });
   }
 
-  @HostListener('window:scroll')
-  onScrollMenu() {
-    const currentScrollTop = window.scrollY || document.documentElement.scrollTop;
+  ngOnDestroy(): void {
+    if (!this.isBrowser) return;
+    window.removeEventListener('scroll', this.handleScroll);
+    if (this.rafId !== null) {
+      window.cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
+  }
 
-    // Avoid negative values when bouncing scroll on mobile
-    if (currentScrollTop < 0) {
+  private getClampedScrollTop(): number {
+    const rawY = window.scrollY || document.documentElement.scrollTop || 0;
+    const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    return Math.max(0, Math.min(rawY, maxScroll));
+  }
+
+  private updateHeaderVisibility(): void {
+    const currentScrollTop = this.getClampedScrollTop();
+    const hideStartOffset = this.navBar()?.nativeElement.offsetHeight || 64;
+
+    // Always show bottom nav near the top of the page
+    if (currentScrollTop <= hideStartOffset) {
+      this.lastScrollTop = currentScrollTop;
+      this.setVisibility(true);
       return;
     }
 
@@ -40,28 +86,25 @@ export class HeaderComponent implements OnInit {
 
     // Only trigger if scroll distance is above threshold
     if (scrollDifference > this.scrollThreshold) {
-      if (currentScrollTop > this.lastScrollTop) {
-        // Scrolling down - hide bottom nav
-        this.headerService.isHeaderVisible.set(false);
-      } else {
-        // Scrolling up - show bottom nav
-        this.headerService.isHeaderVisible.set(true);
-      }
-
+      const shouldShow = currentScrollTop < this.lastScrollTop;
       this.lastScrollTop = currentScrollTop;
-    }
-
-    // Always show bottom nav when at the top of the page
-    if (currentScrollTop <= 0) {
-      this.headerService.isHeaderVisible.set(true);
+      this.setVisibility(shouldShow);
     }
   }
 
-  toggleMenu() {
+  private setVisibility(visible: boolean): void {
+    if (this.headerService.isHeaderVisible() !== visible) {
+      this.ngZone.run(() => {
+        this.headerService.isHeaderVisible.set(visible);
+      });
+    }
+  }
+
+  toggleMenu(): void {
     this.headerService.toggleMenu();
   }
 
-  toggleSettings() {
+  toggleSettings(): void {
     this.headerService.toggleSettings();
   }
 
