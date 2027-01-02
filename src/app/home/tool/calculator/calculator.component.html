@@ -1,4 +1,4 @@
-<div class="w-full px-4 sm:px-6 pt-5 pb-28 md:pb-16 text-left">
+<div class="w-full px-4 sm:px-6 pt-5 pb-32 md:pb-24 text-left">
   <!-- Compact Top Navigation Header (with clearance for top-right Quick Calculator) -->
   <header class="mb-5 pr-16 md:pr-20 pb-4 border-b border-stone-200 dark:border-slate-700/80 flex items-center justify-between gap-3 print:pr-0">
     <div class="flex items-center gap-3 min-w-0">
@@ -457,7 +457,7 @@
     </div>
 
     <!-- Right Column: Summary, Wealth Breakdown, Contributions & Export -->
-    <aside [class.hidden]="activeTab() !== 'summary'" class="lg:block print:!block lg:col-span-5 min-w-0">
+    <aside #summarySection [class.hidden]="activeTab() !== 'summary'" class="lg:block print:!block lg:col-span-5 min-w-0 scroll-mt-6">
       <div
         class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-stone-200/90 dark:border-slate-700/80 p-4 sm:p-6 lg:sticky lg:top-6 space-y-5">
         <div class="flex items-center justify-between">
@@ -696,6 +696,19 @@
 </div>
 
 <app-calculator-tool class="no-print"></app-calculator-tool>
+
+<!-- Floating Track Summary Button (bottom-right corner) -->
+<button type="button" (click)="jumpToSummary()"
+  class="no-print fixed bottom-20 right-4 md:bottom-8 md:right-8 md:translate-y-0 z-40 min-h-[48px] px-4 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600 text-white shadow-lg shadow-emerald-900/25 flex items-center gap-2 text-sm font-semibold active:scale-95 transition-[transform,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-800"
+  [class.translate-y-0]="isMobileNavVisible()"
+  [class.translate-y-16]="!isMobileNavVisible()"
+  title="Jump to Calculation Summary">
+  <svg xmlns="http://www.w3.org/2000/svg" class="size-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+      d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+  </svg>
+  <span class="whitespace-nowrap">Track Summary</span>
+</button>
 
 <!-- Reset Confirmation Popup -->
 <app-popup #resetPopup [title]="'Confirm Reset'" [showActions]="true" (closed)="cancelReset()">

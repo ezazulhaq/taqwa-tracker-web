@@ -1,6 +1,6 @@
 @if(isVisible()){
 <button (click)="scrollToTop()"
-    class="fixed bottom-20 left-4 md:bottom-8 md:left-72 md:translate-y-0 z-40 bg-emerald-600/90 hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white rounded-full p-3 shadow-xl transition-all duration-500 ease-in-out transform hover:scale-110 focus:outline-none focus:ring-2 focus:ring-emerald-400"
+    class="fixed bottom-20 left-4 md:bottom-8 md:left-72 md:translate-y-0 z-40 bg-emerald-600/90 hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white rounded-full p-3 shadow-xl transition-[transform,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform motion-reduce:transition-none transform hover:scale-110 focus:outline-none focus:ring-2 focus:ring-emerald-400"
     [class.translate-y-0]="isMobileNavVisible()"
     [class.translate-y-16]="!isMobileNavVisible()"
     aria-label="Scroll to top">

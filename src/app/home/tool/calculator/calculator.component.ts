@@ -1,8 +1,9 @@
 import { isPlatformBrowser } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, PLATFORM_ID, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, PLATFORM_ID, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ZakatService } from '../../../service/zakat.service';
 import { AuthService } from '../../../service/auth.service';
+import { HeaderService } from '../../../header/header.service';
 import { ToastService } from '../../../shared/toast/toast.service';
 import { AmountFormatDirective } from '../../../shared/directive/amount-format.directive';
 import { CalculatorToolComponent } from './calculator-tool/calculator-tool.component';
@@ -85,11 +86,17 @@ const ASSET_GROUP_DEFS: readonly AssetGroupDef[] = [
 export class CalculatorComponent {
   readonly zakatService = inject(ZakatService);
   readonly authService = inject(AuthService);
+  private readonly headerService = inject(HeaderService);
   private readonly toastService = inject(ToastService);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly isBrowser = isPlatformBrowser(this.platformId);
 
   readonly resetPopup = viewChild<PopupComponent>('resetPopup');
+  readonly summarySection = viewChild<ElementRef<HTMLElement>>('summarySection');
+
+  readonly isMobileNavVisible = computed(
+    () => this.headerService.isHeaderVisible() && !this.headerService.isMobileNavHidden()
+  );
 
   readonly activeTab = signal<CalculatorTab>('assets');
   readonly assetFilter = signal<AssetFilterMode>('all');
@@ -231,6 +238,19 @@ export class CalculatorComponent {
 
   setActiveTab(tab: CalculatorTab): void {
     this.activeTab.set(tab);
+  }
+
+  jumpToSummary(): void {
+    this.activeTab.set('summary');
+    if (!this.isBrowser) return;
+
+    const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    requestAnimationFrame(() => {
+      this.summarySection()?.nativeElement.scrollIntoView({
+        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+        block: 'start'
+      });
+    });
   }
 
   setAssetFilter(filter: AssetFilterMode): void {
